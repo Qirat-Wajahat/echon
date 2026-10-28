@@ -1,0 +1,10 @@
+venv/
+backend/temp_uploads/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+ml/data/ravdess_data/
+ml/data/urduser/
+ml/data/ravdess.zip
+ml/data/urduser.zip

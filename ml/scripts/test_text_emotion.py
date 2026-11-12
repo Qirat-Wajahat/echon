@@ -1,24 +1,21 @@
-from transformers import pipeline
+import os
+import sys
 
-print("Loading text emotion model (downloads once, ~300MB, then cached)...")
-classifier = pipeline(
-    "text-classification",
-    model="j-hartmann/emotion-english-distilroberta-base",
-    top_k=None  # return scores for ALL emotions, not just the top one
-)
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+from ml.text_emotion import classify_text, detect_text_language
 
 transcript = "Well, I finally passed my exam and I am really happy."
 
 print(f"\nAnalyzing: \"{transcript}\"\n")
-results = classifier(transcript)[0]
-
-# Sort by confidence, highest first
-results_sorted = sorted(results, key=lambda x: x['score'], reverse=True)
+results, top_emotion, confidence = classify_text(transcript)
+results_sorted = sorted(results.items(), key=lambda x: x[1], reverse=True)
 
 print("Text emotion probabilities:")
-for r in results_sorted:
-    bar_length = int(r['score'] * 30)
+for label, score in results_sorted:
+    bar_length = int(score * 30)
     bar = "█" * bar_length + "░" * (30 - bar_length)
-    print(f"  {r['label']:10s} {bar} {r['score']*100:.1f}%")
+    print(f"  {label:10s} {bar} {score*100:.1f}%")
+print(f"Language: {detect_text_language(transcript)}")
+print(f"Top emotion: {top_emotion} ({confidence*100:.1f}%)")
  
     

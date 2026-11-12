@@ -1,0 +1,121 @@
+[1/94] ur -> hi
+[2/94] ur -> ur
+[3/94] ur -> hi
+[4/94] ur -> ur
+[5/94] ur -> ur
+[6/94] ur -> el
+[7/94] ur -> hi
+[8/94] ur -> ur
+[9/94] ur -> ur
+[10/94] ur -> ur
+[11/94] ur -> ur
+[12/94] ur -> hi
+[13/94] ur -> hi
+[14/94] ur -> ur
+[15/94] ur -> ur
+[16/94] ur -> ur
+[17/94] ur -> ur
+[18/94] ur -> ur
+[19/94] ur -> ur
+[20/94] ur -> ur
+[21/94] ur -> hi
+[22/94] ur -> ur
+[23/94] ur -> ur
+[24/94] ur -> ur
+[25/94] ur -> ur
+[26/94] ur -> hi
+[27/94] ur -> ur
+[28/94] ur -> ur
+[29/94] ur -> ur
+[30/94] ur -> hi
+[31/94] ur -> hi
+[32/94] ur -> hi
+[33/94] ur -> ur
+[34/94] ur -> ur
+[35/94] ur -> ur
+[36/94] ur -> ur
+[37/94] ur -> hi
+[38/94] ur -> ur
+[39/94] ur -> ur
+[40/94] ur -> ur
+[41/94] ur -> hi
+[42/94] ur -> hi
+[43/94] ur -> hi
+[44/94] ur -> hi
+[45/94] ur -> hi
+[46/94] ur -> ar
+[47/94] ur -> hi
+[48/94] ur -> ur
+[49/94] ur -> hi
+[50/94] ur -> ur
+[51/94] ur -> hi
+[52/94] ur -> ur
+[53/94] ur -> hi
+[54/94] ur -> ur
+[55/94] ur -> ur
+[56/94] ur -> ur
+[57/94] ur -> ur
+[58/94] ur -> hi
+[59/94] ur -> ur
+[60/94] ur -> ur
+[61/94] ur -> ur
+[62/94] ur -> hi
+[63/94] ur -> fr
+[64/94] ur -> ur
+[65/94] ur -> ta
+[66/94] ur -> ur
+[67/94] ur -> hi
+[68/94] ur -> hi
+[69/94] ur -> ur
+[70/94] ur -> ur
+[71/94] en -> en
+[72/94] en -> en
+[73/94] en -> en
+[74/94] en -> en
+[75/94] en -> en
+[76/94] en -> en
+[77/94] en -> en
+[78/94] en -> en
+[79/94] en -> en
+[80/94] en -> en
+[81/94] en -> en
+[82/94] en -> en
+[83/94] en -> en
+[84/94] en -> en
+[85/94] en -> en
+[86/94] en -> en
+[87/94] en -> en
+[88/94] en -> en
+[89/94] en -> en
+[90/94] en -> en
+[91/94] en -> en
+[92/94] en -> en
+[93/94] en -> en
+[94/94] en -> en
+{
+  "en": {
+    "n": 24,
+    "detected_language_counts": {
+      "en": 24
+    },
+    "devanagari_output_rate": 0.0,
+    "latin_only_output_rate": 1.0,
+    "error_mean": 0.0,
+    "error_median": 0.0
+  },
+  "ur": {
+    "n": 70,
+    "detected_language_counts": {
+      "ur": 42,
+      "hi": 24,
+      "el": 1,
+      "ar": 1,
+      "fr": 1,
+      "ta": 1
+    },
+    "devanagari_output_rate": 0.3,
+    "latin_only_output_rate": 0.05714285714285714,
+    "error_mean": 0.8988362164675895,
+    "error_median": 0.39157824933687
+  }
+}

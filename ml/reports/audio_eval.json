@@ -1,0 +1,104 @@
+{
+  "class_counts": {
+    "english": {
+      "angry": 192,
+      "disgust": 192,
+      "fearful": 192,
+      "happy": 192,
+      "neutral": 96,
+      "sad": 192
+    },
+    "urdu": {
+      "angry": 500,
+      "disgust": 500,
+      "fearful": 500,
+      "happy": 500,
+      "neutral": 500,
+      "sad": 500
+    }
+  },
+  "cross_validation": {
+    "overall": {
+      "n": 4056,
+      "accuracy": 0.35,
+      "macro_f1": 0.344
+    },
+    "mean_train_accuracy": 1.0,
+    "english": {
+      "n": 1056,
+      "accuracy": 0.481,
+      "macro_f1": 0.458,
+      "majority_baseline_accuracy": 0.182,
+      "per_speaker_accuracy_min": 0.25,
+      "per_speaker_accuracy_max": 0.75,
+      "per_class_f1": {
+        "angry": 0.616,
+        "disgust": 0.521,
+        "fearful": 0.52,
+        "happy": 0.4,
+        "neutral": 0.26,
+        "sad": 0.43
+      }
+    },
+    "urdu": {
+      "n": 3000,
+      "accuracy": 0.304,
+      "macro_f1": 0.296,
+      "majority_baseline_accuracy": 0.167,
+      "per_speaker_accuracy_min": 0.18,
+      "per_speaker_accuracy_max": 0.383,
+      "per_class_f1": {
+        "angry": 0.571,
+        "disgust": 0.205,
+        "fearful": 0.212,
+        "happy": 0.205,
+        "neutral": 0.291,
+        "sad": 0.293
+      }
+    }
+  },
+  "cross_corpus": {
+    "train_english_test_urdu": {
+      "n": 3000,
+      "accuracy": 0.158,
+      "macro_f1": 0.072
+    },
+    "train_urdu_test_english": {
+      "n": 1056,
+      "accuracy": 0.184,
+      "macro_f1": 0.081
+    }
+  },
+  "corpus_probe": {
+    "corpus_identity_accuracy": 0.983
+  },
+  "conditions_urduser_heldout": {
+    "train_path": {
+      "n": 115,
+      "accuracy": 0.209,
+      "macro_f1": 0.199
+    },
+    "serve_48k": {
+      "n": 115,
+      "accuracy": 0.191,
+      "macro_f1": 0.173
+    },
+    "noisy_10db": {
+      "n": 115,
+      "accuracy": 0.13,
+      "macro_f1": 0.055
+    },
+    "agreement_with_train_path": {
+      "serve_48k": 0.461,
+      "noisy_10db": 0.191
+    },
+    "serve_48k_predicted_distribution": {
+      "neutral": 35,
+      "sad": 25,
+      "fearful": 19,
+      "disgust": 18,
+      "happy": 13,
+      "angry": 5
+    }
+  }
+}

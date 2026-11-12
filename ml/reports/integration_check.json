@@ -1,0 +1,342 @@
+{
+  "recordings": [
+    {
+      "input": "Well, I finally passed my exam and I am really happy",
+      "language": "en",
+      "text_language": "english",
+      "reply_language": "english",
+      "segments": [
+        [
+          "english",
+          "Well, I finally passed my exam and I am really happy"
+        ]
+      ],
+      "text_emotion": "happy",
+      "text_strength": 3.545,
+      "signals": [],
+      "audio_emotion": "happy",
+      "audio_confidence": 0.25140789353161563,
+      "final_emotion": "happy",
+      "disagreement": {
+        "disagreement_type": null,
+        "reliability": "low_audio_confidence",
+        "should_mention": false,
+        "suppressed_reason": null,
+        "response_strategy": "normal"
+      },
+      "strategy": "reflect_explore",
+      "source": "planner",
+      "response": "That's a real achievement. What part of it are you enjoying most?",
+      "file": "happy_voice.wav"
+    },
+    {
+      "input": "حطی کہ میں ابھی جا رہوں پر میں کل آگے سے دیکھتیوں",
+      "language": "ur",
+      "text_language": "urdu",
+      "reply_language": "urdu",
+      "segments": [
+        [
+          "urdu",
+          "حطی کہ میں ابھی جا رہوں پر میں کل آگے سے دیکھتیوں"
+        ]
+      ],
+      "text_emotion": "neutral",
+      "text_strength": 1.007,
+      "signals": [],
+      "audio_emotion": "sad",
+      "audio_confidence": 0.27003946945769586,
+      "final_emotion": "neutral",
+      "disagreement": {
+        "disagreement_type": "neutral_text_negative_voice",
+        "reliability": "low_audio_confidence",
+        "should_mention": false,
+        "suppressed_reason": "low_audio_confidence",
+        "response_strategy": "normal"
+      },
+      "strategy": "reflect_explore",
+      "source": "planner",
+      "response": "ٹھیک ہے، بات سمجھ آ گئی۔ آپ کے ذہن میں کیا چل رہا ہے؟",
+      "file": "urduNeutral_voice.wav"
+    },
+    {
+      "input": "Well, she's an eloquent speaker, but this topic is not strong enough. She needs to work on it.",
+      "language": "en",
+      "text_language": "english",
+      "reply_language": "english",
+      "segments": [
+        [
+          "english",
+          "Well, she's an eloquent speaker"
+        ],
+        [
+          "english",
+          "but this topic is not strong enough."
+        ],
+        [
+          "english",
+          "She needs to work on it."
+        ]
+      ],
+      "text_emotion": "angry",
+      "text_strength": 3.494,
+      "signals": [
+        "acceptance",
+        "mixed_emotions"
+      ],
+      "audio_emotion": "neutral",
+      "audio_confidence": 0.277710255403174,
+      "final_emotion": "happy",
+      "disagreement": {
+        "disagreement_type": "negative_text_calm_voice",
+        "reliability": "low_audio_confidence",
+        "should_mention": false,
+        "suppressed_reason": "low_audio_confidence",
+        "response_strategy": "normal"
+      },
+      "strategy": "respond_cautiously",
+      "source": "planner",
+      "response": "I want to make sure I understand you. How are you feeling about this?",
+      "file": "roman_urdu.wav"
+    }
+  ],
+  "conversations": {
+    "english": [
+      {
+        "input": "I am okay. I will work on it tomorrow. Today was just really exhausting.",
+        "language": "english",
+        "text_language": "english",
+        "reply_language": "english",
+        "segments": [
+          [
+            "english",
+            "I am okay."
+          ],
+          [
+            "english",
+            "I will work on it tomorrow."
+          ],
+          [
+            "english",
+            "Today was just really exhausting."
+          ]
+        ],
+        "text_emotion": "sad",
+        "text_strength": 2.02,
+        "signals": [
+          "acceptance",
+          "mixed_emotions"
+        ],
+        "audio_emotion": null,
+        "audio_confidence": null,
+        "final_emotion": null,
+        "disagreement": {
+          "disagreement_type": null,
+          "reliability": "audio_unavailable",
+          "should_mention": false,
+          "suppressed_reason": null,
+          "response_strategy": "normal"
+        },
+        "strategy": "reflect_explore",
+        "source": "planner",
+        "response": "Work worries have a way of following you home. Would you like to tell me more about what happened?"
+      },
+      {
+        "input": "I'm disappointed because my university project was rejected. What should I do now?",
+        "language": "english",
+        "text_language": "english",
+        "reply_language": "english",
+        "segments": [
+          [
+            "english",
+            "I'm disappointed because my university project was rejected."
+          ],
+          [
+            "english",
+            "What should I do now?"
+          ]
+        ],
+        "text_emotion": "sad",
+        "text_strength": 6.218,
+        "signals": [],
+        "audio_emotion": null,
+        "audio_confidence": null,
+        "final_emotion": null,
+        "disagreement": {
+          "disagreement_type": null,
+          "reliability": "audio_unavailable",
+          "should_mention": false,
+          "suppressed_reason": null,
+          "response_strategy": "normal"
+        },
+        "strategy": "advice",
+        "source": "planner",
+        "response": "That sounds really heavy. Let's work out the next steps together. A good start is to pin down what exactly needs to change, then pick one small action for today. What do you know so far?"
+      },
+      {
+        "input": "Thanks, that helps. I'll talk to my supervisor tomorrow.",
+        "language": "english",
+        "text_language": "english",
+        "reply_language": "english",
+        "segments": [
+          [
+            "english",
+            "Thanks, that helps."
+          ],
+          [
+            "english",
+            "I'll talk to my supervisor tomorrow."
+          ]
+        ],
+        "text_emotion": "happy",
+        "text_strength": 1.665,
+        "signals": [],
+        "audio_emotion": null,
+        "audio_confidence": null,
+        "final_emotion": null,
+        "disagreement": {
+          "disagreement_type": null,
+          "reliability": "audio_unavailable",
+          "should_mention": false,
+          "suppressed_reason": null,
+          "response_strategy": "normal"
+        },
+        "strategy": "lifted",
+        "source": "planner",
+        "response": "You sound a bit lighter than a moment ago. What helped?"
+      }
+    ],
+    "urdu": [
+      {
+        "input": "آج کا دن بہت مشکل تھا، مجھے بہت دکھ ہے۔",
+        "language": "urdu",
+        "text_language": "urdu",
+        "reply_language": "urdu",
+        "segments": [
+          [
+            "urdu",
+            "آج کا دن بہت مشکل تھا، مجھے بہت دکھ ہے"
+          ]
+        ],
+        "text_emotion": "sad",
+        "text_strength": 3.234,
+        "signals": [],
+        "audio_emotion": null,
+        "audio_confidence": null,
+        "final_emotion": null,
+        "disagreement": {
+          "disagreement_type": null,
+          "reliability": "audio_unavailable",
+          "should_mention": false,
+          "suppressed_reason": null,
+          "response_strategy": "normal"
+        },
+        "strategy": "reflect_explore",
+        "source": "planner",
+        "response": "یہ بہت بھاری لگ رہا ہے۔ کیا آپ مجھے کچھ اور بتانا چاہیں گے کہ کیا ہوا؟"
+      },
+      {
+        "input": "ان شاء اللہ کل سب ٹھیک ہو جائے گا۔",
+        "language": "urdu",
+        "text_language": "urdu",
+        "reply_language": "urdu",
+        "segments": [
+          [
+            "urdu",
+            "ان شاء اللہ کل سب ٹھیک ہو جائے گا"
+          ]
+        ],
+        "text_emotion": "neutral",
+        "text_strength": 1.077,
+        "signals": [
+          "hope"
+        ],
+        "audio_emotion": null,
+        "audio_confidence": null,
+        "final_emotion": null,
+        "disagreement": {
+          "disagreement_type": null,
+          "reliability": "audio_unavailable",
+          "should_mention": false,
+          "suppressed_reason": null,
+          "response_strategy": "normal"
+        },
+        "strategy": "reflect_explore",
+        "source": "planner",
+        "response": "ٹھیک ہے، بات سمجھ آ گئی۔ آپ کے ذہن میں کیا چل رہا ہے؟"
+      }
+    ],
+    "mixed": [
+      {
+        "input": "I am OK. And I will work on it. Lakin aj k din bhot hectic tha. InshaAllah kal sab theek hoga.",
+        "language": "code_switched",
+        "text_language": "code_switched",
+        "reply_language": "code_switched",
+        "segments": [
+          [
+            "english",
+            "I am OK."
+          ],
+          [
+            "english",
+            "And I will work on it."
+          ],
+          [
+            "roman_urdu",
+            "Lakin aj k din bhot hectic tha."
+          ],
+          [
+            "roman_urdu",
+            "InshaAllah kal sab theek hoga."
+          ]
+        ],
+        "text_emotion": "sad",
+        "text_strength": 1.153,
+        "signals": [
+          "acceptance",
+          "hope"
+        ],
+        "audio_emotion": null,
+        "audio_confidence": null,
+        "final_emotion": null,
+        "disagreement": {
+          "disagreement_type": null,
+          "reliability": "audio_unavailable",
+          "should_mention": false,
+          "suppressed_reason": null,
+          "response_strategy": "normal"
+        },
+        "strategy": "reflect_explore",
+        "source": "planner",
+        "response": "Work ki tension aksar ghar tak saath aa jati hai. Kya aap thora aur share karna chahenge ke kya hua?"
+      },
+      {
+        "input": "Yaar mujhe samajh nahi aa raha kya karun, deadline kal hai.",
+        "language": "roman_urdu",
+        "text_language": "roman_urdu",
+        "reply_language": "roman_urdu",
+        "segments": [
+          [
+            "roman_urdu",
+            "Yaar mujhe samajh nahi aa raha kya karun, deadline kal hai."
+          ]
+        ],
+        "text_emotion": "neutral",
+        "text_strength": 3.38,
+        "signals": [],
+        "audio_emotion": null,
+        "audio_confidence": null,
+        "final_emotion": null,
+        "disagreement": {
+          "disagreement_type": null,
+          "reliability": "audio_unavailable",
+          "should_mention": false,
+          "suppressed_reason": null,
+          "response_strategy": "normal"
+        },
+        "strategy": "advice",
+        "source": "planner",
+        "response": "Aayein mil kar agle qadam sochte hain. Pehle yeh tay karein ke asal mein kya badalna hai, phir aaj ke liye ek chhota qadam chunein. Ab tak aap ko kya maloom hai?"
+      }
+    ]
+  }
+}

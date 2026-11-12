@@ -3,26 +3,24 @@ import pandas as pd
 ravdess = pd.read_csv("ml/data/features.csv")
 urdu = pd.read_csv("ml/data/features_urdu.csv")
 
-# RAVDESS's original extract_features.py didn't save actor/language/dataset columns,
-# so we need to add them here to match urdu's structure before combining.
-# Re-derive RAVDESS actor IDs the same way train_model.py does.
-import os
-actor_ids = []
-DATA_DIR = "ml/data/ravdess_data"
-for actor_folder in sorted(os.listdir(DATA_DIR)):
-    actor_path = os.path.join(DATA_DIR, actor_folder)
-    if not os.path.isdir(actor_path):
-        continue
-    for filename in sorted(os.listdir(actor_path)):
-        if filename.endswith(".wav"):
-            actor_ids.append(f"ravdess_{actor_folder}")
+if "actor" not in ravdess.columns:
+    raise ValueError(
+        "features.csv has no actor column. Re-run extract_features.py before "
+        "combining datasets so each feature row carries its source actor."
+    )
 
-ravdess["actor"] = actor_ids
+ravdess["actor"] = "ravdess_" + ravdess["actor"].astype(str)
 ravdess["language"] = "english"
 ravdess["dataset"] = "RAVDESS"
 
 # Keep ONLY the 6 emotions that exist in both datasets for the combined model
 SHARED_EMOTIONS = ["angry", "fearful", "disgust", "happy", "neutral", "sad"]
+if set(ravdess["emotion"].unique()) - set(
+    ["angry", "calm", "disgust", "fearful", "happy", "neutral", "sad", "surprised"]
+):
+    raise ValueError("RAVDESS contains an unexpected emotion label.")
+if set(urdu["emotion"].unique()) != set(SHARED_EMOTIONS):
+    raise ValueError("UrduSER labels do not match the expected shared emotion categories.")
 ravdess_shared = ravdess[ravdess["emotion"].isin(SHARED_EMOTIONS)].copy()
 
 print(f"RAVDESS: {len(ravdess)} total rows -> {len(ravdess_shared)} rows after keeping only shared emotions")

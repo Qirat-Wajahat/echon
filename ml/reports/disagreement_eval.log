@@ -1,0 +1,34 @@
+Loading weights:   0%|          | 0/138 [00:00<?, ?it/s]Loading weights: 100%|██████████| 138/138 [00:00<00:00, 1563.25it/s]
+  0/3000
+  500/3000
+  1000/3000
+  1500/3000
+  2000/3000
+  2500/3000
+{
+  "n": 3000,
+  "naive": {
+    "raised": 2444,
+    "raised_rate": 0.815,
+    "voice_label_correct_when_raised": 0.279,
+    "voice_valence_correct_when_raised": 0.588
+  },
+  "layer": {
+    "raised": 224,
+    "raised_rate": 0.075,
+    "voice_label_correct_when_raised": 0.719,
+    "voice_valence_correct_when_raised": 0.911
+  },
+  "layer_suppressed_reasons": {
+    "low_audio_confidence": 1540,
+    "low_text_confidence": 10
+  },
+  "layer_types_raised": {
+    "neutral_text_negative_voice": 211,
+    "positive_text_negative_voice": 8,
+    "negative_text_calm_voice": 5
+  },
+  "warranted_rate": 0.634,
+  "layer_recall_of_warranted": 0.112,
+  "naive_recall_of_warranted": 0.857
+}

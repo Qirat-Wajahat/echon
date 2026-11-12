@@ -1,0 +1,11 @@
+Loading weights:   0%|          | 0/138 [00:00<?, ?it/s]Loading weights: 100%|██████████| 138/138 [00:00<00:00, 5847.08it/s]
+
+Language identification accuracy:
+  code_switched  n= 30  acc=0.87  as={'code_switched': 26, 'roman_urdu': 4}
+  english        n=  1  acc=1.00  as={'english': 1}
+  hindi          n=  3  acc=1.00  as={'hindi': 3}
+  roman_urdu     n= 31  acc=1.00  as={'roman_urdu': 31}
+
+Emotion macro-F1 / accuracy by rule: max_norm, threshold, threshold_normalized, deployed
+  code_switched  n=  30  F1 0.63 / 0.60 / 0.60 / 0.62   acc 0.63 / 0.60 / 0.60 / 0.63
+  roman_urdu     n=  30  F1 0.24 / 0.28 / 0.28 / 0.43   acc 0.27 / 0.30 / 0.30 / 0.47

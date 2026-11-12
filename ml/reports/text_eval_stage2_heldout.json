@@ -1,0 +1,163 @@
+{
+  "label": "stage2_heldout",
+  "eval_csv": "ml\\data\\eval\\text_eval_heldout.csv",
+  "language_identification": {
+    "code_switched": {
+      "n": 30,
+      "accuracy": 0.867,
+      "detected_as": {
+        "code_switched": 26,
+        "roman_urdu": 4
+      }
+    },
+    "english": {
+      "n": 1,
+      "accuracy": 1.0,
+      "detected_as": {
+        "english": 1
+      }
+    },
+    "hindi": {
+      "n": 3,
+      "accuracy": 1.0,
+      "detected_as": {
+        "hindi": 3
+      }
+    },
+    "roman_urdu": {
+      "n": 31,
+      "accuracy": 1.0,
+      "detected_as": {
+        "roman_urdu": 31
+      }
+    }
+  },
+  "language_identification_errors": [
+    {
+      "text": "Ye khana bilkul stale hai ew",
+      "language": "code_switched",
+      "detected": "roman_urdu"
+    },
+    {
+      "text": "Uske mooh se itni smell aa rahi thi gross",
+      "language": "code_switched",
+      "detected": "roman_urdu"
+    },
+    {
+      "text": "Meeting ka time change ho gaya to three pm",
+      "language": "code_switched",
+      "detected": "roman_urdu"
+    },
+    {
+      "text": "Grocery list mein milk aur eggs add kar do",
+      "language": "code_switched",
+      "detected": "roman_urdu"
+    }
+  ],
+  "author_set_emotion": {
+    "code_switched": {
+      "max_norm": {
+        "n": 30,
+        "accuracy": 0.633,
+        "macro_f1": 0.63,
+        "predicted_distribution": {
+          "neutral": 13,
+          "happy": 6,
+          "angry": 4,
+          "sad": 3,
+          "fearful": 3,
+          "disgust": 1
+        }
+      },
+      "threshold": {
+        "n": 30,
+        "accuracy": 0.6,
+        "macro_f1": 0.596,
+        "predicted_distribution": {
+          "neutral": 11,
+          "happy": 6,
+          "angry": 5,
+          "sad": 4,
+          "fearful": 3,
+          "disgust": 1
+        }
+      },
+      "threshold_normalized": {
+        "n": 30,
+        "accuracy": 0.6,
+        "macro_f1": 0.596,
+        "predicted_distribution": {
+          "neutral": 11,
+          "happy": 6,
+          "angry": 5,
+          "sad": 4,
+          "fearful": 3,
+          "disgust": 1
+        }
+      },
+      "deployed": {
+        "n": 30,
+        "accuracy": 0.633,
+        "macro_f1": 0.616,
+        "predicted_distribution": {
+          "neutral": 12,
+          "happy": 6,
+          "angry": 6,
+          "fearful": 3,
+          "sad": 2,
+          "disgust": 1
+        }
+      }
+    },
+    "roman_urdu": {
+      "max_norm": {
+        "n": 30,
+        "accuracy": 0.267,
+        "macro_f1": 0.244,
+        "predicted_distribution": {
+          "neutral": 24,
+          "sad": 2,
+          "angry": 2,
+          "fearful": 1,
+          "happy": 1
+        }
+      },
+      "threshold": {
+        "n": 30,
+        "accuracy": 0.3,
+        "macro_f1": 0.276,
+        "predicted_distribution": {
+          "neutral": 21,
+          "angry": 4,
+          "happy": 2,
+          "sad": 2,
+          "fearful": 1
+        }
+      },
+      "threshold_normalized": {
+        "n": 30,
+        "accuracy": 0.3,
+        "macro_f1": 0.276,
+        "predicted_distribution": {
+          "neutral": 21,
+          "angry": 4,
+          "happy": 2,
+          "sad": 2,
+          "fearful": 1
+        }
+      },
+      "deployed": {
+        "n": 30,
+        "accuracy": 0.467,
+        "macro_f1": 0.432,
+        "predicted_distribution": {
+          "neutral": 16,
+          "angry": 6,
+          "happy": 3,
+          "sad": 3,
+          "fearful": 2
+        }
+      }
+    }
+  }
+}

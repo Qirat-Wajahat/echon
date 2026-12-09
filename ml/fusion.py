@@ -97,18 +97,43 @@ def fuse_predictions(
     """Fuse compatible six-label scores and expose score semantics explicitly."""
     audio = _distribution(audio_scores)
     text = _distribution(text_scores)
-    audio_weight = BASE_AUDIO_WEIGHT * max(0.0, min(1.0, audio_reliability)) if audio else 0.0
-    text_weight = BASE_TEXT_WEIGHT if text else 0.0
+    raw_audio_weight = (
+        BASE_AUDIO_WEIGHT * max(0.0, min(1.0, audio_reliability))
+        if audio else 0.0
+    )
+    raw_text_weight = BASE_TEXT_WEIGHT if text else 0.0
+    audio_weight = raw_audio_weight
+    text_weight = raw_text_weight
     total_weight = audio_weight + text_weight
     if total_weight:
         audio_weight /= total_weight
         text_weight /= total_weight
 
+    audio_contributions = {
+        label: (audio_weight * audio.get(label, 0.0)) if audio else None
+        for label in SHARED_LABELS
+    }
+    text_contributions = {
+        label: (text_weight * text.get(label, 0.0)) if text else None
+        for label in SHARED_LABELS
+    }
     fused = {
-        label: audio_weight * audio.get(label, 0.0) + text_weight * text.get(label, 0.0)
+        label: (
+            (audio_contributions[label] or 0.0)
+            + (text_contributions[label] or 0.0)
+        )
         for label in SHARED_LABELS
     }
     top_emotion = max(fused, key=fused.get) if total_weight else None
+    ranking = (
+        sorted(
+            fused.items(),
+            key=lambda item: (-item[1], SHARED_LABELS.index(item[0]))
+        )
+        if total_weight else []
+    )
+    highest = ranking[0] if ranking else None
+    second = ranking[1] if len(ranking) > 1 else None
     conflict = analyze_conflict(audio_scores, text_scores, audio_reliability)
     return {
         "fused_emotions": fused,
@@ -118,5 +143,30 @@ def fuse_predictions(
         "calibration_status": "not_validated_for_paired_multimodal_probability",
         "fusion_method": "reliability_adjusted_fixed_baseline",
         "fusion_weights": {"audio": round(audio_weight, 3), "text": round(text_weight, 3)},
+        "fusion_diagnostic": {
+            "available": {"audio": bool(audio), "text": bool(text)},
+            "raw_weights": {
+                "audio": raw_audio_weight,
+                "text": raw_text_weight,
+            },
+            "normalized_weights": {
+                "audio": audio_weight,
+                "text": text_weight,
+            },
+            "audio_scores": dict(audio) if audio else None,
+            "text_scores": dict(text) if text else None,
+            "audio_contributions": audio_contributions,
+            "text_contributions": text_contributions,
+            "fused_scores": dict(fused),
+            "highest": {
+                "emotion": highest[0],
+                "score": highest[1],
+            } if highest else None,
+            "second_highest": {
+                "emotion": second[0],
+                "score": second[1],
+            } if second else None,
+            "margin": highest[1] - second[1] if highest and second else None,
+        },
         **conflict,
     }

@@ -13,7 +13,8 @@ class MultilingualResponseTests(unittest.TestCase):
         self.assertEqual(detect_response_intent(text), "planning")
         response = generate_response(text, "neutral", "code_switched")
         self.assertIn("deadline", response)
-        self.assertIn("start", response)
+        self.assertIn("شروع", response)
+        self.assertRegex(response, r"[A-Za-z]")
 
     def test_urdu_response_uses_urdu_template(self):
         response = generate_response("میں کام کے بارے میں سوچ رہی ہوں", "neutral", "urdu")

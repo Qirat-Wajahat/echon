@@ -13,9 +13,13 @@ emotions with three decisions that matter for real conversation:
    parts either side of "but"/"lekin"). A negative clause the model scores
    above its own tuned threshold is kept even when another clause dominates
    the whole-message score.
-3. Each clause is prepared for the classifier in its own language: Urdu
-   normalized, Roman Urdu converted to Urdu script for known words (the model
-   never saw Roman Urdu), English left untouched.
+3. Each supported clause is prepared for the classifier in its own language:
+   Urdu normalized, Roman Urdu converted to Urdu script for known words (the
+   model never saw Roman Urdu), English left untouched. This prepared form is
+   classifier input only; the user's text is never rewritten.
+
+Hindi is not supported: Devanagari ("unsupported") and unconfirmed speech
+languages ("uncertain") never reach the classifier.
 
 Scores are uncalibrated model scores, not probabilities of how someone feels.
 """
@@ -71,7 +75,7 @@ text_classifier = hf_pipeline(
     top_k=None,
 )
 
-TEXT_LANGUAGES = ("english", "urdu", "roman_urdu", "code_switched", "hindi")
+TEXT_LANGUAGES = ("english", "urdu", "roman_urdu", "code_switched")
 
 
 def prepare_for_classifier(text: str, language: str) -> str:
@@ -81,6 +85,7 @@ def prepare_for_classifier(text: str, language: str) -> str:
     GoEmotions) and has never seen Roman Urdu, so known Roman Urdu words are
     converted to Urdu script. In code-switched text only unambiguous Roman Urdu
     words are converted, leaving English words such as "is" or "the" intact.
+    Only supported languages are ever passed here.
     """
     if language == "roman_urdu":
         return transliterate_to_urdu(text, include_ambiguous=True)
@@ -121,6 +126,22 @@ def analyze_text(text: str, whisper_language: str | None = None, language: str |
     mixed_emotions), and segments (each clause with its language and reading).
     """
     info = identify_language(text, whisper_language)
+    if info["language"] not in TEXT_LANGUAGES or (
+        language is not None and language not in TEXT_LANGUAGES
+    ):
+        rejected = info["language"] if info["language"] in {"uncertain", "unknown"} else "unsupported"
+        return {
+            "language": rejected,
+            "response_language": rejected,
+            "segments": info["segments"],
+            "emotions": {},
+            "top_emotion": None,
+            "confidence": None,
+            "strength": None,
+            "reliable": False,
+            "secondary_emotions": [],
+            "signals": [],
+        }
     language = language or info["language"]
     empty = {"language": language, "response_language": info["response_language"],
              "segments": info["segments"], "emotions": {}, "top_emotion": None,

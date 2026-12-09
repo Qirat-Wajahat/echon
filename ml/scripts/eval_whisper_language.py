@@ -1,11 +1,14 @@
-"""Evaluate Whisper language identification and Urdu transcription.
+"""Evaluate Whisper language identification under ECHON's language policy.
 
-Compares two decoding strategies on real recordings:
-  current    - free language detection, re-decode as Urdu only when Whisper
-               picks Hindi or emits Devanagari (the original pipeline logic)
-  restricted - language detection restricted to English vs Hindustani, where
-               Hindustani = P(ur) + P(hi); Hindustani speech is decoded once
-               with language="ur" so the transcript is always Urdu script
+Production (backend/pipeline.py): one automatic decode. Detections other than
+"en"/"ur" (including "hi") are marked uncertain and the transcript is
+withheld; Devanagari output is rejected. Hindi is never mapped to Urdu and
+there is no automatic Urdu re-decode. "current_*" metrics measure that path,
+including how often supported speech is withheld as uncertain.
+
+"restricted"/"fallback" metrics measure a forced Urdu decode for comparison
+only. It approximates the user-selected "Urdu" path (the user declares the
+language); it is not applied automatically.
 
 Data: a stratified UrduSER sample (Urdu speech with reference transcripts,
 held-out of nothing - Whisper was never trained by this project) and a RAVDESS
@@ -63,13 +66,19 @@ def decode(model, audio, language=None, options=DECODE_OPTIONS):
 
 
 def current_strategy(model, audio):
-    transcript, info = decode(model, audio)
-    detected = info.language
-    decodes = 1
-    if info.language == "hi" or script_profile(transcript)["devanagari"]:
-        transcript, info = decode(model, audio, language="ur")
-        decodes = 2
-    return transcript, detected, info.language, decodes
+    """Production policy: automatic decode only; unsupported detections and
+    Devanagari output are withheld ("" transcript), never re-decoded as Urdu."""
+    transcript, info = decode(model, audio, options=FALLBACK_OPTIONS)
+    raw_detected = info.language
+    final_language = raw_detected
+    probabilities = dict(info.all_language_probs or [])
+    supported_mass = probabilities.get("en", 0.0) + probabilities.get("ur", 0.0)
+    if raw_detected not in {"en", "ur"} or (probabilities and supported_mass < 0.5):
+        # Same rule as backend/pipeline.py assess_speech_language.
+        final_language, transcript = "uncertain", ""
+    elif script_profile(transcript)["devanagari"]:
+        final_language, transcript = "unsupported", ""
+    return transcript, raw_detected, final_language, 1
 
 
 CODE_SWITCH_PROMPT = (
@@ -80,7 +89,7 @@ CODE_SWITCH_PROMPT = (
 
 def deployed_prompt_strategy(model, audio):
     """backend/pipeline.py before this fix: free detection plus an English
-    code-switching prompt, with no Hindi -> Urdu fallback."""
+    code-switching prompt, with no unsupported-detection -> Urdu fallback."""
     transcript, info = decode(model, audio, options={**DECODE_OPTIONS, "initial_prompt": CODE_SWITCH_PROMPT})
     return transcript, info.language
 
@@ -114,14 +123,16 @@ def run_deployed_only(model, clips, out):
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
-def restricted_strategy(model, audio, options=DECODE_OPTIONS):
+def supported_language_strategy(model, audio, options=DECODE_OPTIONS):
+    """Comparison only (not production): forces an Urdu decode for any
+    non-English detection, approximating the user-selected Urdu path."""
     _, _, probs = model.detect_language(audio)
     probs = dict(probs)
-    hindustani = probs.get("ur", 0.0) + probs.get("hi", 0.0)
+    detected = max(probs, key=probs.get)
     english = probs.get("en", 0.0)
-    language = "ur" if hindustani >= english else "en"
+    language = detected if detected in {"en", "ur"} else "ur"
     transcript, info = decode(model, audio, language=language, options=options)
-    return transcript, language, hindustani, english
+    return transcript, language, probs.get("ur", 0.0), english
 
 
 def sample_urduser(per_emotion, seed):
@@ -181,9 +192,9 @@ def main():
         t0 = time.perf_counter()
         cur_text, cur_detected, cur_final, cur_decodes = current_strategy(model, audio)
         t1 = time.perf_counter()
-        res_text, res_language, p_hindustani, p_english = restricted_strategy(model, audio)
+        res_text, res_language, p_urdu, p_english = supported_language_strategy(model, audio)
         t2 = time.perf_counter()
-        fb_text, _, _, _ = restricted_strategy(model, audio, FALLBACK_OPTIONS)
+        fb_text, _, _, _ = supported_language_strategy(model, audio, FALLBACK_OPTIONS)
         t3 = time.perf_counter()
         record = {
             **{k: clip[k] for k in ("path", "expected", "speaker", "emotion", "reference")},
@@ -194,7 +205,7 @@ def main():
             "current_devanagari": script_profile(cur_text)["devanagari"] > 0,
             "current_seconds": t1 - t0,
             "restricted_language": res_language,
-            "restricted_p_hindustani": p_hindustani,
+            "restricted_p_urdu": p_urdu,
             "restricted_p_english": p_english,
             "restricted_transcript": res_text,
             "restricted_devanagari": script_profile(res_text)["devanagari"] > 0,
@@ -219,10 +230,18 @@ def main():
             "n": int(len(part)),
             "speakers": int(part["speaker"].nunique()),
             "current_first_pass_language_counts": part["current_detected"].value_counts().to_dict(),
-            "current_first_pass_hindi_rate": float((part["current_detected"] == "hi").mean()),
+            "current_unsupported_detector_rate": float(
+                (~part["current_detected"].isin({"en", "ur"})).mean()),
             "current_final_language_counts": part["current_final_language"].value_counts().to_dict(),
             "current_devanagari_output_rate": float(part["current_devanagari"].mean()),
+            "current_withheld_rate": float(
+                part["current_final_language"].isin({"uncertain", "unsupported"}).mean()),
             "current_mean_decodes": float(part["current_decodes"].mean()),
+            # Error over clips the policy accepted (withheld clips score 1.0
+            # in current_error_mean because their transcript is empty).
+            "current_error_mean_accepted": float(
+                part.loc[~part["current_final_language"].isin({"uncertain", "unsupported"}),
+                         "current_error"].mean()),
             "current_error_mean": float(part["current_error"].mean()),
             "current_seconds_mean": float(part["current_seconds"].mean()),
             "restricted_language_accuracy": float((part["restricted_language"] == expected).mean()),

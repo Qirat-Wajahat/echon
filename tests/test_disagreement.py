@@ -123,11 +123,12 @@ class DisagreementInterpretationTests(unittest.TestCase):
     def test_disagreement_reply_follows_language(self):
         fusion, i = scenario("happy", "sad")
         urdu = reply("میں بہت خوش ہوں", "urdu", fusion, i)["response"]
-        mixed = reply("I'm so happy yaar, sab acha hai", "code_switched", fusion, i)["response"]
+        mixed = reply("I'm so happy یار، سب اچھا ہے", "code_switched", fusion, i)["response"]
         self.assertGreater(script_profile(urdu)["urdu"], 0)
         self.assertEqual(script_profile(urdu)["latin"], 0)
-        self.assertEqual(script_profile(mixed)["urdu"], 0)
-        self.assertIn("voice", mixed)
+        self.assertGreater(script_profile(mixed)["urdu"], 0)
+        self.assertGreater(script_profile(mixed)["latin"], 0)
+        self.assertIn("wrong", mixed)
 
     def test_thresholds_are_configurable(self):
         audio = dist("sad", 0.3)

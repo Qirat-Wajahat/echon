@@ -1,0 +1,60 @@
+# Models and AI components
+
+## Inventory summary
+
+Counts are by distinct model/function in the current repository inventory, not by support library or serialized scaler. The legacy Random Forest remains loaded by an example script, while the combined Random Forest is the backend's deployed audio model.
+
+| Category | Count | Notes |
+|---|---:|---|
+| Models trained with project datasets | 2 | Two serialized audio Random Forest classifiers; only the combined model is used by the backend. |
+| Pretrained models used without project fine-tuning | 3 | Whisper small, a multilingual text-emotion classifier, and Silero VAD used through faster-whisper's VAD filter. |
+| External LLM model accessed by API | 1 | Default is `openai/gpt-oss-120b` through Groq; configurable by environment. |
+| **Total model entries** | **6** | Includes the legacy audio model and implicit VAD model. Scalers and rule-based modules are not counted as models. |
+
+The repository proves that local training scripts and model artifacts exist; it does not prove who ran each training job or when. “Project-trained” below describes the checked-in training implementation and artifacts, not independently verified authorship.
+
+## 1. Project-trained audio models
+
+| Model/artifact | Type and training | Purpose and use | Input/output | Limitations |
+|---|---|---|---|---|
+| `audio_emotion_model_v2_combined.pkl` | scikit-learn `RandomForestClassifier`; 300 trees, max depth 15, random state 42. Trained by `ml/scripts/train_model_combined.py` on combined RAVDESS and UrduSER features. | Deployed in `backend/pipeline.py`. Intended bilingual audio-emotion classification. | 33 scaled acoustic features per 3-second window; class scores for `angry`, `disgust`, `fearful`, `happy`, `neutral`, `sad`. Window scores are averaged. | Six-fold actor-grouped validation is implemented; final artifact is fit on all combined rows, not a held-out test split. Existing evaluation shows weak generalization and corpus effects. Its `predict_proba` outputs are not calibrated probabilities of a person's emotion. |
+| `audio_emotion_model.pkl` | scikit-learn `RandomForestClassifier`; trained by `ml/scripts/train_model.py` on RAVDESS features. The script's original label mapping includes eight classes. | Legacy/example inference artifact loaded by `ml/scripts/full_pipeline.py`; it is not loaded by the current FastAPI pipeline. | Same 33-feature representation; RAVDESS emotion classes from the training feature CSV, including `calm` and `surprised` in addition to shared labels. | Not the active backend model. The checked-in evaluation report documents cross-speaker/corpus limitations for the feature/model approach. |
+
+The corresponding `audio_scaler*.pkl` files are fitted `StandardScaler` preprocessors, not separate emotion models. The deployed model/scaler feature counts and class schema are checked at backend startup.
+
+## 2. Pretrained models
+
+| Model | Type/source | Responsibility | Input/output and use | Important limitations |
+|---|---|---|---|---|
+| faster-whisper model `small` | Pretrained multilingual Whisper speech-recognition model, loaded through `faster_whisper.WhisperModel` with CPU and `int8` compute in `backend/pipeline.py`. The exact model revision is not pinned in the repository. | Speech-to-text and automatic spoken-language detection for the audio route. | Audio decoded at 16 kHz; returns transcript segments, language metadata, and confidence-related metadata. VAD filtering is enabled. | The code only accepts automatic English/Urdu detections; other or low-supported-probability results are withheld. Urdu speech can be classified as uncertain. User-selected `en`/`ur` forces decoding but does not independently verify the language. |
+| `Horizon-Labs/multilingual-emotions-small` | Pretrained multilingual text-classification model invoked using the Hugging Face Transformers `pipeline`. The source module describes it as mmBERT-small; this project does not train or fine-tune it. | Estimates emotion from accepted text or transcription. | Text input, whole-message and selected clause calls; its 28 GoEmotions labels are mapped into six ECHON categories. | Urdu support derives from machine-translated training data; no native Roman Urdu fine-tuning is performed. Scores are not calibrated, and sarcasm, negation, and code-switching remain difficult. Roman Urdu transliteration is a lexicon-based input preparation workaround. |
+| Silero VAD (dependency asset) | Pretrained voice activity detection model used implicitly by faster-whisper when `vad_filter=True`. Its ONNX asset is supplied by the installed faster-whisper package, not stored as a separate project model. | Filters non-speech/silent regions during transcription. It is not an emotion classifier or a user-visible output model. | Audio frames to speech-region filtering as part of faster-whisper decoding. | The project does not pin the faster-whisper version or VAD asset revision, so the exact bundled revision is not declared. |
+
+### Text label mapping
+
+The text classifier produces GoEmotions label scores. `ml/text_emotion.py` maps these into `angry`, `disgust`, `fearful`, `happy`, `neutral`, and `sad` using per-label thresholds. Approval, optimism, caring, and desire are also retained as acceptance/hope/care/wish signals and contribute only half-weight evidence to neutral. Surprise-family labels map to neutral. These decisions are code-side mapping and threshold logic, not additional models.
+
+## 3. External LLM
+
+| Model | Provider and mode | Responsibility | Input/output | Limits |
+|---|---|---|---|---|
+| `openai/gpt-oss-120b` (default) | Called at Groq's OpenAI-compatible chat-completions endpoint from `ml/llm_responder.py` using `httpx`. Enabled only when `ECHON_LLM_ENABLED=1` and a Groq key is present. `ECHON_LLM_MODEL` can override the model ID. | Optional natural-language phrasing of the reply strategy selected by the local planner. It does not classify emotion, perform speech recognition, or replace local crisis handling. | Receives the typed message or transcript, recent conversation turns, requested reply language, and structured model analysis. Returns reply text, which is checked for language script, emptiness, and length. | Requires network access and sends message/history/analysis to Groq when enabled. Crisis/empty/unsupported/uncertain-language replies bypass it. Errors, invalid replies, and rate limits fall back to the planner. The repository has offline mocked tests; live Groq behavior is not verified by those tests. |
+
+## 4. Rule-based and non-ML processing
+
+These are important parts of ECHON but are not separate ML models:
+
+- **Audio feature extraction and quality gates** in `ml/audio_features.py`: librosa calculations, pitch estimation, fixed thresholds, and reliability flags.
+- **Language and script identification** in `ml/language_id.py`, `ml/roman_urdu.py`, and `ml/urdu_text.py`: script counting, clause splitting, lexical evidence, Urdu normalization, and dictionary transliteration.
+- **Mixed-script word recovery** in `ml/mixed_script.py`: exact word-form tables and context rules.
+- **Fusion** in `ml/fusion.py`: fixed 0.60/0.40 baseline weights, reliability adjustment, and Jensen–Shannon-based disagreement strength; no learned fusion model.
+- **Disagreement interpretation** in `ml/disagreement.py`: valence mapping, confidence/quality thresholds, and clarification memory.
+- **Reply planner** in `ml/responses.py`: crisis/advice/question patterns, topic words, history rules, and multilingual phrase banks.
+
+These components support a conversation prototype. ECHON's emotion outputs must not be used as diagnosis or as proof of a user's internal state.
+
+## Evidence and evaluation
+
+Audio evaluation uses six-fold group validation by actor on combined features. The checked-in `ml/reports/audio_eval.json` reports 0.344 overall macro-F1, 0.296 Urdu macro-F1, and 0.458 English macro-F1 for that evaluation procedure. Those are reported experiment results, not guaranteed runtime accuracy. More dataset and split details are in [Datasets](DATASETS.md).
+
+`ml/scripts/evaluate_calibration.py` evaluates calibration diagnostics for the audio classifier. This does not make the deployed scores calibrated; paired multimodal calibration is still not validated.

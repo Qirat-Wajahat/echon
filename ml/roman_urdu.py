@@ -1,13 +1,19 @@
-"""Roman Urdu vocabulary for language identification and transliteration.
+"""Roman Urdu vocabulary for language identification and classifier input.
 
-Roman Urdu has no standard spelling, so each word lists common variants. The
-lexicon covers high-frequency function words, everyday nouns/verbs, and
-emotion vocabulary. Words outside it are left in Latin script, which the
-multilingual classifier reads as code-switched text.
+Roman Urdu (Urdu written in English letters) is a supported ECHON input
+language. Roman Urdu has no standard spelling, so each word lists common
+variants. The lexicon covers high-frequency function words, everyday
+nouns/verbs, and emotion vocabulary.
+
+`transliterate_to_urdu` is used only to prepare text for the emotion
+classifier, which was trained on Urdu script. It never changes the transcript
+or message shown to the user, and it never handles Devanagari: Hindi is not a
+supported language.
 
 AMBIGUOUS tokens are real words in both English and Roman Urdu ("is" = this,
-"main" = I, "to" = then, ...). They never count as evidence for either
-language, and are transliterated only once a sentence is judged Roman Urdu.
+"main" = I, "to" = then, "hi" = the Urdu emphatic particle, ...). They never
+count as evidence for either language. The token "hi" here is an Urdu word,
+not a Hindi language code.
 """
 
 import re
@@ -254,6 +260,7 @@ ROMAN_TO_URDU = {
     for urdu, variants in _ENTRIES.items()
     for variant in variants.split()
 }
+ROMAN_URDU_VARIANTS = set(ROMAN_TO_URDU)
 
 # Real words in both languages: never evidence for either.
 AMBIGUOUS = {
@@ -263,7 +270,7 @@ AMBIGUOUS = {
     "ami", "abu", "ka", "ki", "ko", "se", "ne", "dekh", "k",
 }
 
-ROMAN_URDU_MARKERS = set(ROMAN_TO_URDU) - AMBIGUOUS
+ROMAN_URDU_MARKERS = ROMAN_URDU_VARIANTS - AMBIGUOUS
 
 ENGLISH_MARKERS = {
     "i", "i'm", "im", "i've", "i'll", "i'd", "you", "you're", "your", "my", "we",
@@ -297,15 +304,19 @@ def count_markers(text: str) -> tuple[int, int]:
     """Return (roman_urdu_hits, english_hits) over unambiguous tokens."""
     tokens = latin_tokens(text)
     roman = sum(token in ROMAN_URDU_MARKERS for token in tokens)
-    english = sum(token in ENGLISH_MARKERS and token not in ROMAN_TO_URDU for token in tokens)
+    english = sum(
+        token in ENGLISH_MARKERS and token not in ROMAN_URDU_VARIANTS
+        for token in tokens
+    )
     return roman, english
 
 
 def transliterate_to_urdu(text: str, include_ambiguous: bool = True) -> str:
     """Replace known Roman Urdu words with Urdu script; keep other words as typed.
 
-    With include_ambiguous=False, words that are also English ("is", "the",
-    "main") are left alone, for sentences that mix in English clauses.
+    Classifier input only. With include_ambiguous=False, words that are also
+    English ("is", "the", "main") are left alone, for sentences that mix in
+    English clauses.
     """
     def replace(match):
         word = match.group(0)

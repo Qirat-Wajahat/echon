@@ -27,7 +27,18 @@ from ml.urdu_text import normalize_urdu
 NEGATIVE_EMOTIONS = {"sad", "angry", "fearful", "disgust"}
 POSITIVE_EMOTIONS = {"happy"}
 RECENT_RESPONSE_WINDOW = 3
-RESPONSE_LANGUAGES = ("english", "urdu", "roman_urdu", "code_switched")
+# Supported reply styles. "code_switched" mixes English with Urdu script;
+# "code_switched_roman" mixes English with Urdu written in English letters.
+# Hindi is not a supported language and has no reply style.
+RESPONSE_LANGUAGES = ("english", "urdu", "roman_urdu", "code_switched", "code_switched_roman")
+UNSUPPORTED_LANGUAGE_REPLY = (
+    "I can understand English, Urdu (in Urdu script or written in English letters), "
+    "or a mix of English and Urdu. Please rephrase your message in one of those."
+)
+UNCERTAIN_LANGUAGE_REPLY = (
+    "I couldn't confirm that this was English or Urdu, so I haven't guessed at the words. "
+    "Please try again, or choose Urdu or English as the spoken language, or type your message."
+)
 
 # Optional verified local helpline, e.g. "Pakistan: <service> <number>". Left
 # empty until someone has verified a number for the deployment region.
@@ -77,6 +88,7 @@ PHRASES = {
         "clarify_positive_words": ['Your words sound positive, but your voice sounds a little subdued. I might be reading it wrong, but how are you feeling?'],
         "clarify_upbeat": ["What you're describing sounds disappointing, but you sound fairly upbeat. I might be reading it wrong, so how are you feeling about it?"],
         "accept_clarification": ["Thanks for telling me, I'll take your word for it."],
+        "answer_question": ["That's a good question. I can't look things up right now, but I'm happy to think it through with you. What do you already know about it?"],
         "planning": ["It sounds like you are deciding between two tasks. Start with the one that has the nearer deadline, then give yourself a small, clear next step."],
         "crisis": ["I'm really glad you told me, and I'm concerned about you. You matter, and you don't have to carry this alone. "
                    "Please reach out right now to someone you trust, or to your local emergency services if you might act on these thoughts. Are you safe at the moment?"],
@@ -125,6 +137,7 @@ PHRASES = {
         "clarify_positive_words": ['آپ کے الفاظ تو مثبت لگ رہے ہیں، لیکن آپ کی آواز کچھ دھیمی سی لگ رہی ہے۔ ہو سکتا ہے میں غلط سمجھ رہا ہوں، آپ کیسا محسوس کر رہے ہیں؟'],
         "clarify_upbeat": ['جو آپ بتا رہے ہیں وہ مایوس کن لگتا ہے، لیکن آپ کی آواز کافی پُرجوش لگ رہی ہے۔ شاید میں غلط سمجھ رہا ہوں، آپ اس بارے میں کیسا محسوس کر رہے ہیں؟'],
         "accept_clarification": ['بتانے کا شکریہ، میں آپ کی بات مانتا ہوں۔'],
+        "answer_question": ['اچھا سوال ہے۔ میں ابھی معلومات تلاش نہیں کر سکتا، لیکن ہم مل کر سوچ سکتے ہیں۔ آپ کو اس بارے میں پہلے سے کیا معلوم ہے؟'],
         "planning": ["لگتا ہے آپ دو کاموں میں سے انتخاب کر رہی ہیں۔ پہلے اس کام سے شروع کریں جس کی آخری تاریخ قریب ہے، پھر ایک چھوٹا اور واضح اگلا قدم طے کریں۔"],
         "crisis": ["مجھے خوشی ہے کہ آپ نے مجھے بتایا، اور مجھے آپ کی فکر ہے۔ آپ اہم ہیں، اور آپ کو یہ سب اکیلے نہیں سہنا چاہیے۔ "
                    "براہ کرم ابھی کسی قابلِ بھروسہ شخص سے بات کریں، یا اگر خطرہ محسوس ہو تو فوراً مقامی ایمرجنسی سروس سے رابطہ کریں۔ کیا آپ اس وقت محفوظ ہیں؟"],
@@ -173,12 +186,13 @@ PHRASES = {
         "clarify_positive_words": ['Aap ke alfaaz to positive lag rahe hain, lekin aap ki aawaz thori dheemi si lag rahi hai. Ho sakta hai main ghalat samajh raha hoon, aap kaisa mehsoos kar rahe hain?'],
         "clarify_upbeat": ['Jo aap bata rahe hain woh mayoos-kun lagta hai, lekin aap ki aawaz kaafi khush lag rahi hai. Shayad main ghalat samajh raha hoon, aap is baare mein kaisa mehsoos kar rahe hain?'],
         "accept_clarification": ['Batane ka shukriya, main aap ki baat maanta hoon.'],
+        "answer_question": ["Acha sawal hai. Main abhi maloomat talash nahi kar sakta, lekin hum mil kar soch sakte hain. Aap ko is baare mein pehle se kya maloom hai?"],
         "planning": ["Lagta hai aap do kaamon mein se faisla kar rahi hain. Pehle us kaam se shuru karein jis ki deadline qareeb hai, phir ek chhota aur wazeh agla qadam tay karein."],
         "crisis": ["Mujhe khushi hai ke aap ne mujhe bataya, aur mujhe aap ki fikr hai. Aap ahem hain, aur aap ko yeh sab akele nahi sehna chahiye. "
                    "Baraye meherbani abhi kisi bharosemand shakhs se baat karein, ya agar khatra mehsoos ho to foran local emergency service se rabta karein. Kya aap is waqt mehfooz hain?"],
         "empty": ["Aawaz saaf sunai nahi di. Baraye meherbani dobara koshish karein."],
     },
-    "code_switched": {
+    "code_switched_roman": {
         "reflect": {
             "happy": ["Yeh sun kar really acha laga.", "Lagta hai yeh aap ke liye bohat happy moment hai."],
             "sad": ["Yeh sach mein bohat heavy lag raha hai.", "Lagta hai yeh baat aap ke dil par weigh kar rahi hai."],
@@ -221,10 +235,59 @@ PHRASES = {
         "clarify_positive_words": ['Aap ke words to positive lag rahe hain, lekin aap ki voice thori low lag rahi hai. I might be wrong, lekin aap kaisa feel kar rahe hain?'],
         "clarify_upbeat": ['Jo aap bata rahe hain woh disappointing lagta hai, lekin aap ki voice kaafi upbeat lag rahi hai. Shayad main galat hoon, aap is baare mein kaisa feel kar rahe hain?'],
         "accept_clarification": ['Thanks for telling me, main aap ki baat maanta hoon.'],
+        "answer_question": ["Good question. Main abhi cheezein look up nahi kar sakta, lekin hum saath mein soch sakte hain. Aap ko is baare mein pehle se kya pata hai?"],
         "planning": ["It sounds like you are choosing between two tasks. Pehle jis ki deadline qareeb ho us se start karein, phir ek small, clear next step decide kar lein."],
         "crisis": ["Thank you for telling me, mujhe aap ki fikr hai. Aap important hain, aur aap ko yeh sab akele carry nahi karna chahiye. "
                    "Please abhi kisi trusted insaan se baat karein, ya agar danger feel ho to foran local emergency services ko contact karein. Kya aap is waqt safe hain?"],
         "empty": ["Aawaz clear nahi aayi. Please dobara try karein."],
+    },
+    "code_switched": {
+        "reflect": {
+            "happy": ["یہ سن کر really اچھا لگا۔", "لگتا ہے یہ آپ کے لیے happy moment ہے۔"],
+            "sad": ["یہ واقعی بہت heavy لگ رہا ہے۔", "لگتا ہے یہ بات دل پر اثر کر رہی ہے۔"],
+            "angry": ["یہ واقعی frustrating لگتا ہے۔", "اس بات پر آپ کا upset ہونا سمجھ آتا ہے۔"],
+            "fearful": ["یہ بات worrying لگتی ہے۔", "لگتا ہے ابھی بہت کچھ uncertain ہے۔"],
+            "disgust": ["یہ really unpleasant لگتا ہے۔", "یہ بالکل okay نہیں لگتا۔"],
+            "neutral": ["اچھا، got it۔", "سمجھ گیا، okay۔"],
+        },
+        "ask": {
+            "happy": ["اس میں آپ کو best part کیا لگا؟", "جب یہ ہوا تو آپ کو کیسا feel ہوا؟"],
+            "sad": ["کیا آپ بتانا چاہیں گے کہ کیا ہوا؟", "سب سے hard part کیا تھا؟"],
+            "angry": ["کیا ہوا تھا؟", "سب سے زیادہ کس بات نے bother کیا؟"],
+            "fearful": ["ابھی سب سے زیادہ worry کس بات کی ہے؟", "اب تک آپ کو کیا پتا ہے؟"],
+            "disgust": ["کیا ہوا تھا؟", "آپ نے اس situation کو کیسے handle کیا؟"],
+            "neutral": ["آپ کے ذہن میں کیا چل رہا ہے؟", "آپ اس بارے میں کیسا feel کر رہے ہیں؟"],
+        },
+        "topic_negative": {
+            "study": ["Exams اور results کا pressure بہت زیادہ ہو سکتا ہے۔"],
+            "work": ["Work کی tension اکثر گھر تک ساتھ آ جاتی ہے۔"],
+            "family": ["Family کی باتیں دل پر گہرا اثر کرتی ہیں۔"],
+            "health": ["Health کی فکر کے ساتھ رہنا آسان نہیں ہوتا۔"],
+            "relationships": ["قریبی لوگوں کی باتیں واقعی hurt کرتی ہیں۔"],
+        },
+        "topic_positive": {
+            "study": ["یہ واقعی ایک بڑی achievement ہے۔"],
+            "work": ["یہ واقعی ایک بڑی achievement ہے۔"],
+            "family": ["اپنوں کے ساتھ ایسے moments بہت special ہوتے ہیں۔"],
+            "health": ["یہ واقعی relief کی بات ہے۔"],
+            "relationships": ["اپنوں کے ساتھ ایسے moments بہت خاص ہوتے ہیں۔"],
+        },
+        "clarify_masking": ["آپ کے الفاظ okay لگ رہے ہیں، لیکن آواز کچھ heavy لگ رہی ہے۔ کیا میں غلط سمجھ رہا ہوں؟"],
+        "clarify_words_heavier": ["آپ نے سکون سے کہا، لیکن بات hard لگتی ہے۔ آپ اس سے کیسے cope کر رہے ہیں؟"],
+        "clarify_uncertain": ["میں آپ کی بات سمجھنا چاہتا ہوں۔ آپ اس بارے میں کیسا feel کر رہے ہیں؟"],
+        "lifted": ["آپ کی آواز پہلے سے lighter لگ رہی ہے۔ کس چیز سے فرق پڑا؟"],
+        "dropped": ["لگتا ہے کچھ shift ہوا ہے۔ اس وقت ذہن میں کیا ہے؟"],
+        "comfort": ["اس بات کا بار بار ذہن میں آنا makes sense، یہ آپ کے لیے اہم ہے۔"],
+        "offer": ["کیا ہم مل کر ایک small next step سوچیں؟",
+                  "کیا آپ کچھ ideas چاہیں گے یا ابھی صرف بات کرنا چاہیں گے؟"],
+        "advice": ["Let's figure out next steps together۔ پہلے طے کریں کیا بدلنا ہے، پھر آج کے لیے ایک چھوٹا قدم چنیں۔"],
+        "clarify_positive_words": ["آپ کے الفاظ positive ہیں، مگر آواز کچھ دھیمی لگ رہی ہے۔ I might be wrong—آپ کیسا محسوس کر رہے ہیں؟"],
+        "clarify_upbeat": ["بات disappointing لگتی ہے، مگر آواز upbeat ہے۔ شاید میں غلط سمجھ رہا ہوں—آپ کیسا محسوس کر رہے ہیں؟"],
+        "accept_clarification": ["Thanks for telling me، میں آپ کی بات مانتا ہوں۔"],
+        "answer_question": ["Good question۔ میں ابھی معلومات تلاش نہیں کر سکتا، مگر ہم ساتھ سوچ سکتے ہیں۔"],
+        "planning": ["It sounds like آپ دو کاموں میں انتخاب کر رہے ہیں۔ قریب deadline والے کام سے شروع کریں۔"],
+        "crisis": ["Thank you for telling me، مجھے آپ کی فکر ہے۔ آپ اہم ہیں۔ Please ابھی کسی قابلِ بھروسہ شخص سے بات کریں۔ کیا آپ محفوظ ہیں؟"],
+        "empty": ["آواز صاف نہیں آئی۔ Please دوبارہ کوشش کریں۔"],
     },
 }
 
@@ -257,8 +320,13 @@ CRISIS_PATTERNS = [
 ADVICE_PATTERNS = [
     r"\bwhat should i do\b", r"\bwhat do i do\b", r"\bshould i\b", r"\bany advice\b",
     r"\bhelp me decide\b", r"\bkya karu+n?\b", r"\bkya karoon\b", r"\bmashwar[ae]\b",
-    "کیا کروں", "مشورہ", "مشورے",
+    r"\bwhat can i do\b", r"\bhow (?:do|can|should) i\b", r"\bany tips\b", r"\bhelp me\b",
+    r"\bkaise karu+n?\b", r"\bkya kar sak(?:ta|ti)\b",
+    "کیا کروں", "مشورہ", "مشورے", "کیسے کروں",
 ]
+QUESTION_RE = re.compile(
+    r"\?|؟|^\s*(?:what|why|how|when|where|who|which|can|could|is|are|do|does|kya|kyun|kaise|kab|kahan|kaun)\b",
+    re.IGNORECASE)
 
 PLANNING_WORDS = {"text mining", "machine learning", "ml", "laptop", "plan", "planning",
                   "سوچ رہی", "سوچ رہا", "کام کرو"}
@@ -274,9 +342,16 @@ def detect_crisis(text: str) -> bool:
 
 
 def detect_response_intent(text: str) -> str:
-    """Return "advice", "planning", or "general" using whole-word matches."""
+    """Return "advice", "question", "planning", or "general" (whole-word matches).
+
+    A request for help is "advice"; any other question is "question", so a
+    question that happens to mention a planning keyword ("machine learning",
+    "laptop") is answered rather than given a deadline-planning reply.
+    """
     if _matches(ADVICE_PATTERNS, normalize_urdu(text)):
         return "advice"
+    if QUESTION_RE.search(normalize_urdu(text)):
+        return "question"
     lowered = f" {normalize_urdu(text).lower()} "
     words = set(latin_tokens(text)) | set(lowered.split())
     for marker in PLANNING_WORDS:
@@ -345,6 +420,8 @@ def plan_response(
         # A request for help takes priority over any emotional observation.
         opening = [("reflect", emotion)] if emotion in NEGATIVE_EMOTIONS else []
         return "advice", opening + [("advice",)]
+    if intent == "question" and emotion not in NEGATIVE_EMOTIONS and not interpretation.get("should_mention"):
+        return "answer_question", [("answer_question",)]
 
     strategy = interpretation.get("response_strategy")
     if interpretation.get("should_mention"):
@@ -391,10 +468,18 @@ def generate_response_plan(
     fused_emotions: dict | None = None,
 ) -> dict:
     """Return {"response", "strategy"} in the user's language and script."""
-    # Hindi input gets Latin-script Hindustani: readable to Hindi and Urdu
-    # speakers alike, and never Urdu script for a Devanagari reader.
-    language = "roman_urdu" if language == "hindi" else language
-    language = language if language in PHRASES else "english"
+    if language == "uncertain":
+        # Speech whose language could not be confirmed as English or Urdu
+        # (for example Whisper detected Hindi). Nothing is guessed or relabelled.
+        return {"response": UNCERTAIN_LANGUAGE_REPLY, "strategy": "uncertain_language"}
+    if language == "unsupported":
+        # E.g. Devanagari (Hindi); a rejected transcript is empty, so this is
+        # checked before the empty-input reply.
+        return {"response": UNSUPPORTED_LANGUAGE_REPLY, "strategy": "unsupported_language"}
+    if not text.strip():
+        language = language if language in PHRASES else "english"
+    elif language not in RESPONSE_LANGUAGES:
+        return {"response": UNSUPPORTED_LANGUAGE_REPLY, "strategy": "unsupported_language"}
     strategy, parts = plan_response(text, emotion, history, interpretation, fused_emotions)
 
     recent = [turn.get("response") or "" for turn in (history or [])[-RECENT_RESPONSE_WINDOW:]]
@@ -402,7 +487,8 @@ def generate_response_plan(
         all(any(option in said for said in recent) for option in _phrase_options(language, path))
         for path in parts
     )
-    if exhausted and strategy not in {"crisis", "empty", "planning", "reflect_explore", "advice"}:
+    if exhausted and strategy not in {"crisis", "empty", "planning", "reflect_explore", "advice",
+                                      "answer_question"}:
         # Asking the same clarifying or comforting line twice in a row reads as
         # scripted; fall back to reflecting and exploring.
         fallback = emotion if emotion in PHRASES["english"]["reflect"] else "neutral"

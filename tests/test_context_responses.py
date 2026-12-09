@@ -34,9 +34,17 @@ class ResponsePlanningTests(unittest.TestCase):
         self.assertEqual(plan["strategy"], "reflect_explore")
         self.assertTrue(plan["response"].startswith("That's a real achievement."))
 
-    def test_scenario_c_roman_urdu_reply_is_latin_script(self):
+    def test_roman_urdu_input_gets_a_roman_urdu_reply(self):
         plan = generate_response_plan("Mujhe bohat ghussa aa raha hai", "angry", "roman_urdu")
-        self.assertRegex(plan["response"], r"^[A-Za-z\s.,?'\-]+$")
+        self.assertNotEqual(plan["strategy"], "unsupported_language")
+        self.assertRegex(plan["response"], r"[A-Za-z]")
+        self.assertNotRegex(plan["response"], r"[؀-ۿऀ-ॿ]")
+
+    def test_unsupported_reply_names_the_supported_languages(self):
+        plan = generate_response_plan("मुझे बहुत गुस्सा आ रहा है", "angry", "unsupported")
+        self.assertEqual(plan["strategy"], "unsupported_language")
+        self.assertIn("English letters", plan["response"])
+        self.assertNotIn("Hindi", plan["response"])
 
     def test_scenario_d_urdu_reply_is_urdu_script(self):
         plan = generate_response_plan("مجھے بہت دکھ ہے", "sad", "urdu")
@@ -47,9 +55,10 @@ class ResponsePlanningTests(unittest.TestCase):
             "hmm okay", "happy", fused_emotions={"happy": 0.34, "sad": 0.31, "neutral": 0.2})
         self.assertEqual(strategy, "respond_cautiously")
 
-    def test_hindi_input_gets_latin_script_reply(self):
-        plan = generate_response_plan("मुझे बहुत गुस्सा आ रहा है", "angry", "hindi")
-        self.assertNotRegex(plan["response"], r"[ऀ-ॿ؀-ۿ]")
+    def test_devanagari_input_is_rejected_with_supported_language_prompt(self):
+        plan = generate_response_plan("मुझे बहुत गुस्सा आ रहा है", "angry", "unsupported")
+        self.assertEqual(plan["strategy"], "unsupported_language")
+        self.assertNotRegex(plan["response"], r"[ऀ-ॿ]")
 
     def test_third_negative_turn_offers_rather_than_imposes_action(self):
         plan = generate_response_plan(

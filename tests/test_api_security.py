@@ -107,3 +107,39 @@ def test_history_keeps_text_and_strategy():
 def test_history_rejects_bad_strategy(strategy):
     with pytest.raises(ValueError, match="invalid_history"):
         main.validate_history([{"emotion": "sad", "response": "", "strategy": strategy}])
+
+
+@pytest.mark.parametrize("message", [
+    "I feel a little better today.",
+    "آج میرا دن اچھا گزرا۔",
+    "Aaj mera din acha guzra.",
+    "آج I feel بہت اچھا۔",
+])
+def test_chat_endpoint_passes_typed_text_and_history(monkeypatch, message):
+    history = [{"emotion": "sad", "response": "I’m listening.", "text": "I feel low."}]
+    request = SimpleNamespace(state=SimpleNamespace(request_id="request-chat"))
+    received = {}
+
+    def analyze_text_message(text, history=None):
+        received["message"] = text
+        received["history"] = history
+        return {"message": text, "response": "I’m glad to hear that."}
+
+    monkeypatch.setattr(main, "analyze_text_message", analyze_text_message)
+
+    result = main.chat_message(request, main.ChatMessage(message=message, history=history))
+
+    assert result["message"] == message
+    assert received == {
+        "message": message,
+        "history": [{**history[0], "strategy": None}],
+    }
+
+
+def test_chat_endpoint_rejects_empty_message():
+    request = SimpleNamespace(state=SimpleNamespace(request_id="request-chat"))
+
+    result = main.chat_message(request, main.ChatMessage(message="  "))
+
+    assert result.status_code == 422
+    assert json.loads(result.body)["error"]["code"] == "empty_message"

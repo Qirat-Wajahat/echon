@@ -15,12 +15,31 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from pipeline import analyze, analyze_text_message
+try:
+    from dotenv import load_dotenv
+except ImportError:  # optional: plain environment variables still work
+    load_dotenv = None
+
+# Settings and secrets (e.g. GROQ_API_KEY) come from the environment or
+# the git-ignored project .env file. Real environment variables win.
+if load_dotenv is not None:
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
+
+from pipeline import analyze, analyze_text_message  # noqa: E402  (after .env)
+from ml.llm_responder import llm_status  # noqa: E402
 
 app = FastAPI(title="Emotion Intelligence API")
 
 logger = logging.getLogger("echon.api")
 logging.basicConfig(level=os.getenv("ECHON_LOG_LEVEL", "INFO"))
+_llm = llm_status()
+logger.info(
+    "LLM replies: %s; api_key_detected=%s; model=%s (%s)",
+    "on" if _llm["enabled"] else "off",
+    bool(os.getenv("GROQ_API_KEY")),
+    _llm["model"],
+    _llm["reason"],
+)
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_RECORDING_SECONDS = 60
@@ -174,12 +193,23 @@ def root():
     return {"status": "Emotion Intelligence API is running"}
 
 
+@app.get("/status")
+def status():
+    """Public feature flags for the frontend (never credentials)."""
+    llm = llm_status()
+    return {"llm_replies": llm["enabled"], "llm_model": llm["model"] if llm["enabled"] else None}
+
+
 @app.post("/analyze")
 async def analyze_audio(
     request: Request,
     file: UploadFile | None = File(default=None),
     history: Annotated[str | None, Form()] = None,
+    spoken_language: Annotated[str | None, Form()] = None,
 ):
+    """`spoken_language` is optional: "en" or "ur" when the user chose the
+    language they spoke; anything else (including "hi") means automatic
+    detection, which never forces Urdu."""
     request_id = request.state.request_id
     if file is None:
         return public_error(request_id, "missing_file", "Please provide an audio recording.", 400)
@@ -211,7 +241,7 @@ async def analyze_audio(
                 "The recording must be 60 seconds or shorter.",
                 413,
             )
-        return analyze(str(wav_path), history=chat_history)
+        return analyze(str(wav_path), history=chat_history, spoken_language=spoken_language)
     except ValueError as error:
         error_code = str(error)
         messages = {

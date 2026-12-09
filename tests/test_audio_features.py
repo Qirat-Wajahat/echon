@@ -22,3 +22,5 @@ def test_features_do_not_depend_on_input_sample_rate(tmp_path):
 
     relative = np.abs(features[48000] - features[22050]) / (np.abs(features[22050]) + 1.0)
     assert relative.max() < 0.1
+
+

@@ -1,10 +1,11 @@
-import librosa
-import numpy as np
-import joblib
-from faster_whisper import WhisperModel, decode_audio
-import time
 import os
 import sys
+import time
+
+import joblib
+import librosa
+import numpy as np
+from faster_whisper import WhisperModel, decode_audio
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
@@ -15,6 +16,7 @@ from ml.audio_features import (
     assess_audio_quality,
     extract_variable_length_features,
 )
+from ml.mixed_script import recover_english_words
 from ml.text_emotion import analyze_text, detect_response_intent, generate_response_plan
 from ml.fusion import fuse_predictions
 from ml.disagreement import interpret_disagreement
@@ -49,30 +51,61 @@ whisper_model = WhisperModel(
 
 print("All models loaded. Ready.")
 
-CODE_SWITCH_PROMPT = (
-    "This is a code-switched English and Urdu conversation. "
-    "Preserve English words in Latin script and Urdu words in Urdu script."
-)
-USE_CODE_SWITCH_PROMPT = False
+# ECHON language policy for speech: English, Urdu, and English–Urdu
+# code-switching. Hindi is NOT supported. Whisper's "hi" (and any other
+# unsupported label) is never reinterpreted as Urdu and never triggers an
+# automatic Urdu re-decode; the transcript is withheld and flagged instead.
+SUPPORTED_SPEECH_LANGUAGES = {"en", "ur"}
+# Below this combined P(en) + P(ur), Whisper is not confident the speech is a
+# supported language, so the language is marked uncertain rather than guessed.
+MIN_SUPPORTED_LANGUAGE_PROBABILITY = 0.5
 
 
 def detect_spoken_language(audio):
-    """Choose between English and Hindustani speech.
-
-    Spoken Urdu and Hindi are close to acoustically identical, and Whisper
-    labels much real Urdu speech as Hindi (see ml/reports). Their probabilities
-    are therefore pooled, and Hindustani speech is always decoded as Urdu so the
-    transcript is Urdu script rather than Devanagari.
-    """
+    """Detect the dominant Whisper language without forcing it on the decode."""
     _, _, probabilities = whisper_model.detect_language(audio)
     probabilities = dict(probabilities)
-    hindustani = probabilities.get("ur", 0.0) + probabilities.get("hi", 0.0)
-    english = probabilities.get("en", 0.0)
-    language = "ur" if hindustani >= english else "en"
-    return language, max(hindustani, english) / ((hindustani + english) or 1.0)
+    detected = max(probabilities, key=probabilities.get)
+    probability = float(probabilities.get(detected, 0.0))
+    return detected, probability
 
 
-def transcribe_audio(file_path):
+def has_devanagari(text):
+    return any("\u0900" <= character <= "\u097f" for character in text or "")
+
+
+def normalize_spoken_language(value):
+    """User-declared spoken language: "en", "ur", or None for automatic."""
+    value = (value or "").strip().lower()
+    return value if value in SUPPORTED_SPEECH_LANGUAGES else None
+
+
+def assess_speech_language(detected, all_probabilities=None):
+    """Decide whether Whisper's automatic detection is a supported language.
+
+    Returns (application_language, reason); application_language is "en",
+    "ur", or "uncertain". "hi" is never mapped to "ur": spoken Hindi and Urdu
+    are acoustically very close and Whisper small cannot reliably tell them
+    apart, so a Hindi detection is reported as uncertain, not guessed.
+    """
+    if detected not in SUPPORTED_SPEECH_LANGUAGES:
+        return "uncertain", f"unsupported_detection_{detected or 'none'}"
+    if all_probabilities:
+        probabilities = dict(all_probabilities)
+        supported_mass = sum(probabilities.get(code, 0.0) for code in SUPPORTED_SPEECH_LANGUAGES)
+        if supported_mass < MIN_SUPPORTED_LANGUAGE_PROBABILITY:
+            return "uncertain", "low_supported_language_probability"
+    return detected, "supported_detection"
+
+
+def transcribe_audio(file_path, return_stages=False, spoken_language=None):
+    """Transcribe speech under ECHON's English/Urdu language policy.
+
+    spoken_language is "en" or "ur" when the user explicitly chose the
+    language they spoke, or None for automatic detection. A user choice is the
+    only way a decode language is forced, and its output is still rejected if
+    it contains Devanagari.
+    """
     options = {
         "task": "transcribe",
         "beam_size": 1,
@@ -86,16 +119,84 @@ def transcribe_audio(file_path):
         "vad_filter": True,
         "vad_parameters": {"min_silence_duration_ms": 500},
     }
-    # Off: the prompt's effect on forced-Urdu decoding has not been measured
-    # (no code-switched speech test set yet).
-    if USE_CODE_SWITCH_PROMPT:
-        options["initial_prompt"] = CODE_SWITCH_PROMPT
     audio = decode_audio(file_path, sampling_rate=16000)
-    language, language_probability = detect_spoken_language(audio)
-    segments, _ = whisper_model.transcribe(audio, language=language, **options)
-    transcript = " ".join(segment.text.strip() for segment in segments).strip()
+    spoken_language = normalize_spoken_language(spoken_language)
 
-    return transcript, language, language_probability
+    if spoken_language:
+        # The user declared the language; Whisper is not asked to guess it.
+        segments, info = whisper_model.transcribe(audio, language=spoken_language, **options)
+        raw_detected_language = None
+        decode_strategy = f"user_selected_{spoken_language}"
+        application_language = spoken_language
+        language_reason = "user_selected"
+    else:
+        # Whisper's multilingual automatic decoding. Passing a whole recording
+        # as language="ur" restricts all English words to the Urdu decode path
+        # and can transliterate them as Urdu script. There is deliberately no
+        # automatic Urdu re-decode when Whisper detects "hi" or another
+        # unsupported language.
+        segments, info = whisper_model.transcribe(audio, **options)
+        raw_detected_language = info.language
+        decode_strategy = "automatic"
+        application_language, language_reason = assess_speech_language(
+            info.language, getattr(info, "all_language_probs", None))
+    final_segments = list(segments)
+    language_probability = info.language_probability
+    raw_transcript = " ".join(segment.text.strip() for segment in final_segments).strip()
+    selected_transcript = raw_transcript
+
+    decode_language = info.language
+    segment_details = [
+        {
+            "text": segment.text.strip(),
+            "start": getattr(segment, "start", None),
+            "end": getattr(segment, "end", None),
+            "no_speech_prob": getattr(segment, "no_speech_prob", None),
+            "avg_logprob": getattr(segment, "avg_logprob", None),
+            "compression_ratio": getattr(segment, "compression_ratio", None),
+        }
+        for segment in final_segments
+    ]
+    confidence_values = [
+        1.0 - float(segment["no_speech_prob"])
+        for segment in segment_details
+        if segment["no_speech_prob"] is not None
+    ]
+    transcription_confidence = (
+        sum(confidence_values) / len(confidence_values)
+        if confidence_values else None
+    )
+    if has_devanagari(selected_transcript):
+        # Devanagari is Hindi script: never shown, converted, or analysed as Urdu.
+        application_language = "unsupported"
+        decode_strategy = f"{decode_strategy}_devanagari_rejected"
+        language_reason = "devanagari_output"
+        transcript = ""
+        print("[transcription] Devanagari output rejected; transcript withheld")
+    elif application_language == "uncertain":
+        # No Urdu re-decode and no relabelling: the transcript is withheld so
+        # unconfirmed speech never enters the text-emotion pipeline or Groq.
+        decode_strategy = "automatic_language_uncertain"
+        transcript = ""
+        print(f"[transcription] language not confirmed ({language_reason}); transcript withheld")
+    else:
+        transcript = recover_english_words(selected_transcript, transcription_confidence)
+
+    if return_stages:
+        return (
+            transcript,
+            application_language,
+            language_probability,
+            raw_transcript,
+            decode_language,
+            decode_strategy,
+            segment_details,
+            transcription_confidence,
+            selected_transcript,
+            raw_detected_language,
+            language_reason,
+        )
+    return transcript, application_language, language_probability
 
 def compute_vocal_profile(file_path, transcript, audio_quality):
     y, sr = librosa.load(file_path)  # full recording, NOT the trimmed 3s window
@@ -153,17 +254,10 @@ def compute_vocal_profile(file_path, transcript, audio_quality):
         "pauses": {"value": round(pause_ratio_raw * 100, 1), "unit": "% silence", "percent": normalize(pause_ratio_raw, 0, 50)},
     }
 
-def analyze(file_path: str, history: list[dict] | None = None) -> dict:
-    """Runs the full pipeline on one audio file and returns a JSON-ready dict.
 
-    `history` holds earlier chat turns, oldest first, as {"emotion", "response"}
-    so the reply can react to how the conversation has been going.
-    """
-    t_start = time.perf_counter()
-
-    # --- Audio quality and branch ---
+def analyze_audio_branch(file_path, audio_quality):
+    """Run the unchanged audio-quality, feature, and model-prediction branch."""
     t0 = time.perf_counter()
-    audio_quality = assess_audio_quality(file_path)
     audio_quality["window_count"] = 0
     audio_quality["window_strategy"] = "not_used"
     if audio_quality["reliability"] > 0 and audio_quality["pitch_available"]:
@@ -187,17 +281,184 @@ def analyze(file_path: str, history: list[dict] | None = None) -> dict:
     else:
         audio_results = {}
         audio_quality["quality_flags"].append("audio_model_unreliable")
-    print(f"  [timing] audio branch: {time.perf_counter() - t0:.2f}s")
+    return audio_results, time.perf_counter() - t0
 
-    # --- Speech-to-text ---
+
+def transcribe_branch(file_path, available, spoken_language=None):
+    """Run transcription independently from the audio-emotion branch."""
     t0 = time.perf_counter()
-    if audio_quality["available"]:
-        transcript, language, language_probability = transcribe_audio(file_path)
+    if available:
+        (
+            transcript,
+            language,
+            language_probability,
+            raw_transcript,
+            decode_language,
+            decode_strategy,
+            segment_details,
+            transcription_confidence,
+            selected_transcript,
+            raw_detected_language,
+            language_reason,
+        ) = transcribe_audio(file_path, return_stages=True, spoken_language=spoken_language)
     else:
         transcript = ""
         language = None
         language_probability = 0.0
-    print(f"  [timing] transcription: {time.perf_counter() - t0:.2f}s")
+        raw_transcript = ""
+        decode_language = None
+        decode_strategy = "audio_unavailable"
+        segment_details = []
+        transcription_confidence = None
+        selected_transcript = ""
+        raw_detected_language = None
+        language_reason = "audio_unavailable"
+    # Unsupported or unconfirmed output is withheld from every transcript
+    # field, so Devanagari is never returned or displayed as Urdu.
+    withheld = language in {"uncertain", "unsupported"}
+    stages = {
+        "raw_transcript": "" if withheld else raw_transcript,
+        "selected_transcript": "" if withheld else selected_transcript,
+        "postprocessed_transcript": transcript,
+        "detected_language": language,
+        "raw_detected_language": raw_detected_language,
+        "decode_language": decode_language,
+        "decode_strategy": decode_strategy,
+        "language_status": language_reason,
+        "segments": [] if withheld else segment_details,
+        "confidence": transcription_confidence,
+    }
+    return (
+        transcript,
+        language,
+        language_probability,
+        stages,
+        time.perf_counter() - t0,
+    )
+
+
+def print_fusion_diagnostic(diagnostic):
+    """Print the fusion arithmetic for the same request already held in memory."""
+    labels = ("angry", "disgust", "fearful", "happy", "neutral", "sad")
+    display_names = {
+        "angry": "Angry",
+        "disgust": "Disgust",
+        "fearful": "Fearful",
+        "happy": "Happy",
+        "neutral": "Neutral",
+        "sad": "Sad",
+    }
+    available = diagnostic.get("available") or {}
+    audio_available = available.get("audio", False)
+    text_available = available.get("text", False)
+    raw_weights = diagnostic.get("raw_weights") or {}
+    normalized_weights = diagnostic.get("normalized_weights") or {}
+    audio_scores = diagnostic.get("audio_scores")
+    text_scores = diagnostic.get("text_scores")
+    audio_contributions = diagnostic.get("audio_contributions") or {}
+    text_contributions = diagnostic.get("text_contributions") or {}
+    fused_scores = diagnostic.get("fused_scores") or {}
+
+    def percent(value):
+        return "Unavailable" if value is None else f"{value * 100:.2f}%"
+
+    print("\n[EMOTION FUSION DIAGNOSTIC]")
+    print("\n[AUDIO SCORES]")
+    for label in labels:
+        value = audio_scores.get(label) if audio_available and audio_scores else None
+        print(f"{display_names[label]}: {percent(value)}")
+
+    print("\n[TEXT SCORES]")
+    for label in labels:
+        value = text_scores.get(label) if text_available and text_scores else None
+        print(f"{display_names[label]}: {percent(value)}")
+
+    print("\n[FUSION WEIGHTS]")
+    raw_audio = raw_weights.get("audio")
+    normalized_audio = normalized_weights.get("audio")
+    raw_text = raw_weights.get("text")
+    normalized_text = normalized_weights.get("text")
+    print(
+        f"Audio: raw {percent(raw_audio)}, normalized {percent(normalized_audio)}"
+    )
+    print(
+        f"Text: raw {percent(raw_text)}, normalized {percent(normalized_text)}"
+    )
+
+    print("\n[CONTRIBUTIONS AND FUSED SCORES]")
+    print("Emotion | Audio | Text | Audio Contribution | Text Contribution | Fused")
+    for label in labels:
+        audio_score = audio_scores.get(label) if audio_available and audio_scores else None
+        text_score = text_scores.get(label) if text_available and text_scores else None
+        audio_contribution = (
+            audio_contributions.get(label) if audio_available else None
+        )
+        text_contribution = (
+            text_contributions.get(label) if text_available else None
+        )
+        fused_score = fused_scores.get(label)
+        print(
+            f"{display_names[label]} | {percent(audio_score)} | {percent(text_score)} "
+            f"| {percent(audio_contribution)} | {percent(text_contribution)} "
+            f"| {percent(fused_score)}"
+        )
+
+    highest = diagnostic.get("highest")
+    second = diagnostic.get("second_highest")
+    margin = diagnostic.get("margin")
+    print("\n[FINAL RESULT]")
+    print(
+        "Highest emotion: "
+        + (
+            f"{highest['emotion']} ({percent(highest['score'])})"
+            if highest else "Unavailable"
+        )
+    )
+    print(
+        "Second-highest emotion: "
+        + (
+            f"{second['emotion']} ({percent(second['score'])})"
+            if second else "Unavailable"
+        )
+    )
+    print(f"Score margin: {percent(margin)}")
+
+
+def analyze(file_path: str, history: list[dict] | None = None,
+            spoken_language: str | None = None) -> dict:
+    """Runs the full pipeline on one audio file and returns a JSON-ready dict.
+
+    `history` holds earlier chat turns, oldest first, as {"emotion", "response"}
+    so the reply can react to how the conversation has been going.
+    `spoken_language` is the user's explicit choice ("en" or "ur"), or None.
+    """
+    t_start = time.perf_counter()
+
+    # --- Audio quality and branch ---
+    t0 = time.perf_counter()
+    audio_quality = assess_audio_quality(file_path)
+    print(f"  [timing] audio quality: {time.perf_counter() - t0:.2f}s")
+
+    audio_results, audio_elapsed = analyze_audio_branch(file_path, audio_quality)
+    (
+        transcript,
+        language,
+        language_probability,
+        transcription_stages,
+        transcription_elapsed,
+    ) = transcribe_branch(file_path, audio_quality["available"], spoken_language)
+    print(f"  [timing] audio branch: {audio_elapsed:.2f}s")
+    print(f"  [timing] transcription: {transcription_elapsed:.2f}s")
+
+    print(
+        "  [whisper transcription] "
+        f"raw={ascii(transcription_stages['raw_transcript'])} "
+        f"| detected={transcription_stages['detected_language']} "
+        f"| raw_detected={transcription_stages['raw_detected_language']} "
+        f"| strategy={transcription_stages['decode_strategy']} "
+        f"| confidence={transcription_stages['confidence']} "
+        f"| final={ascii(transcript)}"
+    )
 
     # --- Vocal profile ---
     t0 = time.perf_counter()
@@ -206,7 +467,12 @@ def analyze(file_path: str, history: list[dict] | None = None) -> dict:
 
     # --- Text branch ---
     t0 = time.perf_counter()
-    text_analysis = analyze_text(transcript, whisper_language=language)
+    if language in {"uncertain", "unsupported"}:
+        # Unsupported (Devanagari) or unconfirmed speech never enters the
+        # text-emotion pipeline, and is never sent to Groq (see NEVER_LLM).
+        text_analysis = rejected_text_analysis(language)
+    else:
+        text_analysis = analyze_text(transcript, whisper_language=language)
     text_language = text_analysis["language"]
     text_mapped = text_analysis["emotions"]
     text_top = text_analysis["top_emotion"]
@@ -218,12 +484,21 @@ def analyze(file_path: str, history: list[dict] | None = None) -> dict:
         text_mapped,
         audio_reliability=audio_quality["reliability"],
     )
+    print(
+        "  [emotion probabilities] "
+        + " | ".join(
+            f"{emotion}: {fusion['fused_emotions'].get(emotion, 0.0) * 100:.1f}%"
+            for emotion in ("angry", "disgust", "fearful", "happy", "neutral", "sad")
+        )
+    )
+    print_fusion_diagnostic(fusion["fusion_diagnostic"])
     top_emotion = fusion["final_emotion"]
     audio_top = max(audio_results, key=audio_results.get) if audio_results else None
 
     t0 = time.perf_counter()
     reply, interpretation = build_reply(
-        transcript, text_analysis, audio_results, audio_quality, fusion, history)
+        transcript, text_analysis, audio_results, audio_quality, fusion, history,
+        transcription_stages=transcription_stages)
     print(f"  [timing] reply ({reply['source']}): {time.perf_counter() - t0:.2f}s")
 
     print(f"  [timing] TOTAL: {time.perf_counter() - t_start:.2f}s")
@@ -232,12 +507,24 @@ def analyze(file_path: str, history: list[dict] | None = None) -> dict:
         "transcript": transcript,
         "language": language,
         "language_probability": language_probability,
+        "whisper_raw_transcript": transcription_stages["raw_transcript"],
+        "whisper_selected_transcript": transcription_stages["selected_transcript"],
+        "transcription_postprocessed_transcript": transcription_stages["postprocessed_transcript"],
+        "whisper_detected_language": transcription_stages["detected_language"],
+        "whisper_raw_detected_language": transcription_stages["raw_detected_language"],
+        "whisper_decode_language": transcription_stages["decode_language"],
+        "transcription_decode_strategy": transcription_stages["decode_strategy"],
+        "transcription_language_status": transcription_stages["language_status"],
+        "spoken_language_selected": normalize_spoken_language(spoken_language),
+        "whisper_segments": transcription_stages["segments"],
+        "transcription_confidence": transcription_stages["confidence"],
         "text_language": text_language,
         "audio_emotions": audio_results,
         "audio_top_emotion": audio_top,
         "audio_confidence": max(audio_results.values()) if audio_results else None,
         "audio_quality": audio_quality,
         "fusion_weights": fusion["fusion_weights"],
+        "fusion_diagnostic": fusion["fusion_diagnostic"],
         "fusion_method": fusion["fusion_method"],
         "score_type": fusion["score_type"],
         "calibration_status": fusion["calibration_status"],
@@ -262,12 +549,29 @@ def analyze(file_path: str, history: list[dict] | None = None) -> dict:
     }
 
 
+def rejected_text_analysis(language: str) -> dict:
+    """Empty text reading for speech that is unsupported or not confirmed."""
+    return {
+        "language": language,
+        "response_language": language,
+        "segments": [],
+        "emotions": {},
+        "top_emotion": None,
+        "confidence": None,
+        "strength": None,
+        "reliable": False,
+        "secondary_emotions": [],
+        "signals": [],
+    }
+
+
 def text_analysis_summary(text_analysis: dict) -> dict:
     keys = ("response_language", "segments", "strength", "reliable", "secondary_emotions", "signals")
     return {key: text_analysis.get(key) for key in keys}
 
 
-def build_reply(text, text_analysis, audio_results, audio_quality, fusion, history=None):
+def build_reply(text, text_analysis, audio_results, audio_quality, fusion, history=None,
+                transcription_stages=None):
     """Interpret voice/text disagreement, plan a reply, and let the LLM phrase it
     when configured. Returns (reply, interpretation)."""
     interpretation = interpret_disagreement(
@@ -288,12 +592,13 @@ def build_reply(text, text_analysis, audio_results, audio_quality, fusion, histo
     )
     context = build_llm_context(
         text, text_analysis, audio_results, audio_quality, fusion, interpretation,
-        detect_response_intent(text), plan)
+        detect_response_intent(text), plan, transcription=transcription_stages)
     return generate_reply(context, plan, history), interpretation
 
 
 def analyze_text_message(message: str, history: list[dict] | None = None) -> dict:
-    """Analyze a typed English, Urdu, Roman Urdu, Hindi, or mixed-language message."""
+    """Analyze typed English, Urdu script, Roman Urdu, or English–Urdu mixed
+    text. Devanagari (Hindi) is labelled unsupported and gets a fixed reply."""
     text_analysis = analyze_text(message)
     fusion = fuse_predictions({}, text_analysis["emotions"], audio_reliability=0.0)
     reply, interpretation = build_reply(message, text_analysis, {}, None, fusion, history)
@@ -303,6 +608,7 @@ def analyze_text_message(message: str, history: list[dict] | None = None) -> dic
         "text_emotions": text_analysis["emotions"],
         "text_top_emotion": text_analysis["top_emotion"],
         "text_confidence": text_analysis["confidence"],
+        "fusion_diagnostic": fusion["fusion_diagnostic"],
         "score_type": fusion["score_type"],
         "calibration_status": fusion["calibration_status"],
         "signal_agreement": fusion["signal_agreement"],

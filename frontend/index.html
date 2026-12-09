@@ -23,8 +23,7 @@
     <div class="eyebrow">Voice · Language · Emotion · AI</div>
     <h1 class="hero-title serif">Understand the voice<br>behind the words.</h1>
     <p class="hero-sub" id="heroSub">AI-powered multimodal emotion analysis that listens to what you say — and how you say it.</p>
-    <p class="privacy-notice">Your recording is processed temporarily and not retained after analysis. Transcripts and results are saved only in this browser. ECHON is not a clinical diagnostic tool.</p>
-
+    
     <div class="mic-timer" id="micTimer">00:00</div>
     <canvas id="liveWave"></canvas>
 
@@ -42,8 +41,17 @@
       </button>
     </div>
     <div class="mic-hint" id="micHint">Tap to speak</div>
+    <label class="spoken-language">
+      <span>Spoken language</span>
+      <select class="spoken-language-select" aria-label="Spoken language">
+        <option value="auto">Detect (English / Urdu)</option>
+        <option value="en">English</option>
+        <option value="ur">Urdu</option>
+      </select>
+    </label>
 
     <button class="btn-ghost inbox-link" id="openInboxBtn" type="button" hidden>Your conversations</button>
+    <button class="btn-ghost inbox-link text-chat-link" id="startTextChatBtn" type="button">Start a text conversation</button>
   </section>
 
   <!-- CHAT INBOX -->
@@ -73,8 +81,17 @@
 
       <footer class="composer">
         <canvas class="composer-wave" id="composerWave"></canvas>
+        <div class="composer-text-row">
+          <textarea id="chatInput" class="composer-textarea" rows="1" dir="auto" aria-label="Message" placeholder="Type a message..."></textarea>
+          <button class="send-message-btn" id="sendMessageBtn" type="button" disabled>Send</button>
+        </div>
         <div class="composer-row">
           <div class="composer-hint" id="composerHint">Tap the mic to reply</div>
+          <select class="spoken-language-select composer-language" aria-label="Spoken language" title="Spoken language">
+            <option value="auto">Detect</option>
+            <option value="en">English</option>
+            <option value="ur">Urdu</option>
+          </select>
           <div class="composer-timer" id="composerTimer">00:00</div>
           <div class="mic-wrap mic-wrap-sm" id="composerMicWrap">
             <div class="mic-ring"></div>
@@ -142,6 +159,9 @@
 
   <div class="section-title">Emotion probabilities</div>
   <div id="barsContainer"></div>
+
+  <div class="section-title">Emotion Fusion Breakdown</div>
+  <div id="fusionBreakdownContainer"></div>
 
   <div class="section-title">Vocal profile</div>
   <div id="vocalProfileContainer"></div>

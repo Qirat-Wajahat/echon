@@ -1,0 +1,69 @@
+Loading weights:   0%|          | 0/138 [00:00<?, ?it/s]Loading weights: 100%|██████████| 138/138 [00:00<00:00, 1384.14it/s]
+  0/3000
+  500/3000
+  1000/3000
+  1500/3000
+  2000/3000
+  2500/3000
+{
+  "n": 3000,
+  "variants": {
+    "current": {
+      "accuracy": 0.301,
+      "macro_f1": 0.24
+    },
+    "text_gated": {
+      "accuracy": 0.301,
+      "macro_f1": 0.24
+    },
+    "both_gated": {
+      "accuracy": 0.298,
+      "macro_f1": 0.238
+    },
+    "audio_only": {
+      "accuracy": 0.304,
+      "macro_f1": 0.296
+    }
+  },
+  "current_accuracy_by_fused_margin": {
+    "[0.0, 0.02)": {
+      "share": 0.052,
+      "accuracy": 0.179
+    },
+    "[0.02, 0.05)": {
+      "share": 0.097,
+      "accuracy": 0.227
+    },
+    "[0.05, 0.1)": {
+      "share": 0.17,
+      "accuracy": 0.25
+    },
+    "[0.1, 0.2)": {
+      "share": 0.27,
+      "accuracy": 0.279
+    },
+    "[0.2, 1.01)": {
+      "share": 0.412,
+      "accuracy": 0.37
+    }
+  },
+  "current_accuracy_by_gates": {
+    "audio_gate=False, text_gate=False": {
+      "share": 0.067,
+      "accuracy": 0.313
+    },
+    "audio_gate=False, text_gate=True": {
+      "share": 0.83,
+      "accuracy": 0.256
+    },
+    "audio_gate=True, text_gate=False": {
+      "share": 0.004,
+      "accuracy": 0.538
+    },
+    "audio_gate=True, text_gate=True": {
+      "share": 0.099,
+      "accuracy": 0.66
+    }
+  },
+  "chance_accuracy": 0.167
+}

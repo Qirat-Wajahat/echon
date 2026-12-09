@@ -8,3 +8,8 @@ ml/data/ravdess_data/
 ml/data/urduser/
 ml/data/ravdess.zip
 ml/data/urduser.zip
+
+# Local secrets (Groq API key, etc.) - never commit
+.env
+.env.*
+!.env.example

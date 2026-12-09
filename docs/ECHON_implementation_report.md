@@ -1,6 +1,11 @@
 # ECHON — Multilingual Understanding, Disagreement Awareness, and Conversational Replies
 
 Implementation report, 2026-11-12. Builds on `docs/ECHON_investigation_report.md`.
+This is a historical implementation snapshot. Current language support
+(see `docs/ECHON_language_policy.md`): English, Urdu script, Roman Urdu, and
+English–Urdu code-switching in either script. Hindi is not supported: a
+Whisper `hi` detection is marked uncertain (no automatic Urdu fallback) and
+Devanagari output is withheld.
 Every number below comes from a script that was run; raw outputs are in `ml/reports/`.
 
 ## 1. Original architecture
@@ -17,7 +22,7 @@ typed text ──> POST /chat ─> same text branch (no audio)
 
 ## 2. Capabilities found during inspection
 
-- Language: one label per message (english / urdu / roman_urdu / code_switched / hindi).
+- Language at the time of this snapshot: one label per message (english / urdu / roman_urdu / code_switched / hindi).
 - Text emotion: whole-message classification, model-card Ekman mapping, tuned thresholds.
 - Fusion (`ml/fusion.py`): reliability-weighted average; `conflict_type` =
   `voice_text_disagreement` whenever the top labels differ; `conflict_strength` =
@@ -94,24 +99,27 @@ text analysis + fusion → `interpret_disagreement` → planner (`ml/responses.p
 strategy and writes a fallback reply → `ml/llm_responder.py` builds the structured
 context (message, history, language and segments, text emotion/strength/signals, audio
 emotion/reliability/quality flags, fused emotion, disagreement interpretation, strategy,
-intent) → Claude phrases the reply → validation → fallback to the planner reply on any
+intent) → the LLM phrases the reply → validation → fallback to the planner reply on any
 problem. The API adds `response_source`, `text_analysis`, and `disagreement`; all
 existing fields are unchanged.
 
-LLM details: opt-in (`ECHON_LLM_ENABLED=1` plus Anthropic credentials), model
-`claude-opus-5-5` at `low` effort, server-side refusal fallback enabled
-(`fallbacks: "default"`). The analysis is sent as a system-role message after the user's
-turn, so transcript text cannot pose as instructions. Crisis and empty-input replies
-never go to the LLM. Replies are validated for script, length and emptiness. Enabling it
-sends transcripts and recent history to Anthropic.
+LLM details (updated 2026-11-15: the paid Claude integration was replaced by Groq's free
+tier, the only external provider): opt-in (`ECHON_LLM_ENABLED=1` plus `GROQ_API_KEY`),
+model `openai/gpt-oss-120b` at `low` reasoning effort, called over Groq's OpenAI-style
+chat endpoint with `httpx` (no extra SDK). Instructions and the analysis go in the single
+leading system message and the user's words only in user turns, so transcript text cannot
+pose as instructions. On HTTP 429 ECHON pauses Groq for the `retry-after` period instead of
+retrying. Crisis and empty-input replies never go to the LLM. Replies are validated for
+script, length and emptiness. Enabling it sends transcripts and recent history to Groq.
 
 ## 8. How multilingual replies are produced
 
-`identify_language()` sets `response_language`: Urdu script → Urdu script; Roman Urdu →
-Roman Urdu; mixed → mixed Urdu-English in Latin letters; Hindi → Roman (Latin script,
-readable to Hindi and Urdu readers). The planner's phrase banks and the LLM instructions
-both follow it, and the validator rejects LLM output in the wrong script (for example
-Devanagari for a Roman Urdu user).
+`identify_language()` sets `response_language` to `english`, `urdu`,
+`roman_urdu`, `code_switched` (English + Urdu script), `code_switched_roman`
+(English + Roman Urdu), `unsupported` (Devanagari), or `uncertain`
+(unconfirmed speech language). The planner and Groq follow only the supported
+styles. Unsupported and uncertain input gets a local reply and is never sent to
+Groq; the Groq validator rejects Devanagari and enforces the requested script.
 
 ## 9. Files created or modified
 
@@ -121,8 +129,8 @@ Created: `ml/language_id.py`, `ml/disagreement.py`, `ml/llm_responder.py`,
 `tests/test_disagreement.py`, `tests/test_llm_responder.py`, this report.
 
 Modified: `ml/text_emotion.py` (contextual `analyze_text`, appraisal labels, language
-re-export), `ml/roman_urdu.py` (spelling variants, expressions), `ml/responses.py`
-(interpretation-driven planner, new phrases in 4 languages), `backend/pipeline.py`
+re-export), `ml/roman_urdu.py` (Roman Urdu lexicon and classifier-input transliteration), `ml/responses.py`
+(interpretation-driven planner, phrases in 3 supported language styles), `backend/pipeline.py`
 (text branch and reply only), `backend/main.py` (history `text`/`strategy`, `/chat`
 history), `frontend/js/app.js` (sends text and strategy in history),
 `ml/scripts/eval_text_emotion.py` (uses `EKMAN_MAPPING` for its legacy rules),
@@ -133,8 +141,8 @@ history), `frontend/js/app.js` (sends text and strategy in history),
 re-applied at your request (see the update at the end of §14), along with its regression
 test `tests/test_audio_features.py`.
 
-Installed: `anthropic==2.8.0` into the venv. It is imported lazily; the app runs
-without it.
+LLM dependencies: none beyond `httpx` (already installed). The `anthropic` SDK installed
+in an earlier round was removed when Groq replaced Claude.
 
 ## 10. Key implementation decisions
 
@@ -162,8 +170,10 @@ without it.
   3 typed multi-turn conversations (English, Urdu script, mixed). Output is in
   `ml/reports/integration_check.json`.
 - `node --check frontend/js/app.js`: OK.
-- **Not tested: real LLM replies.** No Anthropic credentials are configured here, and
-  calls cost money. Only the fallback path ran end to end.
+- **Not tested: real LLM replies.** No Groq key is configured here. Groq is tested offline
+  with a mocked chat endpoint (`tests/test_llm_responder.py`,
+  `ml/scripts/test_llm_conversations.py --mode offline`); only the fallback path ran end to
+  end against the real pipeline.
 
 ## 12. Before / after (measured)
 

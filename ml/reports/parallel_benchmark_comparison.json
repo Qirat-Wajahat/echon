@@ -1,0 +1,41 @@
+{
+  "outputs_identical": true,
+  "cases": {
+    "short": {
+      "duration_seconds": 3.712,
+      "sequential_seconds": 16.799,
+      "parallel_seconds": 15.307,
+      "speedup": 1.097,
+      "improvement_percent": 8.9,
+      "sequential_peak_rss_mb": 1312.4,
+      "parallel_peak_rss_mb": 1321.6,
+      "sequential_cpu_utilization_percent": 407.0,
+      "parallel_cpu_utilization_percent": 456.2,
+      "output_mismatches": []
+    },
+    "medium": {
+      "duration_seconds": 11.136,
+      "sequential_seconds": 33.066,
+      "parallel_seconds": 29.856,
+      "speedup": 1.108,
+      "improvement_percent": 9.7,
+      "sequential_peak_rss_mb": 1317.0,
+      "parallel_peak_rss_mb": 1341.4,
+      "sequential_cpu_utilization_percent": 257.8,
+      "parallel_cpu_utilization_percent": 299.8,
+      "output_mismatches": []
+    },
+    "long": {
+      "duration_seconds": 22.272,
+      "sequential_seconds": 60.379,
+      "parallel_seconds": 98.229,
+      "speedup": 0.615,
+      "improvement_percent": -62.7,
+      "sequential_peak_rss_mb": 1302.2,
+      "parallel_peak_rss_mb": 1321.5,
+      "sequential_cpu_utilization_percent": 179.4,
+      "parallel_cpu_utilization_percent": 170.5,
+      "output_mismatches": []
+    }
+  }
+}

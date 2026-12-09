@@ -1,4 +1,5 @@
 const API_URL = "http://127.0.0.1:8000/analyze";
+const CHAT_API_URL = "http://127.0.0.1:8000/chat";
 const STORAGE_KEY = "echora-chats";
 
 // ---------- Theme toggle ----------
@@ -312,6 +313,11 @@ const PENDING_STEPS = [
   "Understanding sentiment",
   "Combining emotional signals",
 ];
+const TEXT_PENDING_STEPS = [
+  "Understanding your message",
+  "Considering the conversation",
+  "Preparing a response",
+];
 
 async function sendVoiceMessage(chatId, blob, existingMsg = null) {
   const chat = getChat(chatId);
@@ -332,6 +338,8 @@ async function sendVoiceMessage(chatId, blob, existingMsg = null) {
   const formData = new FormData();
   formData.append("file", blob, "recording.webm");
   formData.append("history", JSON.stringify(conversationHistory(chat, msg)));
+  // "auto" lets the server detect English or Urdu; it never forces Urdu.
+  formData.append("spoken_language", spokenLanguage());
 
   try {
     const response = await fetch(API_URL, { method: "POST", body: formData });
@@ -369,7 +377,7 @@ function conversationHistory(chat, upTo) {
     if (m.role !== "user" || m.status !== "done") return;
     const reply = list[i + 1]?.role === "bot" ? list[i + 1].text : "";
     turns.push({
-      emotion: m.analysis?.final_emotion || null,
+      emotion: m.analysis?.final_emotion || m.analysis?.text_top_emotion || null,
       response: reply,
       text: m.text || "",
       strategy: m.analysis?.response_strategy || null,
@@ -381,6 +389,10 @@ function conversationHistory(chat, upTo) {
 function retryMessage(msgId) {
   const chat = getChat(currentChatId);
   const msg = chat?.messages.find((m) => m.id === msgId);
+  if (msg?.text && !audioUrls.has(msgId)) {
+    sendTextMessage(chat.id, msg.text, msg);
+    return;
+  }
   const url = audioUrls.get(msgId);
   if (!msg || !url) return;
   fetch(url)
@@ -426,6 +438,8 @@ function requestErrorMessage(error) {
     unsupported_media_type: "This recording format is not supported.",
     empty_upload: "The recording was empty.",
     invalid_history: "The conversation history couldn't be read. Try starting a new conversation.",
+    empty_message: "Type a message before sending it.",
+    chat_failed: "The message could not be analyzed.",
     invalid_audio: "The audio could not be decoded.",
     conversion_timeout: "Audio processing took too long. Try a shorter recording.",
     analysis_failed: "The audio could not be analyzed.",
@@ -440,11 +454,12 @@ function requestErrorMessage(error) {
 const inboxList = document.getElementById("inboxList");
 const inbox = document.getElementById("inbox");
 const openInboxBtn = document.getElementById("openInboxBtn");
+const startTextChatBtn = document.getElementById("startTextChatBtn");
 
 function userMoods(chat) {
   return chat.messages
     .filter((m) => m.role === "user" && m.status === "done")
-    .map((m) => m.analysis?.final_emotion || null);
+    .map((m) => m.analysis?.final_emotion || m.analysis?.text_top_emotion || null);
 }
 
 function renderInbox() {
@@ -516,6 +531,12 @@ document.getElementById("newChatBtn").onclick = () => {
   showScreen("landing");
 };
 
+startTextChatBtn.onclick = () => {
+  const chat = createChat();
+  openChat(chat.id);
+  chatInput.focus();
+};
+
 openInboxBtn.onclick = () => {
   const latest = [...chats].sort((a, b) => b.updatedAt - a.updatedAt)[0];
   if (latest) openChat(latest.id);
@@ -527,7 +548,91 @@ document.getElementById("inboxToggle").onclick = () => inbox.classList.toggle("o
 const thread = document.getElementById("thread");
 const threadTitle = document.getElementById("threadTitle");
 const moodStrip = document.getElementById("moodStrip");
+const chatInput = document.getElementById("chatInput");
+const sendMessageBtn = document.getElementById("sendMessageBtn");
 let pendingStepInterval;
+
+chatInput.addEventListener("input", updateTextComposer);
+chatInput.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Enter" &&
+    !event.shiftKey &&
+    !event.isComposing &&
+    event.keyCode !== 229
+  ) {
+    event.preventDefault();
+    sendTextMessage(currentChatId, chatInput.value);
+  }
+});
+sendMessageBtn.addEventListener("click", () => {
+  sendTextMessage(currentChatId, chatInput.value);
+});
+
+function updateTextComposer() {
+  sendMessageBtn.disabled = hasPending(getChat(currentChatId)) || !chatInput.value.trim();
+}
+
+async function sendTextMessage(chatId, text, existingMsg = null) {
+  const message = (existingMsg ? existingMsg.text : text).trim();
+  if (!message) return;
+
+  let chat = getChat(chatId);
+  if (!chat) {
+    chat = createChat();
+    chatId = chat.id;
+    openChat(chatId);
+  }
+  if (hasPending(chat)) return;
+
+  const msg = existingMsg || {
+    id: newId(),
+    role: "user",
+    text: message,
+    kind: "text",
+    createdAt: Date.now(),
+  };
+  msg.status = "pending";
+  delete msg.error;
+  if (!existingMsg) {
+    chat.messages.push(msg);
+    chatInput.value = "";
+  }
+  chat.updatedAt = Date.now();
+  saveChats();
+  renderInbox();
+  if (chatId === currentChatId) renderThread();
+  updateTextComposer();
+
+  try {
+    const response = await fetch(CHAT_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: msg.text,
+        history: conversationHistory(chat, msg),
+      }),
+    });
+    const data = await parseApiResponse(response);
+    if (!response.ok) throw new ApiRequestError(data);
+
+    msg.status = "done";
+    msg.analysis = data;
+    chat.messages.push({
+      id: newId(),
+      role: "bot",
+      text: data.response || "I’m here to listen.",
+      createdAt: Date.now(),
+    });
+  } catch (err) {
+    msg.status = "error";
+    msg.error = requestErrorMessage(err);
+  }
+  chat.updatedAt = Date.now();
+  saveChats();
+  renderInbox();
+  if (chatId === currentChatId) renderThread();
+  updateTextComposer();
+}
 
 function renderThread() {
   const chat = getChat(currentChatId);
@@ -539,7 +644,7 @@ function renderThread() {
   moodStrip.innerHTML = chat.messages
     .filter((m) => m.role === "user" && m.status === "done")
     .map((m) => {
-      const e = m.analysis?.final_emotion;
+      const e = m.analysis?.final_emotion || m.analysis?.text_top_emotion;
       return `<button class="mood-dot" type="button" data-msg="${m.id}" title="${e || "unavailable"}" style="background:${emotionColor(e)}"></button>`;
     })
     .join("");
@@ -557,19 +662,23 @@ function renderThread() {
   thread.scrollTop = thread.scrollHeight;
 
   const busy = hasPending(chat);
+  chatInput.disabled = busy;
   composerRecorder.btn.disabled = busy && !isRecording;
+  sendMessageBtn.disabled = busy || !chatInput.value.trim();
   if (!isRecording) {
-    composerRecorder.hint.textContent = busy ? "Listening to your last message…" : composerRecorder.idleHint;
+    composerRecorder.hint.textContent = busy ? "Analyzing your last message…" : composerRecorder.idleHint;
   }
 
   clearInterval(pendingStepInterval);
   if (busy) {
+    const pending = chat.messages.find((msg) => msg.status === "pending");
+    const steps = pending?.kind === "text" ? TEXT_PENDING_STEPS : PENDING_STEPS;
     let step = 0;
     pendingStepInterval = setInterval(() => {
       const label = thread.querySelector(".pending-step");
       if (!label) return clearInterval(pendingStepInterval);
-      step = Math.min(step + 1, PENDING_STEPS.length - 1);
-      label.textContent = PENDING_STEPS[step];
+      step = Math.min(step + 1, steps.length - 1);
+      label.textContent = steps[step];
     }, 1400);
   }
 }
@@ -585,18 +694,21 @@ function renderMessage(msg) {
   }
 
   if (msg.status === "pending") {
+    const steps = msg.kind === "text" ? TEXT_PENDING_STEPS : PENDING_STEPS;
     row.innerHTML = `
       <div class="bubble bubble-pending">
+        ${msg.text ? `<div class="bubble-text" dir="auto">${escapeHtml(msg.text)}</div>` : ""}
         <span class="typing"><i></i><i></i><i></i></span>
-        <span class="pending-step">${PENDING_STEPS[0]}</span>
+        <span class="pending-step">${steps[0]}</span>
       </div>`;
     return row;
   }
 
   if (msg.status === "error") {
-    const canRetry = audioUrls.has(msg.id);
+    const canRetry = audioUrls.has(msg.id) || Boolean(msg.text);
     row.innerHTML = `
       <div class="bubble bubble-error">
+        ${msg.text ? `<div class="bubble-text" dir="auto">${escapeHtml(msg.text)}</div>` : ""}
         <div>${escapeHtml(msg.error || "Something went wrong.")}</div>
         ${canRetry ? `<button class="retry-btn" type="button">Try again</button>` : ""}
       </div>`;
@@ -604,8 +716,8 @@ function renderMessage(msg) {
     return row;
   }
 
-  const emotion = msg.analysis?.final_emotion;
-  const score = msg.analysis?.final_confidence;
+  const emotion = msg.analysis?.final_emotion || msg.analysis?.text_top_emotion;
+  const score = msg.analysis?.final_confidence ?? msg.analysis?.text_confidence;
   const audioUrl = audioUrls.get(msg.id);
   row.innerHTML = `
     <div class="bubble" tabindex="0" aria-haspopup="dialog">
@@ -646,6 +758,7 @@ function playRecording(url, button) {
 
 // ---------- Hover summary ----------
 const pop = document.getElementById("msgPop");
+const popMore = document.getElementById("popMore");
 let popMsg = null;
 let popAnchor = null;
 let showTimer, hideTimer;
@@ -700,6 +813,7 @@ function openPop(msg, bubble) {
   document.getElementById("popScore").textContent =
     data.final_confidence == null ? "" : `${Math.round(data.final_confidence * 100)}%`;
   document.getElementById("popSummary").textContent = toneSummary(data);
+  popMore.hidden = !data.final_emotion && !data.fused_emotions;
 
   const voice = data.audio_top_emotion || "unavailable";
   const words = data.text_top_emotion || "unavailable";
@@ -707,7 +821,7 @@ function openPop(msg, bubble) {
     <span><b>Voice</b> ${escapeHtml(voice)}</span>
     <span><b>Words</b> ${escapeHtml(words)}</span>`;
 
-  const top = Object.entries(data.fused_emotions || {})
+  const top = Object.entries(data.fused_emotions || data.text_emotions || {})
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3);
   document.getElementById("popBars").innerHTML = top
@@ -759,7 +873,7 @@ document.getElementById("popMore").onclick = () => {
 // Plain-language read of one message's tone, built from the analysis fields.
 function toneSummary(data) {
   const parts = [];
-  const emotion = data.final_emotion;
+  const emotion = data.final_emotion || data.text_top_emotion;
   const voice = data.audio_top_emotion;
   const words = data.text_top_emotion;
 
@@ -767,7 +881,7 @@ function toneSummary(data) {
     parts.push("There wasn't a clear enough signal to read the emotion here.");
   } else if (data.conflict_type === "voice_text_disagreement" && voice && words) {
     parts.push(`Your words read as ${words}, but your voice sounded ${voice}. Overall this leans ${emotion}.`);
-  } else if (data.conflict_type === "none") {
+  } else if (data.conflict_type === "none" && voice && words) {
     parts.push(`This came across as ${emotion} — your voice and your words agree.`);
   } else {
     parts.push(`This came across mostly as ${emotion}.`);
@@ -810,9 +924,42 @@ function topEntry(obj) {
 }
 
 function languageName(code) {
-  const names = { en: "English", ur: "Urdu" };
-  return names[code] || code || "Unknown";
+  const names = {
+    en: "English",
+    ur: "Urdu",
+    english: "English",
+    urdu: "Urdu",
+    roman_urdu: "Urdu (English letters)",
+    code_switched: "English–Urdu",
+    unsupported: "Unsupported language",
+    uncertain: "Language not confirmed",
+    unknown: "Unknown",
+  };
+  return names[code] || "Unknown";
 }
+
+// Spoken-language choice: "auto" (detect English or Urdu), "en", or "ur".
+// Hindi is not an option: it is not a supported ECHON language.
+const SPOKEN_LANGUAGE_KEY = "echora-spoken-language";
+const spokenLanguageSelects = document.querySelectorAll(".spoken-language-select");
+
+function spokenLanguage() {
+  const value = spokenLanguageSelects[0]?.value;
+  return ["en", "ur"].includes(value) ? value : "auto";
+}
+
+(function initSpokenLanguage() {
+  let saved = "auto";
+  try { saved = localStorage.getItem(SPOKEN_LANGUAGE_KEY) || "auto"; } catch (_) { /* storage blocked */ }
+  if (!["auto", "en", "ur"].includes(saved)) saved = "auto";
+  spokenLanguageSelects.forEach((select) => {
+    select.value = saved;
+    select.addEventListener("change", () => {
+      spokenLanguageSelects.forEach((other) => { other.value = select.value; });
+      try { localStorage.setItem(SPOKEN_LANGUAGE_KEY, select.value); } catch (_) { /* storage blocked */ }
+    });
+  });
+})();
 
 function renderVocalProfile(profile) {
   const labels = {
@@ -857,7 +1004,8 @@ function openDetails(data) {
     voiceEntry ? `${voiceEntry[0]} — ${Math.round(voiceEntry[1] * 100)}%` : "Unavailable";
   document.getElementById("textTop").textContent =
     textEntry ? `${textEntry[0]} — ${Math.round(textEntry[1] * 100)}%` : "Unavailable";
-  document.getElementById("languageValue").textContent = languageName(data.language);
+  document.getElementById("languageValue").textContent =
+    languageName(data.text_language || data.language);
 
   document.getElementById("transcriptBox").textContent =
     data.transcript ? `"${data.transcript}"` : "No speech detected";
@@ -882,8 +1030,91 @@ function openDetails(data) {
       </div>`;
   });
 
+  const diagnostic = data.fusion_diagnostic;
+  const breakdownContainer = document.getElementById("fusionBreakdownContainer");
+  breakdownContainer.innerHTML = "";
+
+  if (!diagnostic) {
+    breakdownContainer.innerHTML =
+      '<div class="fusion-explanation">Fusion breakdown is unavailable for this saved result.</div>';
+  } else {
+    const pct = (value) =>
+      value == null ? "Unavailable" : `${(value * 100).toFixed(2)}%`;
+    const raw = diagnostic.raw_weights || {};
+    const normalized = diagnostic.normalized_weights || {};
+    const audioAvailable = diagnostic.available?.audio === true;
+    const textAvailable = diagnostic.available?.text === true;
+
+    breakdownContainer.innerHTML = `
+      <div class="fusion-summary">
+        <div>Audio weight<strong>${pct(normalized.audio)}${raw.audio != null ? ` (raw ${pct(raw.audio)})` : ""}</strong></div>
+        <div>Text weight<strong>${pct(normalized.text)}${raw.text != null ? ` (raw ${pct(raw.text)})` : ""}</strong></div>
+      </div>
+      <div class="fusion-table-wrap">
+        <table class="fusion-table">
+          <thead>
+            <tr>
+              <th>Emotion</th>
+              <th>Audio score</th>
+              <th>Text score</th>
+              <th>Audio contribution</th>
+              <th>Text contribution</th>
+              <th>Fused score</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${["angry", "disgust", "fearful", "happy", "neutral", "sad"].map((emotion) => {
+              const audioScore = audioAvailable ? diagnostic.audio_scores?.[emotion] : null;
+              const textScore = textAvailable ? diagnostic.text_scores?.[emotion] : null;
+              const audioContribution =
+                audioAvailable ? diagnostic.audio_contributions?.[emotion] : null;
+              const textContribution =
+                textAvailable ? diagnostic.text_contributions?.[emotion] : null;
+              return `
+                <tr>
+                  <td>${emotion}</td>
+                  <td>${pct(audioScore)}</td>
+                  <td>${pct(textScore)}</td>
+                  <td>${pct(audioContribution)}</td>
+                  <td>${pct(textContribution)}</td>
+                  <td>${pct(diagnostic.fused_scores?.[emotion])}</td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>`;
+
+    const highest = diagnostic.highest;
+    const second = diagnostic.second_highest;
+    if (highest) {
+      const margin = diagnostic.margin;
+      breakdownContainer.innerHTML += `
+        <div class="fusion-rankings">
+          <div>Highest fused emotion<strong>${escapeHtml(highest.emotion)} — ${pct(highest.score)}</strong></div>
+          <div>Second-highest<strong>${second ? `${escapeHtml(second.emotion)} — ${pct(second.score)}` : "Unavailable"}</strong></div>
+          <div>Score margin<strong>${pct(margin)}</strong></div>
+        </div>
+        <div class="fusion-explanation">
+          <strong>${escapeHtml(highest.emotion)}</strong> received the highest fused score at
+          ${pct(highest.score)}${second ? `, compared with ${escapeHtml(second.emotion)} at ${pct(second.score)} (difference ${pct(margin)}).` : "."}
+        </div>`;
+    } else {
+      breakdownContainer.innerHTML +=
+        '<div class="fusion-explanation">No fused emotion is available because neither modality produced a usable score.</div>';
+    }
+  }
+
   detailsModal.showModal();
   detailsModal.scrollTop = 0;
 }
+
+// Show the AI-replies privacy notice only when the backend has them switched on.
+const STATUS_URL = API_URL.replace(/\/analyze$/, "/status");
+fetch(STATUS_URL)
+  .then((r) => r.json())
+  .then((status) => {
+    document.getElementById("llmNotice").hidden = !status.llm_replies;
+  })
+  .catch(() => {});
 
 renderInbox();

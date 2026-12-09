@@ -4,6 +4,12 @@ Date: 2026-11-11. All numbers come from scripts in `ml/scripts/eval_*.py`; raw
 outputs are in `ml/reports/`. Every result is speaker-independent (no test
 speaker was seen in training) unless stated.
 
+Historical audit snapshot: its language labels and recommendations (including
+the Hindi→Urdu decode and Hindi-input replies) describe an earlier system and
+are superseded. Current policy: English, Urdu script, Roman Urdu, and
+English–Urdu code-switching are supported; Hindi is not, and Whisper `hi` is
+never treated as Urdu. See `docs/ECHON_language_policy.md`.
+
 ## Evaluation data used
 
 | Data | What it is | Used for |

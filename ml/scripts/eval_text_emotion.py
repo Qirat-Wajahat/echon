@@ -2,9 +2,9 @@
 
 Datasets
   author set  ml/data/eval/text_eval.csv - small hand-written set covering
-              English, Urdu script, Roman Urdu, code-switched, and Hindi
-              (Devanagari, language-ID only). Written for this project; useful
-              as a regression check, not as a published benchmark.
+              supported English, Urdu-script, Roman Urdu, and code-switched
+              text plus Devanagari ("hindi") rows that must be detected as
+              unsupported. This is a regression check, not a benchmark.
   UrduSER     transcripts from ml/data/urduser/metadata_clean.csv (boredom
               excluded). Labels describe how the line was *acted*, so many
               lines carry little emotion in the words alone; treat this as a
@@ -15,9 +15,8 @@ Decision rules compared
   threshold   each label's score divided by the model's tuned per-label
               threshold (thresholds.json, as the model card recommends), then
               max per shared emotion
-  deployed    text_emotion.classify_text end to end: detected language ->
-              prepare_for_classifier (Urdu normalization, Roman Urdu
-              transliteration) -> threshold rule
+  deployed    text_emotion.classify_text end to end: supported-language check,
+              Urdu normalization, then the threshold rule
 
 Run from the project root:
     venv\\Scripts\\python.exe ml\\scripts\\eval_text_emotion.py
@@ -39,6 +38,8 @@ from ml.urdu_text import normalize_urdu
 
 LABELS = list(text_emotion.SHARED_EMOTIONS)
 RULES = ("max_norm", "threshold", "threshold_normalized", "deployed")
+# Hindi (Devanagari) rows must be detected as unsupported, never as Urdu.
+UNSUPPORTED_LEGACY_LABELS = {"hindi"}
 URDUSER_LABELS = {
     "غصہ": "angry", "خوف": "fearful", "ناگواری": "disgust",
     "خوشی": "happy", "غیر جانبدار": "neutral", "افسردہ": "sad",
@@ -85,20 +86,27 @@ def main():
 
     author = pd.read_csv(args.eval_csv)
     author["note"] = author["note"].fillna("")
+    author["expected_language"] = author["language"].replace(
+        {label: "unsupported" for label in UNSUPPORTED_LEGACY_LABELS})
 
     # ---- Language identification on every author row ----
     author["detected"] = [text_emotion.detect_text_language(t) for t in author["text"]]
     lid = {}
-    for language, part in author.groupby("language"):
+    for language, part in author.groupby("expected_language"):
         lid[language] = {
             "n": int(len(part)),
             "accuracy": round(float((part["detected"] == language).mean()), 3),
             "detected_as": part["detected"].value_counts().to_dict(),
         }
-    lid_errors = author[author["detected"] != author["language"]][["text", "language", "detected"]]
+    lid_errors = author[author["detected"] != author["expected_language"]][
+        ["text", "language", "expected_language", "detected"]]
 
-    # ---- Emotion on author rows (Hindi rows are language-ID only) ----
-    emotion_rows = author[(author["language"] != "hindi") & (~author["note"].str.startswith("lid_edge"))].copy()
+    # ---- Emotion only where both the expected and detected languages are supported ----
+    emotion_rows = author[
+        author["expected_language"].isin(text_emotion.TEXT_LANGUAGES)
+        & author["detected"].isin(text_emotion.TEXT_LANGUAGES)
+        & (~author["note"].str.startswith("lid_edge"))
+    ].copy()
     scores = raw_scores(emotion_rows["text"])
     for rule in ("max_norm", "threshold"):
         emotion_rows[rule] = [decide(s, rule) for s in scores]
@@ -112,7 +120,7 @@ def main():
         for text, language in zip(emotion_rows["text"], emotion_rows["detected"])
     ]
     author_results = {}
-    for language, part in emotion_rows.groupby("language"):
+    for language, part in emotion_rows.groupby("expected_language"):
         author_results[language] = {rule: summarize(part, rule) for rule in RULES}
 
     report = {

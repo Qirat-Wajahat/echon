@@ -43,7 +43,6 @@ def assess_audio_quality(file_path: str) -> dict:
     y, sr = librosa.load(file_path, sr=TRAINING_SAMPLE_RATE, mono=True)
     sample_count = len(y)
     duration = sample_count / sr if sr else 0.0
-    flags = []
 
     if sample_count == 0 or duration <= 0:
         return {
@@ -53,6 +52,8 @@ def assess_audio_quality(file_path: str) -> dict:
             "pitch_available": False,
             "quality_flags": ["empty_recording"],
         }
+
+    flags = []
 
     if duration < 0.75:
         flags.append("very_short")

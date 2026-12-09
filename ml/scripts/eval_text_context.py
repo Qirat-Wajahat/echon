@@ -5,7 +5,9 @@ Each row lists every acceptable emotion ("sad|neutral"), because a message
 such as "I am okay. Today was exhausting." is honestly ambiguous between them;
 what must not happen is e.g. calling it happy. Categories cover hope versus
 happiness, negation, positive words with a negative meaning, mixed signals,
-short and long messages, in English, Urdu script, Roman Urdu, and mixed text.
+short and long messages, in supported English, Urdu script, Roman Urdu, and
+English–Urdu mixed text. Rows labelled "hindi" (Devanagari) are expected to be
+detected as unsupported: Hindi is not an ECHON language.
 
 Run from the project root:
     venv\\Scripts\\python.exe ml\\scripts\\eval_text_context.py --label after
@@ -40,18 +42,29 @@ def main():
     args = parser.parse_args()
 
     frame = pd.read_csv(args.csv)
+    frame["source_language"] = frame["language"]
+    frame["language"] = frame["language"].replace({"hindi": "unsupported"})
     predictions = [predict(text) for text in frame["text"]]
     frame["detected"] = [language for language, _ in predictions]
     frame["predicted"] = [emotion for _, emotion in predictions]
-    frame["correct"] = [p in a.split("|") for p, a in zip(frame["predicted"], frame["acceptable"])]
+    frame["correct"] = [
+        expected in text_emotion.TEXT_LANGUAGES and p in a.split("|")
+        for expected, p, a in zip(
+            frame["language"], frame["predicted"], frame["acceptable"])
+    ]
     frame["false_happy"] = [(p == "happy") and ("happy" not in a.split("|"))
                             for p, a in zip(frame["predicted"], frame["acceptable"])]
 
     def block(part):
+        emotion_part = part[part["language"].isin(text_emotion.TEXT_LANGUAGES)]
         return {
             "n": int(len(part)),
-            "language_accuracy": round(float((part["detected"] == part["language"]).mean()), 3),
-            "emotion_acceptable_accuracy": round(float(part["correct"].mean()), 3),
+            "language_accuracy": round(float(
+                (part["detected"] == part["language"]).mean()), 3),
+            "emotion_acceptable_accuracy": (
+                round(float(emotion_part["correct"].mean()), 3)
+                if len(emotion_part) else None
+            ),
             "false_happy": int(part["false_happy"].sum()),
         }
 
@@ -60,7 +73,8 @@ def main():
         "overall": block(frame),
         "by_language": {lang: block(part) for lang, part in frame.groupby("language")},
         "by_category": {cat: block(part) for cat, part in frame.groupby("category")},
-        "rows": frame[["text", "language", "detected", "acceptable", "predicted", "correct"]].to_dict("records"),
+        "rows": frame[["text", "language", "source_language", "detected",
+                       "acceptable", "predicted", "correct"]].to_dict("records"),
     }
     out = os.path.join(PROJECT_ROOT, "ml", "reports", f"text_context_eval_{args.label}.json")
     with open(out, "w", encoding="utf-8") as handle:

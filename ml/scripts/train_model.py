@@ -6,20 +6,23 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, f1_score, classification_report, confusion_matrix
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from audio_features import iter_ravdess_files
 
 df = pd.read_csv("ml/data/features.csv")
 
-# Re-derive actor IDs (same order as extraction)
-actor_ids = []
-DATA_DIR = "ml/data/ravdess_data"
-for actor_folder in sorted(os.listdir(DATA_DIR)):
-    actor_path = os.path.join(DATA_DIR, actor_folder)
-    if not os.path.isdir(actor_path):
-        continue
-    for filename in sorted(os.listdir(actor_path)):
-        if filename.endswith(".wav"):
-            actor_ids.append(actor_folder)
-df["actor"] = actor_ids
+if "actor" not in df.columns:
+    data_dir = "ml/data/ravdess_data"
+    legacy_actor_ids = [actor for actor, _, _ in iter_ravdess_files(data_dir)]
+    if len(legacy_actor_ids) != len(df):
+        raise ValueError(
+            "features.csv has no actor column and its row count does not match "
+            "the deterministically ordered RAVDESS files. Re-run extract_features.py."
+        )
+    print("WARNING: legacy features.csv has no actor column; using deterministic legacy alignment.")
+    df["actor"] = legacy_actor_ids
 
 feature_cols = [c for c in df.columns if c not in ["emotion", "actor"]]
 X = df[feature_cols].values

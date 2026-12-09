@@ -1,0 +1,49 @@
+text,language,acceptable,category
+I am okay. I will work on it tomorrow. Today was just really exhausting.,english,sad|neutral,hope_not_happy
+I'm not happy with how the meeting went at all.,english,sad|angry,negation
+"Great, another rejection email. Just what I needed.",english,sad|angry|disgust,positive_words_negative_meaning
+"Hopefully things get better next week, but right now I feel completely drained.",english,sad,hope_not_happy
+"It wasn't bad at all, I actually enjoyed the trip a lot.",english,happy,negation
+Okay.,english,neutral,short
+I passed! I literally can't stop smiling.,english,happy,clear
+"Everyone keeps saying it'll be fine, but I'm terrified about the results tomorrow.",english,fearful,positive_words_negative_meaning
+"I'm fine, honestly. Just tired of people ignoring what I say.",english,angry|sad,mixed_signals
+"Thanks for asking. Things are good, my exams went well and I'm relieved.",english,happy,clear
+"I don't hate my job, I just don't feel anything about it anymore.",english,sad|neutral,negation
+I need to submit the form before Friday and then book the tickets.,english,neutral,long_neutral
+میں ٹھیک ہوں۔ کل اس پر کام کروں گا۔ آج کا دن بہت تھکا دینے والا تھا۔,urdu,sad|neutral,hope_not_happy
+مجھے میٹنگ بالکل اچھی نہیں لگی۔,urdu,sad|angry,negation
+واہ، ایک اور ریجیکشن۔ بس یہی کمی رہ گئی تھی۔,urdu,sad|angry|disgust,positive_words_negative_meaning
+ان شاء اللہ اگلے ہفتے سب بہتر ہو جائے گا، لیکن ابھی میں بہت تھکا ہوا ہوں۔,urdu,sad,hope_not_happy
+سفر بالکل برا نہیں تھا، مجھے بہت مزہ آیا۔,urdu,happy,negation
+اچھا۔,urdu,neutral,short
+میں پاس ہو گئی! مجھ سے خوشی سنبھالی نہیں جا رہی۔,urdu,happy,clear
+سب کہہ رہے ہیں سب ٹھیک ہو جائے گا، لیکن مجھے کل کے نتیجے سے بہت ڈر لگ رہا ہے۔,urdu,fearful,positive_words_negative_meaning
+میں ٹھیک ہوں، بس لوگ میری بات نہیں سنتے اس سے تنگ آ گیا ہوں۔,urdu,angry|sad,mixed_signals
+پوچھنے کا شکریہ۔ امتحان اچھے ہو گئے، اب سکون ہے۔,urdu,happy,clear
+مجھے اپنی نوکری سے نفرت نہیں، بس اب کچھ محسوس نہیں ہوتا۔,urdu,sad|neutral,negation
+جمعہ سے پہلے فارم جمع کروانا ہے اور پھر ٹکٹ بک کرنی ہے۔,urdu,neutral,long_neutral
+Main theek hoon. Kal is par kaam karunga. Aaj ka din bohat thaka dene wala tha.,roman_urdu,sad|neutral,hope_not_happy
+Mujhe meeting bilkul achi nahi lagi.,roman_urdu,sad|angry,negation
+Wah ek aur rejection. Bas yehi kami reh gayi thi.,roman_urdu,sad|angry|disgust,positive_words_negative_meaning
+"InshaAllah agle hafte sab behtar ho jayega, lekin abhi main bohat thaka hua hoon.",roman_urdu,sad,hope_not_happy
+"Safar bilkul bura nahi tha, mujhe bohot maza aaya.",roman_urdu,happy,negation
+Acha.,roman_urdu,neutral,short
+Main pass ho gayi! Khushi sambhali nahi ja rahi.,roman_urdu,happy,clear
+"Sab keh rahe hain sab theek ho jayega, lekin mujhe kal ke result se bohat darr lag raha hai.",roman_urdu,fearful,positive_words_negative_meaning
+"Main theek hoon, bas log meri baat nahi sunte, is se tang aa gaya hoon.",roman_urdu,angry|sad,mixed_signals
+"Poochne ka shukriya. Exams ache ho gaye, ab sukoon hai.",roman_urdu,happy,clear
+"Mujhe apni job se nafrat nahi, bas ab kuch mehsoos nahi hota.",roman_urdu,sad|neutral,negation
+Jumay se pehle form jama karwana hai aur phir ticket book karni hai.,roman_urdu,neutral,long_neutral
+I am OK. And I will work on it. Lakin aj k din bhot hectic tha. InshaAllah kal sab theek hoga.,code_switched,sad|neutral,hope_not_happy
+"I'm not happy yaar, meeting bilkul bekaar thi.",code_switched,sad|angry,negation
+Wow ek aur rejection. Just what I needed.,code_switched,sad|angry|disgust,positive_words_negative_meaning
+"Hopefully next week better hoga, but abhi I feel bohat drained.",code_switched,sad,hope_not_happy
+"Trip bilkul bura nahi tha, I really enjoyed it.",code_switched,happy,negation
+Ok theek hai.,roman_urdu,neutral,short
+Main pass ho gaya! I can't stop smiling yaar.,code_switched,happy,clear
+"Sab keh rahe hain it'll be fine, but I'm really scared about kal ka result.",code_switched,fearful,positive_words_negative_meaning
+"I'm fine, bas log meri baat ignore karte hain and I'm fed up.",code_switched,angry|sad,mixed_signals
+"Thanks for asking, exams ache ho gaye and I'm so relieved.",code_switched,happy,clear
+"Job se nafrat nahi hai, I just don't feel anything anymore.",code_switched,sad|neutral,negation
+"Friday se pehle form submit karna hai, phir tickets book karni hain.",code_switched,neutral,long_neutral

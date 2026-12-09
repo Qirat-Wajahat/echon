@@ -1,0 +1,273 @@
+{
+  "label": "stage2_dev",
+  "eval_csv": "ml\\data\\eval\\text_eval.csv",
+  "language_identification": {
+    "code_switched": {
+      "n": 30,
+      "accuracy": 0.9,
+      "detected_as": {
+        "code_switched": 27,
+        "roman_urdu": 3
+      }
+    },
+    "english": {
+      "n": 32,
+      "accuracy": 1.0,
+      "detected_as": {
+        "english": 32
+      }
+    },
+    "hindi": {
+      "n": 6,
+      "accuracy": 1.0,
+      "detected_as": {
+        "hindi": 6
+      }
+    },
+    "roman_urdu": {
+      "n": 35,
+      "accuracy": 1.0,
+      "detected_as": {
+        "roman_urdu": 35
+      }
+    },
+    "urdu": {
+      "n": 30,
+      "accuracy": 1.0,
+      "detected_as": {
+        "urdu": 30
+      }
+    }
+  },
+  "language_identification_errors": [
+    {
+      "text": "Jis tarah woh apni maa se behave karta hai it's disgusting",
+      "language": "code_switched",
+      "detected": "roman_urdu"
+    },
+    {
+      "text": "Meeting Thursday ko das baje hai",
+      "language": "code_switched",
+      "detected": "roman_urdu"
+    },
+    {
+      "text": "Bus har fifteen minutes baad aati hai",
+      "language": "code_switched",
+      "detected": "roman_urdu"
+    }
+  ],
+  "author_set_emotion": {
+    "code_switched": {
+      "max_norm": {
+        "n": 30,
+        "accuracy": 0.867,
+        "macro_f1": 0.863,
+        "predicted_distribution": {
+          "neutral": 7,
+          "happy": 6,
+          "angry": 6,
+          "sad": 4,
+          "fearful": 4,
+          "disgust": 3
+        }
+      },
+      "threshold": {
+        "n": 30,
+        "accuracy": 0.833,
+        "macro_f1": 0.837,
+        "predicted_distribution": {
+          "neutral": 8,
+          "angry": 7,
+          "happy": 4,
+          "sad": 4,
+          "fearful": 4,
+          "disgust": 3
+        }
+      },
+      "threshold_normalized": {
+        "n": 30,
+        "accuracy": 0.833,
+        "macro_f1": 0.837,
+        "predicted_distribution": {
+          "neutral": 8,
+          "angry": 7,
+          "happy": 4,
+          "sad": 4,
+          "fearful": 4,
+          "disgust": 3
+        }
+      },
+      "deployed": {
+        "n": 30,
+        "accuracy": 0.8,
+        "macro_f1": 0.804,
+        "predicted_distribution": {
+          "angry": 8,
+          "neutral": 6,
+          "happy": 5,
+          "sad": 4,
+          "fearful": 4,
+          "disgust": 3
+        }
+      }
+    },
+    "english": {
+      "max_norm": {
+        "n": 30,
+        "accuracy": 0.733,
+        "macro_f1": 0.73,
+        "predicted_distribution": {
+          "neutral": 10,
+          "sad": 6,
+          "happy": 5,
+          "fearful": 4,
+          "angry": 3,
+          "disgust": 2
+        }
+      },
+      "threshold": {
+        "n": 30,
+        "accuracy": 0.733,
+        "macro_f1": 0.73,
+        "predicted_distribution": {
+          "neutral": 10,
+          "sad": 6,
+          "happy": 5,
+          "fearful": 4,
+          "angry": 3,
+          "disgust": 2
+        }
+      },
+      "threshold_normalized": {
+        "n": 30,
+        "accuracy": 0.733,
+        "macro_f1": 0.73,
+        "predicted_distribution": {
+          "neutral": 10,
+          "sad": 6,
+          "happy": 5,
+          "fearful": 4,
+          "angry": 3,
+          "disgust": 2
+        }
+      },
+      "deployed": {
+        "n": 30,
+        "accuracy": 0.733,
+        "macro_f1": 0.73,
+        "predicted_distribution": {
+          "neutral": 10,
+          "sad": 6,
+          "happy": 5,
+          "fearful": 4,
+          "angry": 3,
+          "disgust": 2
+        }
+      }
+    },
+    "roman_urdu": {
+      "max_norm": {
+        "n": 30,
+        "accuracy": 0.267,
+        "macro_f1": 0.18,
+        "predicted_distribution": {
+          "neutral": 20,
+          "sad": 6,
+          "happy": 3,
+          "fearful": 1
+        }
+      },
+      "threshold": {
+        "n": 30,
+        "accuracy": 0.367,
+        "macro_f1": 0.307,
+        "predicted_distribution": {
+          "neutral": 14,
+          "sad": 7,
+          "happy": 4,
+          "angry": 3,
+          "fearful": 2
+        }
+      },
+      "threshold_normalized": {
+        "n": 30,
+        "accuracy": 0.367,
+        "macro_f1": 0.307,
+        "predicted_distribution": {
+          "neutral": 14,
+          "sad": 7,
+          "happy": 4,
+          "angry": 3,
+          "fearful": 2
+        }
+      },
+      "deployed": {
+        "n": 30,
+        "accuracy": 0.7,
+        "macro_f1": 0.676,
+        "predicted_distribution": {
+          "neutral": 11,
+          "happy": 6,
+          "angry": 6,
+          "fearful": 4,
+          "sad": 2,
+          "disgust": 1
+        }
+      }
+    },
+    "urdu": {
+      "max_norm": {
+        "n": 30,
+        "accuracy": 0.767,
+        "macro_f1": 0.756,
+        "predicted_distribution": {
+          "neutral": 11,
+          "happy": 5,
+          "angry": 5,
+          "sad": 4,
+          "fearful": 4,
+          "disgust": 1
+        }
+      },
+      "threshold": {
+        "n": 30,
+        "accuracy": 0.767,
+        "macro_f1": 0.744,
+        "predicted_distribution": {
+          "neutral": 9,
+          "angry": 6,
+          "happy": 5,
+          "sad": 5,
+          "fearful": 4,
+          "disgust": 1
+        }
+      },
+      "threshold_normalized": {
+        "n": 30,
+        "accuracy": 0.767,
+        "macro_f1": 0.744,
+        "predicted_distribution": {
+          "neutral": 9,
+          "angry": 6,
+          "happy": 5,
+          "sad": 5,
+          "fearful": 4,
+          "disgust": 1
+        }
+      },
+      "deployed": {
+        "n": 30,
+        "accuracy": 0.767,
+        "macro_f1": 0.744,
+        "predicted_distribution": {
+          "neutral": 9,
+          "angry": 6,
+          "happy": 5,
+          "sad": 5,
+          "fearful": 4,
+          "disgust": 1
+        }
+      }
+    }
+  }
+}

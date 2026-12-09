@@ -1,0 +1,66 @@
+{
+  "4_mixed_happy": {
+    "text_from_actual_transcript": {
+      "language": "urdu",
+      "top": "angry",
+      "strength": 0.981,
+      "reliable": false,
+      "signals": [],
+      "scores_pct": {
+        "angry": 33.7,
+        "sad": 31.5,
+        "neutral": 24.5,
+        "happy": 4.7,
+        "fearful": 3.6,
+        "disgust": 2.0
+      }
+    },
+    "text_from_intended_transcript": {
+      "language": "code_switched",
+      "top": "happy",
+      "strength": 2.289,
+      "reliable": true,
+      "signals": [],
+      "scores_pct": {
+        "happy": 91.8,
+        "neutral": 7.4,
+        "angry": 0.6,
+        "sad": 0.1,
+        "disgust": 0.0,
+        "fearful": 0.0
+      }
+    },
+    "reading_a_observed_is_audio": {
+      "fused_top": "angry",
+      "fused_pct": {
+        "angry": 26.6,
+        "sad": 23.3,
+        "neutral": 22.5,
+        "fearful": 10.6,
+        "disgust": 8.6,
+        "happy": 8.4
+      },
+      "conflict_type": "none"
+    },
+    "reading_b_observed_is_fused": {
+      "implied_audio_pct": {
+        "angry": 14.1,
+        "disgust": 20.4,
+        "fearful": 23.1,
+        "happy": 14.8,
+        "neutral": 19.0,
+        "sad": 8.9
+      },
+      "implied_audio_is_a_valid_distribution": true,
+      "fused_top_if_transcript_were_correct": "happy",
+      "fused_pct_if_transcript_were_correct": {
+        "happy": 45.6,
+        "neutral": 14.3,
+        "fearful": 13.8,
+        "disgust": 12.2,
+        "angry": 8.6,
+        "sad": 5.4
+      }
+    }
+  }
+}

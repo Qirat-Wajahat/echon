@@ -1,0 +1,50 @@
+{
+  "file": "ml\\samples\\englishUrdu.m4a",
+  "reference": null,
+  "detected_language": "hi",
+  "language_probability": 0.8458911776542664,
+  "decoding_strategies": {
+    "automatic": {
+      "strategy": "automatic",
+      "detected_language": "hi",
+      "transcript": "रहीं आव आई में लब्टोप और अपने प्रोजेक को तेस्ट कर रहीं ये वो इंगलिश उडु मिख सिस्क्रिप्त सो कैसे च्रिब्त करता है",
+      "confidence": 0.9534325040876865,
+      "seconds": 9.71
+    },
+    "forced_urdu": {
+      "strategy": "forced_urdu",
+      "detected_language": "ur",
+      "transcript": "Right now I'm working on my laptop اور اپنے پروڈیٹ کو ٹیست کریوں کہ وہ انگلی شوردوں میں سیسکریپٹ کو کیسے ٹرانسکریپٹ کرتا ہے",
+      "confidence": 0.9534325040876865,
+      "seconds": 5.3
+    },
+    "legacy_prompt": {
+      "strategy": "legacy_prompt",
+      "detected_language": "hi",
+      "transcript": "Right now, I am working on my laptop and testing my project to see how it transcripts English and Urdu mixed scripts.",
+      "confidence": 0.9718807563185692,
+      "seconds": 7.3
+    }
+  },
+  "selected_decode_strategy": "urdu_fallback",
+  "selected_decode_language": "ur",
+  "raw_whisper_output": "रहीं आव आई में लब्टोप और अपने प्रोजेक को तेस्ट कर रहीं ये वो इंगलिश उडु मिख सिस्क्रिप्त सो कैसे च्रिब्त करता है",
+  "selected_decoder_output": "Right now I'm working on my laptop اور اپنے پروڈیٹ کو ٹیست کریوں کہ وہ انگلی شوردوں میں سیسکریپٹ کو کیسے ٹرانسکریپٹ کرتا ہے",
+  "post_processed_transcript": "Right now I'm working on my laptop اور اپنے project کو test کریوں کہ وہ انگلی شوردوں میں سیسکریپٹ کو کیسے ٹرانسکریپٹ کرتا ہے",
+  "final_transcript": "Right now I'm working on my laptop اور اپنے project کو test کریوں کہ وہ انگلی شوردوں میں سیسکریپٹ کو کیسے ٹرانسکریپٹ کرتا ہے",
+  "transcription_confidence": 0.9534325040876865,
+  "english_words_in_final": [
+    "Right",
+    "now",
+    "I'm",
+    "working",
+    "on",
+    "my",
+    "laptop",
+    "project",
+    "test"
+  ],
+  "english_words_correctly_preserved": null,
+  "urdu_words_correctly_preserved": null,
+  "incorrectly_changed_words": null
+}

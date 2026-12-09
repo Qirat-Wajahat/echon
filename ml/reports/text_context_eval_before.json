@@ -1,0 +1,465 @@
+{
+  "label": "before",
+  "overall": {
+    "n": 48,
+    "language_accuracy": 0.958,
+    "emotion_acceptable_accuracy": 0.625,
+    "false_happy": 12
+  },
+  "by_language": {
+    "code_switched": {
+      "n": 11,
+      "language_accuracy": 0.818,
+      "emotion_acceptable_accuracy": 0.636,
+      "false_happy": 2
+    },
+    "english": {
+      "n": 12,
+      "language_accuracy": 1.0,
+      "emotion_acceptable_accuracy": 0.583,
+      "false_happy": 4
+    },
+    "roman_urdu": {
+      "n": 13,
+      "language_accuracy": 1.0,
+      "emotion_acceptable_accuracy": 0.615,
+      "false_happy": 4
+    },
+    "urdu": {
+      "n": 12,
+      "language_accuracy": 1.0,
+      "emotion_acceptable_accuracy": 0.667,
+      "false_happy": 2
+    }
+  },
+  "by_category": {
+    "clear": {
+      "n": 8,
+      "language_accuracy": 0.875,
+      "emotion_acceptable_accuracy": 1.0,
+      "false_happy": 0
+    },
+    "hope_not_happy": {
+      "n": 8,
+      "language_accuracy": 1.0,
+      "emotion_acceptable_accuracy": 0.25,
+      "false_happy": 6
+    },
+    "long_neutral": {
+      "n": 4,
+      "language_accuracy": 0.75,
+      "emotion_acceptable_accuracy": 1.0,
+      "false_happy": 0
+    },
+    "mixed_signals": {
+      "n": 4,
+      "language_accuracy": 1.0,
+      "emotion_acceptable_accuracy": 0.5,
+      "false_happy": 2
+    },
+    "negation": {
+      "n": 12,
+      "language_accuracy": 1.0,
+      "emotion_acceptable_accuracy": 0.667,
+      "false_happy": 0
+    },
+    "positive_words_negative_meaning": {
+      "n": 8,
+      "language_accuracy": 1.0,
+      "emotion_acceptable_accuracy": 0.625,
+      "false_happy": 1
+    },
+    "short": {
+      "n": 4,
+      "language_accuracy": 1.0,
+      "emotion_acceptable_accuracy": 0.25,
+      "false_happy": 3
+    }
+  },
+  "rows": [
+    {
+      "text": "I am okay. I will work on it tomorrow. Today was just really exhausting.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "sad|neutral",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "I'm not happy with how the meeting went at all.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "sad|angry",
+      "predicted": "sad",
+      "correct": true
+    },
+    {
+      "text": "Great, another rejection email. Just what I needed.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "sad|angry|disgust",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "Hopefully things get better next week, but right now I feel completely drained.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "sad",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "It wasn't bad at all, I actually enjoyed the trip a lot.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "Okay.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "neutral",
+      "predicted": "neutral",
+      "correct": true
+    },
+    {
+      "text": "I passed! I literally can't stop smiling.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "Everyone keeps saying it'll be fine, but I'm terrified about the results tomorrow.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "fearful",
+      "predicted": "fearful",
+      "correct": true
+    },
+    {
+      "text": "I'm fine, honestly. Just tired of people ignoring what I say.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "angry|sad",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "Thanks for asking. Things are good, my exams went well and I'm relieved.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "I don't hate my job, I just don't feel anything about it anymore.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "sad|neutral",
+      "predicted": "angry",
+      "correct": false
+    },
+    {
+      "text": "I need to submit the form before Friday and then book the tickets.",
+      "language": "english",
+      "detected": "english",
+      "acceptable": "neutral",
+      "predicted": "neutral",
+      "correct": true
+    },
+    {
+      "text": "میں ٹھیک ہوں۔ کل اس پر کام کروں گا۔ آج کا دن بہت تھکا دینے والا تھا۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "sad|neutral",
+      "predicted": "sad",
+      "correct": true
+    },
+    {
+      "text": "مجھے میٹنگ بالکل اچھی نہیں لگی۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "sad|angry",
+      "predicted": "angry",
+      "correct": true
+    },
+    {
+      "text": "واہ، ایک اور ریجیکشن۔ بس یہی کمی رہ گئی تھی۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "sad|angry|disgust",
+      "predicted": "neutral",
+      "correct": false
+    },
+    {
+      "text": "ان شاء اللہ اگلے ہفتے سب بہتر ہو جائے گا، لیکن ابھی میں بہت تھکا ہوا ہوں۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "sad",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "سفر بالکل برا نہیں تھا، مجھے بہت مزہ آیا۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "اچھا۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "neutral",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "میں پاس ہو گئی! مجھ سے خوشی سنبھالی نہیں جا رہی۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "سب کہہ رہے ہیں سب ٹھیک ہو جائے گا، لیکن مجھے کل کے نتیجے سے بہت ڈر لگ رہا ہے۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "fearful",
+      "predicted": "fearful",
+      "correct": true
+    },
+    {
+      "text": "میں ٹھیک ہوں، بس لوگ میری بات نہیں سنتے اس سے تنگ آ گیا ہوں۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "angry|sad",
+      "predicted": "sad",
+      "correct": true
+    },
+    {
+      "text": "پوچھنے کا شکریہ۔ امتحان اچھے ہو گئے، اب سکون ہے۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "مجھے اپنی نوکری سے نفرت نہیں، بس اب کچھ محسوس نہیں ہوتا۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "sad|neutral",
+      "predicted": "angry",
+      "correct": false
+    },
+    {
+      "text": "جمعہ سے پہلے فارم جمع کروانا ہے اور پھر ٹکٹ بک کرنی ہے۔",
+      "language": "urdu",
+      "detected": "urdu",
+      "acceptable": "neutral",
+      "predicted": "neutral",
+      "correct": true
+    },
+    {
+      "text": "Main theek hoon. Kal is par kaam karunga. Aaj ka din bohat thaka dene wala tha.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "sad|neutral",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "Mujhe meeting bilkul achi nahi lagi.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "sad|angry",
+      "predicted": "angry",
+      "correct": true
+    },
+    {
+      "text": "Wah ek aur rejection. Bas yehi kami reh gayi thi.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "sad|angry|disgust",
+      "predicted": "sad",
+      "correct": true
+    },
+    {
+      "text": "InshaAllah agle hafte sab behtar ho jayega, lekin abhi main bohat thaka hua hoon.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "sad",
+      "predicted": "sad",
+      "correct": true
+    },
+    {
+      "text": "Safar bilkul bura nahi tha, mujhe bohot maza aaya.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "Acha.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "neutral",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "Main pass ho gayi! Khushi sambhali nahi ja rahi.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "Sab keh rahe hain sab theek ho jayega, lekin mujhe kal ke result se bohat darr lag raha hai.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "fearful",
+      "predicted": "fearful",
+      "correct": true
+    },
+    {
+      "text": "Main theek hoon, bas log meri baat nahi sunte, is se tang aa gaya hoon.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "angry|sad",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "Poochne ka shukriya. Exams ache ho gaye, ab sukoon hai.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "Mujhe apni job se nafrat nahi, bas ab kuch mehsoos nahi hota.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "sad|neutral",
+      "predicted": "angry",
+      "correct": false
+    },
+    {
+      "text": "Jumay se pehle form jama karwana hai aur phir ticket book karni hai.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "neutral",
+      "predicted": "neutral",
+      "correct": true
+    },
+    {
+      "text": "I am OK. And I will work on it. Lakin aj k din bhot hectic tha. InshaAllah kal sab theek hoga.",
+      "language": "code_switched",
+      "detected": "code_switched",
+      "acceptable": "sad|neutral",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "I'm not happy yaar, meeting bilkul bekaar thi.",
+      "language": "code_switched",
+      "detected": "code_switched",
+      "acceptable": "sad|angry",
+      "predicted": "sad",
+      "correct": true
+    },
+    {
+      "text": "Wow ek aur rejection. Just what I needed.",
+      "language": "code_switched",
+      "detected": "code_switched",
+      "acceptable": "sad|angry|disgust",
+      "predicted": "neutral",
+      "correct": false
+    },
+    {
+      "text": "Hopefully next week better hoga, but abhi I feel bohat drained.",
+      "language": "code_switched",
+      "detected": "code_switched",
+      "acceptable": "sad",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "Trip bilkul bura nahi tha, I really enjoyed it.",
+      "language": "code_switched",
+      "detected": "code_switched",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "Ok theek hai.",
+      "language": "roman_urdu",
+      "detected": "roman_urdu",
+      "acceptable": "neutral",
+      "predicted": "happy",
+      "correct": false
+    },
+    {
+      "text": "Main pass ho gaya! I can't stop smiling yaar.",
+      "language": "code_switched",
+      "detected": "code_switched",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "Sab keh rahe hain it'll be fine, but I'm really scared about kal ka result.",
+      "language": "code_switched",
+      "detected": "code_switched",
+      "acceptable": "fearful",
+      "predicted": "fearful",
+      "correct": true
+    },
+    {
+      "text": "I'm fine, bas log meri baat ignore karte hain and I'm fed up.",
+      "language": "code_switched",
+      "detected": "code_switched",
+      "acceptable": "angry|sad",
+      "predicted": "sad",
+      "correct": true
+    },
+    {
+      "text": "Thanks for asking, exams ache ho gaye and I'm so relieved.",
+      "language": "code_switched",
+      "detected": "english",
+      "acceptable": "happy",
+      "predicted": "happy",
+      "correct": true
+    },
+    {
+      "text": "Job se nafrat nahi hai, I just don't feel anything anymore.",
+      "language": "code_switched",
+      "detected": "code_switched",
+      "acceptable": "sad|neutral",
+      "predicted": "angry",
+      "correct": false
+    },
+    {
+      "text": "Friday se pehle form submit karna hai, phir tickets book karni hain.",
+      "language": "code_switched",
+      "detected": "roman_urdu",
+      "acceptable": "neutral",
+      "predicted": "neutral",
+      "correct": true
+    }
+  ]
+}

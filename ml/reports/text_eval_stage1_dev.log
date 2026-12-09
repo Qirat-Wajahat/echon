@@ -1,0 +1,16 @@
+Loading weights:   0%|          | 0/138 [00:00<?, ?it/s]Loading weights: 100%|██████████| 138/138 [00:00<00:00, 1661.12it/s]
+
+Language identification accuracy:
+  code_switched  n= 30  acc=0.90  as={'code_switched': 27, 'roman_urdu': 3}
+  english        n= 32  acc=1.00  as={'english': 32}
+  hindi          n=  6  acc=1.00  as={'hindi': 6}
+  roman_urdu     n= 35  acc=1.00  as={'roman_urdu': 35}
+  urdu           n= 30  acc=1.00  as={'urdu': 30}
+
+Emotion macro-F1 / accuracy by rule: max_norm, threshold, threshold_normalized, deployed
+  code_switched  n=  30  F1 0.86 / 0.84 / 0.84 / 0.80   acc 0.87 / 0.83 / 0.83 / 0.80
+  english        n=  30  F1 0.73 / 0.73 / 0.73 / 0.73   acc 0.73 / 0.73 / 0.73 / 0.73
+  roman_urdu     n=  30  F1 0.18 / 0.31 / 0.31 / 0.67   acc 0.27 / 0.37 / 0.37 / 0.70
+  urdu           n=  30  F1 0.76 / 0.74 / 0.74 / 0.74   acc 0.77 / 0.77 / 0.77 / 0.77
+  urduser        n=3000  F1 0.16 / 0.18 / 0.18 / 0.18   acc 0.22 / 0.23 / 0.23 / 0.23
+  UrduSER deployed predictions: {'neutral': 1982, 'angry': 477, 'happy': 314, 'sad': 195, 'fearful': 29, 'disgust': 3}

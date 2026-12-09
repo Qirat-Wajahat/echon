@@ -1,0 +1,204 @@
+{
+  "overall": {
+    "n": 4056,
+    "accuracy": 0.35,
+    "macro_f1": 0.344
+  },
+  "mean_train_accuracy": 1.0,
+  "english": {
+    "n": 1056,
+    "accuracy": 0.481,
+    "macro_f1": 0.458,
+    "majority_baseline_accuracy": 0.182,
+    "per_speaker_accuracy_min": 0.25,
+    "per_speaker_accuracy_max": 0.75,
+    "per_class_f1": {
+      "angry": 0.616,
+      "disgust": 0.521,
+      "fearful": 0.52,
+      "happy": 0.4,
+      "neutral": 0.26,
+      "sad": 0.43
+    }
+  },
+  "urdu": {
+    "n": 3000,
+    "accuracy": 0.304,
+    "macro_f1": 0.296,
+    "majority_baseline_accuracy": 0.167,
+    "per_speaker_accuracy_min": 0.18,
+    "per_speaker_accuracy_max": 0.383,
+    "per_class_f1": {
+      "angry": 0.571,
+      "disgust": 0.205,
+      "fearful": 0.212,
+      "happy": 0.205,
+      "neutral": 0.291,
+      "sad": 0.293
+    }
+  }
+}
+{
+  "train_english_test_urdu": {
+    "n": 3000,
+    "accuracy": 0.158,
+    "macro_f1": 0.072
+  },
+  "train_urdu_test_english": {
+    "n": 1056,
+    "accuracy": 0.184,
+    "macro_f1": 0.081
+  }
+}
+{
+  "corpus_identity_accuracy": 0.983
+}
+  condition clip 1/120
+  condition clip 2/120
+  condition clip 3/120
+  condition clip 4/120
+  condition clip 5/120
+  condition clip 6/120
+  condition clip 7/120
+  condition clip 8/120
+  condition clip 9/120
+  condition clip 10/120
+  condition clip 11/120
+  condition clip 12/120
+  condition clip 13/120
+  condition clip 14/120
+  condition clip 15/120
+  condition clip 16/120
+  condition clip 17/120
+  condition clip 18/120
+  condition clip 19/120
+  condition clip 20/120
+  condition clip 21/120
+  condition clip 22/120
+  condition clip 23/120
+  condition clip 24/120
+  condition clip 25/120
+  condition clip 26/120
+  condition clip 27/120
+  condition clip 28/120
+  condition clip 29/120
+  condition clip 30/120
+  condition clip 31/120
+  condition clip 32/120
+  condition clip 33/120
+  condition clip 34/120
+  condition clip 35/120
+  condition clip 36/120
+  condition clip 37/120
+  condition clip 38/120
+  condition clip 39/120
+  condition clip 40/120
+  condition clip 41/120
+  condition clip 42/120
+  condition clip 43/120
+  condition clip 44/120
+  condition clip 45/120
+  condition clip 46/120
+  condition clip 47/120
+  condition clip 48/120
+  condition clip 49/120
+  condition clip 50/120
+  condition clip 51/120
+  condition clip 52/120
+  condition clip 53/120
+  condition clip 54/120
+  condition clip 55/120
+  condition clip 56/120
+  condition clip 57/120
+  condition clip 58/120
+  condition clip 59/120
+  condition clip 60/120
+  condition clip 61/120
+  condition clip 62/120
+  condition clip 63/120
+  condition clip 64/120
+  condition clip 65/120
+  condition clip 66/120
+  condition clip 67/120
+  condition clip 68/120
+  condition clip 69/120
+  condition clip 70/120
+  condition clip 71/120
+  condition clip 72/120
+  condition clip 73/120
+  condition clip 74/120
+  condition clip 75/120
+  condition clip 76/120
+  condition clip 77/120
+  condition clip 78/120
+  condition clip 79/120
+  condition clip 80/120
+  condition clip 81/120
+  condition clip 82/120
+  condition clip 83/120
+  condition clip 84/120
+  condition clip 85/120
+  condition clip 86/120
+  condition clip 87/120
+  condition clip 88/120
+  condition clip 89/120
+  condition clip 90/120
+  condition clip 91/120
+  condition clip 92/120
+  condition clip 93/120
+  condition clip 94/120
+  condition clip 95/120
+  condition clip 96/120
+  condition clip 97/120
+  condition clip 98/120
+  condition clip 99/120
+  condition clip 100/120
+  condition clip 101/120
+  condition clip 102/120
+  condition clip 103/120
+  condition clip 104/120
+  condition clip 105/120
+  condition clip 106/120
+  condition clip 107/120
+  condition clip 108/120
+  condition clip 109/120
+  condition clip 110/120
+  condition clip 111/120
+  condition clip 112/120
+  condition clip 113/120
+  condition clip 114/120
+  condition clip 115/120
+  condition clip 116/120
+  condition clip 117/120
+  condition clip 118/120
+  condition clip 119/120
+  condition clip 120/120
+{
+  "train_path": {
+    "n": 115,
+    "accuracy": 0.209,
+    "macro_f1": 0.199
+  },
+  "serve_48k": {
+    "n": 115,
+    "accuracy": 0.191,
+    "macro_f1": 0.173
+  },
+  "noisy_10db": {
+    "n": 115,
+    "accuracy": 0.13,
+    "macro_f1": 0.055
+  },
+  "agreement_with_train_path": {
+    "serve_48k": 0.461,
+    "noisy_10db": 0.191
+  },
+  "serve_48k_predicted_distribution": {
+    "neutral": 35,
+    "sad": 25,
+    "fearful": 19,
+    "disgust": 18,
+    "happy": 13,
+    "angry": 5
+  }
+}

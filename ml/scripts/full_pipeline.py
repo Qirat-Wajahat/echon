@@ -4,8 +4,14 @@ from transformers import pipeline
 import os
 import sys
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from audio_features import extract_features
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+from ml.text_emotion import classify_text, detect_text_language, generate_response
+from ml.fusion import fuse_predictions
+import os
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+from ml.audio_features import extract_features
 
 AUDIO_FILE = "ml/samples/happy_voice.wav"
 
@@ -36,13 +42,7 @@ print(f"Transcript: \"{transcript}\"")
 
 # ---------- 3. TEXT BRANCH ----------
 print("\n=== TEXT ANALYSIS ===")
-text_classifier = pipeline(
-    "text-classification",
-    model="j-hartmann/emotion-english-distilroberta-base",
-    top_k=None
-)
-text_results = text_classifier(transcript)[0]
-text_results_dict = {r['label']: r['score'] for r in text_results}
+text_results_dict, text_top, text_confidence = classify_text(transcript)
 text_results_sorted = sorted(text_results_dict.items(), key=lambda x: x[1], reverse=True)
 
 print("Text emotion probabilities:")
@@ -50,32 +50,22 @@ for label, score in text_results_sorted:
     print(f"  {label:10s} {score*100:5.1f}%")
 
 # ---------- 4. FUSION ----------
-# Map both models' labels onto one shared label set (they use slightly different names)
-label_map = {
-    "joy": "happy", "sadness": "sad", "anger": "angry",
-    "fear": "fearful", "surprise": "surprised", "disgust": "disgust", "neutral": "neutral"
-}
-text_mapped = {label_map.get(k, k): v for k, v in text_results_dict.items()}
+text_mapped = text_results_dict
 
-# Combine every label present in either branch
-all_labels = set(audio_results.keys()) | set(text_mapped.keys())
+fusion = fuse_predictions(audio_results, text_mapped)
+fused_sorted = sorted(fusion["fused_emotions"].items(), key=lambda x: x[1], reverse=True)
 
-AUDIO_WEIGHT = 0.6
-TEXT_WEIGHT = 0.4
-
-fused = {}
-for label in all_labels:
-    a_score = audio_results.get(label, 0)
-    t_score = text_mapped.get(label, 0)
-    fused[label] = AUDIO_WEIGHT * a_score + TEXT_WEIGHT * t_score
-
-fused_sorted = sorted(fused.items(), key=lambda x: x[1], reverse=True)
-
-print(f"\n=== FUSED RESULT (audio {AUDIO_WEIGHT*100:.0f}% / text {TEXT_WEIGHT*100:.0f}%) ===")
+print("\n=== FUSED RESULT (uncalibrated model score) ===")
 for label, score in fused_sorted:
     bar_length = int(score * 30)
     bar = "█" * bar_length + "░" * (30 - bar_length)
     print(f"  {label:10s} {bar} {score*100:.1f}%")
 
-top_emotion, top_score = fused_sorted[0]
-print(f"\nFINAL PREDICTION: {top_emotion.upper()} ({top_score*100:.1f}% confidence)")
+top_emotion, top_score = fused_sorted[0] if fused_sorted else (None, None)
+print(f"\nFINAL PREDICTION: {top_emotion.upper() if top_emotion else 'UNAVAILABLE'} "
+      f"({top_score*100:.1f}% estimated score)" if top_score is not None else
+      "\nFINAL PREDICTION: UNAVAILABLE")
+print(f"Conflict: {fusion['conflict_type']} "
+      f"(strength={fusion['conflict_strength']})")
+print(f"Detected language: {detect_text_language(transcript)}")
+print(f"Suggested response: {generate_response(transcript, top_emotion, detect_text_language(transcript))}")

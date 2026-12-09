@@ -1,11 +1,8 @@
-from transformers import pipeline
-import json
-from huggingface_hub import hf_hub_download
+import os
+import sys
 
-print("Loading multilingual emotion model (downloads once, then cached)...")
-clf = pipeline("text-classification", model="Horizon-Labs/multilingual-emotions-small", top_k=None)
-thresholds = json.load(open(hf_hub_download("Horizon-Labs/multilingual-emotions-small", "thresholds.json")))
-ekman = json.load(open(hf_hub_download("Horizon-Labs/multilingual-emotions-small", "ekman_mapping.json")))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+from ml.text_emotion import classify_text, detect_text_language, generate_response
 
 test_sentences = {
     "Urdu - happy": "مجھے یقین نہیں ہو رہا، میں نے امتحان میں ٹاپ کیا ہے",
@@ -20,16 +17,10 @@ test_sentences = {
 
 for label, text in test_sentences.items():
     print(f"\n=== {label}: \"{text}\" ===")
-    result = clf(text)[0]
-    scores = {r['label']: r['score'] for r in result}
-
-    # Group into the 6 Ekman emotions your audio model already uses
-    ekman_scores = {emotion: max(scores[l] for l in labels) for emotion, labels in ekman.items()}
-    ekman_sorted = sorted(ekman_scores.items(), key=lambda x: x[1], reverse=True)
-
-    print("Ekman emotions (matching your audio model's categories):")
-    for emotion, score in ekman_sorted:
+    scores, top_emotion, confidence = classify_text(text)
+    print(f"Detected language: {detect_text_language(text)}")
+    print("Shared emotions (matching the audio model):")
+    for emotion, score in sorted(scores.items(), key=lambda x: x[1], reverse=True):
         print(f"  {emotion:10s} {score*100:5.1f}%")
-
-    neutral_score = scores.get("neutral", 0)
-    print(f"  {'neutral':10s} {neutral_score*100:5.1f}%")
+    print(f"Top emotion: {top_emotion} ({confidence*100:.1f}%)")
+    print(f"Response: {generate_response(text, top_emotion, detect_text_language(text))}")

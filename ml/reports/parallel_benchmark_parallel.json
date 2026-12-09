@@ -1,0 +1,169 @@
+{
+  "mode": "parallel",
+  "python_pid": 17892,
+  "parallel_workers": 2,
+  "results": {
+    "short": {
+      "duration_seconds": 3.712,
+      "warmup_total_seconds": 21.105,
+      "measured_total_seconds": 15.307,
+      "process_cpu_seconds": 69.828,
+      "process_cpu_utilization_percent": 456.2,
+      "rss_before_mb": 1177.2,
+      "rss_after_mb": 1178.9,
+      "peak_rss_mb": 1321.6,
+      "result": {
+        "transcript": "حطی کہ میں ابھی جا رہوں پر میں کل آگے سے دیکھتیوں",
+        "language": "ur",
+        "audio_emotions": {
+          "angry": 0.05394969791616287,
+          "disgust": 0.16406978341720477,
+          "fearful": 0.12885694124833152,
+          "happy": 0.19869602713531784,
+          "neutral": 0.33503109861295344,
+          "sad": 0.11939645167002969
+        },
+        "fused_emotions": {
+          "angry": 0.06758016872899572,
+          "disgust": 0.10611935547964402,
+          "fearful": 0.10225158023590619,
+          "happy": 0.14675322240727756,
+          "neutral": 0.4060858700144242,
+          "sad": 0.17120980313375228
+        },
+        "final_emotion": "neutral",
+        "final_score": 0.4060858700144242
+      },
+      "warmup_result": {
+        "transcript": "حطی کہ میں ابھی جا رہوں پر میں کل آگے سے دیکھتیوں",
+        "language": "ur",
+        "audio_emotions": {
+          "angry": 0.05394969791616287,
+          "disgust": 0.16406978341720477,
+          "fearful": 0.12885694124833152,
+          "happy": 0.19869602713531784,
+          "neutral": 0.33503109861295344,
+          "sad": 0.11939645167002969
+        },
+        "fused_emotions": {
+          "angry": 0.06758016872899572,
+          "disgust": 0.10611935547964402,
+          "fearful": 0.10225158023590619,
+          "happy": 0.14675322240727756,
+          "neutral": 0.4060858700144242,
+          "sad": 0.17120980313375228
+        },
+        "final_emotion": "neutral",
+        "final_score": 0.4060858700144242
+      }
+    },
+    "medium": {
+      "duration_seconds": 11.136,
+      "warmup_total_seconds": 31.61,
+      "measured_total_seconds": 29.856,
+      "process_cpu_seconds": 89.516,
+      "process_cpu_utilization_percent": 299.8,
+      "rss_before_mb": 1184.9,
+      "rss_after_mb": 1183.7,
+      "peak_rss_mb": 1341.4,
+      "result": {
+        "transcript": "حو بٹی کہ میں بھی جا رہی ہوں پر میں کل آگے سے دیکھتیوں",
+        "language": "ur",
+        "audio_emotions": {
+          "angry": 0.06468825273438228,
+          "disgust": 0.16793518176752845,
+          "fearful": 0.1279453088793585,
+          "happy": 0.2030828590344842,
+          "neutral": 0.3112104160019114,
+          "sad": 0.12513798158233522
+        },
+        "fused_emotions": {
+          "angry": 0.06673540178983631,
+          "disgust": 0.10771751843253802,
+          "fearful": 0.09006354033440808,
+          "happy": 0.19679077014924762,
+          "neutral": 0.2596793527134711,
+          "sad": 0.2790134165804989
+        },
+        "final_emotion": "sad",
+        "final_score": 0.2790134165804989
+      },
+      "warmup_result": {
+        "transcript": "حو بٹی کہ میں بھی جا رہی ہوں پر میں کل آگے سے دیکھتیوں",
+        "language": "ur",
+        "audio_emotions": {
+          "angry": 0.06468825273438228,
+          "disgust": 0.16793518176752845,
+          "fearful": 0.1279453088793585,
+          "happy": 0.2030828590344842,
+          "neutral": 0.3112104160019114,
+          "sad": 0.12513798158233522
+        },
+        "fused_emotions": {
+          "angry": 0.06673540178983631,
+          "disgust": 0.10771751843253802,
+          "fearful": 0.09006354033440808,
+          "happy": 0.19679077014924762,
+          "neutral": 0.2596793527134711,
+          "sad": 0.2790134165804989
+        },
+        "final_emotion": "sad",
+        "final_score": 0.2790134165804989
+      }
+    },
+    "long": {
+      "duration_seconds": 22.272,
+      "warmup_total_seconds": 86.218,
+      "measured_total_seconds": 98.229,
+      "process_cpu_seconds": 167.453,
+      "process_cpu_utilization_percent": 170.5,
+      "rss_before_mb": 1184.9,
+      "rss_after_mb": 1185.2,
+      "peak_rss_mb": 1321.5,
+      "result": {
+        "transcript": "ہمتی کہ میں بھی جا رہوں پر میں کل آگے سے دیکھتے ہیں",
+        "language": "ur",
+        "audio_emotions": {
+          "angry": 0.06282472875716202,
+          "disgust": 0.16653961854347005,
+          "fearful": 0.13080206644614017,
+          "happy": 0.20937877044648223,
+          "neutral": 0.3025343595674278,
+          "sad": 0.12792045623931775
+        },
+        "fused_emotions": {
+          "angry": 0.07398435629423736,
+          "disgust": 0.10840395354266645,
+          "fearful": 0.09119828747651754,
+          "happy": 0.16205153613065462,
+          "neutral": 0.28932202050602596,
+          "sad": 0.27503984604989806
+        },
+        "final_emotion": "neutral",
+        "final_score": 0.28932202050602596
+      },
+      "warmup_result": {
+        "transcript": "ہمتی کہ میں بھی جا رہوں پر میں کل آگے سے دیکھتے ہیں",
+        "language": "ur",
+        "audio_emotions": {
+          "angry": 0.06282472875716202,
+          "disgust": 0.16653961854347005,
+          "fearful": 0.13080206644614017,
+          "happy": 0.20937877044648223,
+          "neutral": 0.3025343595674278,
+          "sad": 0.12792045623931775
+        },
+        "fused_emotions": {
+          "angry": 0.07398435629423736,
+          "disgust": 0.10840395354266645,
+          "fearful": 0.09119828747651754,
+          "happy": 0.16205153613065462,
+          "neutral": 0.28932202050602596,
+          "sad": 0.27503984604989806
+        },
+        "final_emotion": "neutral",
+        "final_score": 0.28932202050602596
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Backend runtime dependencies for the hosted ECHON API (Hugging Face Space).
+# Versions match the local venv the models were trained and tested with;
+# scikit-learn must stay at the version that pickled ml/models/*.pkl.
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+python-multipart==0.0.32
+python-dotenv==1.2.4
+imageio-ffmpeg==0.6.0
+librosa==0.11.0
+joblib==1.5.3
+numpy==2.4.6
+scikit-learn==1.9.0
+faster-whisper==1.2.1
+transformers==5.16.1
+torch==2.14.0
+httpx==0.28.1

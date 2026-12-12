@@ -1,0 +1,41 @@
+# Builds the ECHON backend image and pushes it to Azure Container Registry.
+# Lives in the private Qirat-Wajahat/echon-api repo as .github/workflows/build-image.yml.
+# Logs in to Azure through the echon-gh-builder managed identity (federated
+# credential for this repo's main branch), so no secrets are stored.
+name: Build and push backend image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  REGISTRY: echonacr1988.azurecr.io
+  IMAGE: echon-api
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space for the PyTorch image
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - uses: azure/login@v2
+        with:
+          client-id: c49f13ed-e7b7-4712-98a0-3e04e2cfb480
+          tenant-id: 6f45f8df-317f-471f-80ad-4112734f0371
+          subscription-id: ece6af7f-b884-4c5f-acfa-60da444e9111
+
+      - name: Log in to the registry
+        run: az acr login --name echonacr1988
+
+      - name: Build and push
+        run: |
+          docker build -t $REGISTRY/$IMAGE:${{ github.sha }} -t $REGISTRY/$IMAGE:latest .
+          docker push --all-tags $REGISTRY/$IMAGE

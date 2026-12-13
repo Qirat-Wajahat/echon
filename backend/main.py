@@ -206,11 +206,14 @@ async def analyze_audio(
     file: UploadFile | None = File(default=None),
     history: Annotated[str | None, Form()] = None,
     spoken_language: Annotated[str | None, Form()] = None,
+    client_source: Annotated[str | None, Form()] = None,
 ):
     """`spoken_language` is optional: "en" or "ur" when the user chose the
     language they spoke; anything else (including "hi") means automatic
-    detection, which never forces Urdu."""
+    detection, which never forces Urdu. `client_source` ("home" or
+    "conversation") only labels the diagnostic log line."""
     request_id = request.state.request_id
+    source = client_source if client_source in {"home", "conversation"} else "unknown"
     if file is None:
         return public_error(request_id, "missing_file", "Please provide an audio recording.", 400)
 
@@ -234,6 +237,11 @@ async def analyze_audio(
             timeout=30,
         )
         duration = librosa.get_duration(path=str(wav_path))
+        logger.info(
+            "request_id=%s audio source=%s content_type=%s history_turns=%d spoken_language=%s "
+            "converted_duration=%.2fs",
+            request_id, source, file.content_type, len(chat_history),
+            spoken_language or "auto", duration)
         if duration > MAX_RECORDING_SECONDS:
             return public_error(
                 request_id,
@@ -241,7 +249,12 @@ async def analyze_audio(
                 "The recording must be 60 seconds or shorter.",
                 413,
             )
-        return analyze(str(wav_path), history=chat_history, spoken_language=spoken_language)
+        result = analyze(str(wav_path), history=chat_history, spoken_language=spoken_language)
+        logger.info(
+            "request_id=%s audio result source=%s speech_status=%s language_status=%s",
+            request_id, source, result.get("speech_status"),
+            result.get("transcription_language_status"))
+        return result
     except ValueError as error:
         error_code = str(error)
         messages = {

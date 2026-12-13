@@ -1,0 +1,51 @@
+{
+  "description": "Held-out conversational evaluation, written after the dialogue rules were finalised and run once without further tuning. Phrasings deliberately differ from conversation_eval.json. Expected values are manual judgements of meaning.",
+  "messages": [
+    {"id": "h01", "text": "yeah that sounds about right", "language": "english", "emotion": ["neutral"], "act": ["agreement"], "category": "agreement"},
+    {"id": "h02", "text": "bilkul theek kaha aap ne", "language": "roman_urdu", "emotion": ["neutral"], "act": ["agreement"], "category": "agreement"},
+    {"id": "h03", "text": "آپ ٹھیک کہہ رہے ہیں", "language": "urdu", "emotion": ["neutral"], "act": ["agreement"], "category": "agreement"},
+    {"id": "h04", "text": "same, mujhe bhi aisa hi lag raha tha", "language": ["roman_urdu", "code_switched"], "emotion": ["neutral"], "act": ["agreement"], "category": "agreement"},
+    {"id": "h05", "text": "hmm okay", "language": "english", "emotion": ["neutral"], "act": ["acknowledgment"], "category": "acknowledgment"},
+    {"id": "h06", "text": "ji acha", "language": "roman_urdu", "emotion": ["neutral"], "act": ["acknowledgment"], "category": "acknowledgment"},
+    {"id": "h07", "text": "ٹھیک ہے", "language": "urdu", "emotion": ["neutral"], "act": ["acknowledgment"], "category": "acknowledgment"},
+    {"id": "h08", "text": "nah that's not what I meant", "language": "english", "emotion": ["neutral"], "act": ["disagreement"], "category": "disagreement"},
+    {"id": "h09", "text": "nahi, mujhe nahi lagta ye sahi hai", "language": "roman_urdu", "emotion": ["neutral"], "act": ["disagreement"], "category": "disagreement"},
+    {"id": "h10", "text": "shukriya, bohat madad hui", "language": "roman_urdu", "emotion": ["neutral", "happy"], "act": ["thanks"], "category": "thanks"},
+    {"id": "h11", "text": "Can you explain how recursion works?", "language": "english", "emotion": ["neutral"], "act": ["question"], "category": "neutral_question"},
+    {"id": "h12", "text": "Python mein virtual environment kaise banate hain?", "language": ["roman_urdu", "code_switched"], "emotion": ["neutral"], "act": ["question"], "category": "neutral_question"},
+    {"id": "h13", "text": "I'm really sleepy right now", "language": "english", "emotion": ["neutral"], "act": ["information"], "states": ["sleep"], "category": "physical_state"},
+    {"id": "h14", "text": "sar mein dard ho raha hai", "language": "roman_urdu", "emotion": ["neutral", "sad"], "act": ["information"], "states": ["unwell"], "category": "physical_state"},
+    {"id": "h15", "text": "I've been so busy with deadlines this week", "language": "english", "emotion": ["neutral", "sad", "fearful"], "act": ["information"], "states": ["busy"], "category": "physical_state"},
+    {"id": "h16", "text": "I'm sick of people never listening to me", "language": "english", "emotion": ["angry", "sad"], "act": ["information", "emotional_disclosure"], "states": [], "category": "emotional_idiom"},
+    {"id": "h17", "text": "Aaj mera interview tha aur I'm so nervous about the result", "language": "code_switched", "emotion": ["fearful"], "act": ["emotional_disclosure"], "category": "negative"},
+    {"id": "h18", "text": "یار آج بہت مزہ آیا", "language": "urdu", "emotion": ["happy"], "act": ["information", "emotional_disclosure"], "category": "positive"},
+    {"id": "h19", "text": "lol okay", "language": "english", "emotion": ["neutral", "happy"], "act": ["acknowledgment", "emotional_disclosure"], "category": "acknowledgment"},
+    {"id": "h20", "text": "मैं ठीक हूँ", "language": "unsupported", "emotion": [null], "act": [], "category": "hindi_excluded"}
+  ],
+  "conversations": [
+    {
+      "id": "hc1_agree_rest",
+      "description": "Agreement in Urdu script with a rest suggestion.",
+      "turns": [
+        {"user": "آج بہت کام کیا ہے، تھک گئی ہوں", "assistant": "تھوڑا آرام کر لیں، پانی پی لیں۔"},
+        {"user": "جی، یہی ٹھیک رہے گا", "expect": {"act": ["agreement"], "relation": ["responds_to_previous"], "emotion": ["neutral"], "no_question": true}}
+      ]
+    },
+    {
+      "id": "hc2_reject",
+      "description": "Roman Urdu rejection of a suggestion.",
+      "turns": [
+        {"user": "Mujhe neend nahi aa rahi.", "assistant": "Maybe try putting your phone away for a while."},
+        {"user": "nahi yaar, ye kaam nahi karega", "expect": {"act": ["disagreement"], "relation": ["responds_to_previous"], "emotion": ["neutral", "sad"]}}
+      ]
+    },
+    {
+      "id": "hc3_switch_topic",
+      "description": "Technical question after a sad turn.",
+      "turns": [
+        {"user": "Mera dil bohat udaas hai aaj.", "assistant": "Lagta hai aaj ka din bhaari hai."},
+        {"user": "Acha ek baat batao, JavaScript mein promise kya hota hai?", "expect": {"act": ["question"], "relation": ["new_topic", "continuation"], "emotion": ["neutral"]}}
+      ]
+    }
+  ]
+}

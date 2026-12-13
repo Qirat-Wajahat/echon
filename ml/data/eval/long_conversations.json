@@ -1,0 +1,101 @@
+{
+ "_about": "Ten-turn conversations for measuring repetition only (eval_local_engine.py --repetition-only). Unlabelled on purpose: each one stays on a single difficulty with short follow-ups and acknowledgments, which is where a template engine repeats itself. Written by the assessor while working on plan step 5, so it is a development set, not a held-out one.",
+ "conversations": [
+  {"id": "L1", "language": "english", "turns": [
+   {"text": "I failed my statistics exam"},
+   {"text": "I studied so hard for it"},
+   {"text": "I feel so stupid"},
+   {"text": "everyone else in my class passed"},
+   {"text": "yeah"},
+   {"text": "my parents don't know yet"},
+   {"text": "I'm scared to tell them"},
+   {"text": "ok"},
+   {"text": "I just feel really low"},
+   {"text": "still feel bad"}
+  ]},
+  {"id": "L2", "language": "english", "turns": [
+   {"text": "work has been crazy this week"},
+   {"text": "my manager keeps adding tasks"},
+   {"text": "I stayed until 10 pm yesterday"},
+   {"text": "and today again"},
+   {"text": "I'm so angry about it"},
+   {"text": "nobody else stays late"},
+   {"text": "hmm"},
+   {"text": "I don't even have time to eat properly"},
+   {"text": "it's just too much"},
+   {"text": "yeah"}
+  ]},
+  {"id": "L3", "language": "roman_urdu", "turns": [
+   {"text": "yaar mujhe bohat tension ho rahi hai"},
+   {"text": "kal result aana hai"},
+   {"text": "agar marks kam aaye to"},
+   {"text": "abbu bohat naraz honge"},
+   {"text": "haan"},
+   {"text": "mujhe neend bhi nahi aa rahi"},
+   {"text": "bas dar lag raha hai"},
+   {"text": "acha"},
+   {"text": "pata nahi kya hoga"},
+   {"text": "abhi bhi tension hai"}
+  ]},
+  {"id": "L4", "language": "urdu", "turns": [
+   {"text": "آج گھر میں بہت لڑائی ہوئی"},
+   {"text": "امی اور ابو بہت غصے میں تھے"},
+   {"text": "مجھے بہت دکھ ہوا"},
+   {"text": "میں اپنے کمرے میں بیٹھا رہا"},
+   {"text": "جی"},
+   {"text": "یہ اکثر ہوتا ہے"},
+   {"text": "میں کچھ نہیں کر سکتا"},
+   {"text": "ٹھیک ہے"},
+   {"text": "بس دل بہت اداس ہے"},
+   {"text": "اب بھی اداس ہوں"}
+  ]},
+  {"id": "L5", "language": "code_switched_roman", "turns": [
+   {"text": "meri best friend ne mujhe ignore karna shuru kar diya hai"},
+   {"text": "pata nahi kyun, maine kuch kiya bhi nahi"},
+   {"text": "I feel so hurt honestly"},
+   {"text": "woh dusron se baat karti hai normally"},
+   {"text": "hmm"},
+   {"text": "maine message bhi kiya tha"},
+   {"text": "reply nahi aaya"},
+   {"text": "ok"},
+   {"text": "I miss her yaar"},
+   {"text": "still hurts"}
+  ]},
+  {"id": "L6", "language": "english", "turns": [
+   {"text": "my roommate is driving me insane"},
+   {"text": "he never cleans the kitchen"},
+   {"text": "and he plays loud music at night"},
+   {"text": "I've asked him like five times"},
+   {"text": "ok"},
+   {"text": "it's disgusting honestly, there's mold in the sink"},
+   {"text": "I can't sleep because of the music"},
+   {"text": "yeah"},
+   {"text": "I'm just fed up"},
+   {"text": "I don't know"}
+  ]},
+  {"id": "L7", "language": "roman_urdu", "turns": [
+   {"text": "aaj ka din bohat bura tha"},
+   {"text": "subah bus miss ho gayi"},
+   {"text": "phir class mein late pohncha"},
+   {"text": "teacher ne sab ke saamne daanta"},
+   {"text": "haan"},
+   {"text": "phir lunch bhi bhool gaya"},
+   {"text": "theek hai"},
+   {"text": "bas thak gaya hoon"},
+   {"text": "acha"},
+   {"text": "hmm"}
+  ]},
+  {"id": "L8", "language": "urdu", "turns": [
+   {"text": "امی کی طبیعت ٹھیک نہیں ہے"},
+   {"text": "ڈاکٹر نے کچھ ٹیسٹ کروائے ہیں"},
+   {"text": "مجھے بہت ڈر لگ رہا ہے"},
+   {"text": "رپورٹ پرسوں آئے گی"},
+   {"text": "جی ہاں"},
+   {"text": "گھر میں سب پریشان ہیں"},
+   {"text": "میں پڑھائی پر دھیان نہیں دے پا رہا"},
+   {"text": "اچھا"},
+   {"text": "بس دعا کر رہا ہوں"},
+   {"text": "ابھی بھی ڈر لگ رہا ہے"}
+  ]}
+ ]
+}

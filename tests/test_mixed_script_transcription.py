@@ -4,6 +4,17 @@ from ml.mixed_script import recover_english_words
 
 
 class MixedScriptRecoveryTests(unittest.TestCase):
+    def test_real_mixed_recording_words(self):
+        # Whisper output for ml/samples/englishUrdu.m4a decoded as Urdu (beam 5).
+        source = "Right now I am working on my laptop اور اپنے پروڈیٹ کو ٹیست کریوں کہ وہ مکس اسکریپٹس کو کیسے ٹرانسکریپٹ کرتا ہے"
+        expected = "Right now I am working on my laptop اور اپنے project کو test کریوں کہ وہ mix scripts کو کیسے transcript کرتا ہے"
+        self.assertEqual(recover_english_words(source, 0.95), expected)
+
+    def test_script_words_need_context(self):
+        # Without English context or "mix", a lone script word is left alone.
+        source = "وہ اسکریپٹ کو پڑھ رہی ہے"
+        self.assertEqual(recover_english_words(source, 0.95), source)
+
     def test_technical_words_keep_english_script(self):
         source = "میں اپنے لیپٹاپ پر پروجیکٹ ٹیست کر رہی ہوں۔"
         expected = "میں اپنے laptop پر project test کر رہی ہوں۔"

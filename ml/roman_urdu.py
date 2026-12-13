@@ -21,7 +21,7 @@ import re
 _ENTRIES = {
     # pronouns
     "میں": "main mai mein me",
-    "مجھے": "mujhe mujhy mjhe mujhay mujhey",
+    "مجھے": "mujhe mujhy mjhe mujhay mujhey mujha mjhy mujy",
     "مجھ": "mujh",
     "میرا": "mera mra",
     "میری": "meri mri",
@@ -39,7 +39,11 @@ _ENTRIES = {
     "اپنی": "apni",
     "اپنے": "apne apnay",
     "وہ": "woh wo vo",
-    "یہ": "yeh ye yah",
+    "یہ": "yeh ye yah ya",
+    "یہی": "yahi yehi yhi yahee",
+    "ایسا": "aisa aesa esa",
+    "ایسی": "aisi aesi esi",
+    "ویسے": "waise wese",
     "اس": "is us",
     "ان": "un in",
     "انہوں": "unhon unho unhone",
@@ -71,9 +75,9 @@ _ENTRIES = {
     "نہ": "na",
     "مت": "mat",
     # auxiliaries
-    "ہے": "hai hay he",
+    "ہے": "hai hay he hy hae ha",
     "ہیں": "hain hen hn",
-    "ہوں": "hoon hun hu",
+    "ہوں": "hoon hun hu hoo",
     "ہو": "ho",
     "تھا": "tha thaa",
     "تھی": "thi",
@@ -117,7 +121,11 @@ _ENTRIES = {
     "سکتا": "sakta skta",
     "سکتی": "sakti skti",
     "سکتے": "sakte",
-    "چاہیے": "chahiye chahye chaiye",
+    "چاہیے": "chahiye chahye chaiye chahiya chahie chahiay chahiey",
+    "کہا": "kaha",
+    "کہہ": "keh kehh",
+    "کہتے": "kehte kahte",
+    "کہتی": "kehti kahti",
     "چاہتا": "chahta",
     "چاہتی": "chahti",
     "لگ": "lag",
@@ -166,6 +174,12 @@ _ENTRIES = {
     "اتنا": "itna",
     "اتنی": "itni",
     "بس": "bas",
+    "ہاں": "haan han",
+    "جی": "ji jee",
+    "شاید": "shayad shaid",
+    "صحیح": "sahi sahee",
+    "خیال": "khayal khyal",
+    "مطلب": "matlab",
     "صرف": "sirf",
     "ہمیشہ": "hamesha",
     "کبھی": "kabhi",
@@ -229,6 +243,14 @@ _ENTRIES = {
     "بیزار": "bezaar bezar",
     "تنگ": "tang",
     "تھک": "thak",
+    "تھکن": "thakan thakawat thakaan",
+    "نیند": "neend nind",
+    "سونا": "sona",
+    "بھوک": "bhook bhuk",
+    "درد": "dard",
+    "بخار": "bukhar",
+    "بیمار": "bimar beemar",
+    "مصروف": "masroof",
     "تھکا": "thaka",
     "تھکی": "thaki",
     "اکیلا": "akela",
@@ -268,6 +290,12 @@ AMBIGUOUS = {
     "kam", "bad", "bat", "log", "din", "mat", "tab", "jab", "say", "rat", "na",
     "ab", "ho", "aa", "ja", "de", "le", "ro", "lag", "dar", "per", "bi", "ata",
     "ami", "abu", "ka", "ki", "ko", "se", "ne", "dekh", "k",
+    # Informal Roman Urdu spellings that are also English words or
+    # interjections: "ha" (hai / laughter), "ya" (yeh / "yeah"), "han"
+    # (haan / a name), "hoo". They are transliterated only inside messages
+    # already identified as Roman Urdu. ("so" = sleep is deliberately absent:
+    # as an English intensifier, "so gross", it is far more common.)
+    "ha", "ya", "han", "hoo",
 }
 
 ROMAN_URDU_MARKERS = ROMAN_URDU_VARIANTS - AMBIGUOUS

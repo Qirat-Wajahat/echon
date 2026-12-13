@@ -49,6 +49,9 @@ These are important parts of ECHON but are not separate ML models:
 - **Mixed-script word recovery** in `ml/mixed_script.py`: exact word-form tables and context rules.
 - **Fusion** in `ml/fusion.py`: fixed 0.60/0.40 baseline weights, reliability adjustment, and Jensen–Shannon-based disagreement strength; no learned fusion model.
 - **Disagreement interpretation** in `ml/disagreement.py`: valence mapping, confidence/quality thresholds, and clarification memory.
+- **Dialogue and intent analysis** in `ml/dialogue.py` and `ml/conversation_intent.py`: rule-based conversational acts, relation to prior turns, social moves, and bounded intent categories.
+- **Conversation-state tracking** in `ml/dialogue_state.py`: topic extraction, recent bot move, emotional thread, follow-up state, and pending-question context.
+- **Curated advice** in `ml/advice_library.py`: shared advice-request cues and topic-specific, non-clinical guidance for the local planner.
 - **Reply planner** in `ml/responses.py`: crisis/advice/question patterns, topic words, history rules, and multilingual phrase banks.
 
 These components support a conversation prototype. ECHON's emotion outputs must not be used as diagnosis or as proof of a user's internal state.

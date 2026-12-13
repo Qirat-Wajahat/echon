@@ -1,0 +1,434 @@
+[
+ {
+  "file": "syn_dev_01_asad.mp3",
+  "reference": "آج میرا presentation تھا اور میں بہت nervous تھا۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_01_uzma.mp3",
+  "reference": "آج میرا presentation تھا اور میں بہت nervous تھا۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_02_asad.mp3",
+  "reference": "میں نے laptop پر assignment submit کر دی ہے۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_02_uzma.mp3",
+  "reference": "میں نے laptop پر assignment submit کر دی ہے۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_03_asad.mp3",
+  "reference": "کل weekend ہے تو ہم movie دیکھنے جائیں گے۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_03_uzma.mp3",
+  "reference": "کل weekend ہے تو ہم movie دیکھنے جائیں گے۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_04_asad.mp3",
+  "reference": "میرے phone کی battery بہت جلدی ختم ہو جاتی ہے۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_04_uzma.mp3",
+  "reference": "میرے phone کی battery بہت جلدی ختم ہو جاتی ہے۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_05_asad.mp3",
+  "reference": "boss نے meeting cancel کر دی، اب میں free ہوں۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_05_uzma.mp3",
+  "reference": "boss نے meeting cancel کر دی، اب میں free ہوں۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_06_asad.mp3",
+  "reference": "یار traffic اتنی زیادہ تھی کہ میں late ہو گیا۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_06_uzma.mp3",
+  "reference": "یار traffic اتنی زیادہ تھی کہ میں late ہو گیا۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_07_asad.mp3",
+  "reference": "مجھے coffee چاہیے، آج بہت tired feel ہو رہا ہے۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_07_uzma.mp3",
+  "reference": "مجھے coffee چاہیے، آج بہت tired feel ہو رہا ہے۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_08_asad.mp3",
+  "reference": "ہمارا project deadline سے پہلے complete ہو گیا۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_dev_08_uzma.mp3",
+  "reference": "ہمارا project deadline سے پہلے complete ہو گیا۔",
+  "category": "mixed",
+  "split": "dev",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_01_asad.mp3",
+  "reference": "میں ابھی office سے گھر پہنچا ہوں۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_01_uzma.mp3",
+  "reference": "میں ابھی office سے گھر پہنچا ہوں۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_02_asad.mp3",
+  "reference": "آج university میں ہمارا quiz تھا۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_02_uzma.mp3",
+  "reference": "آج university میں ہمارا quiz تھا۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_03_asad.mp3",
+  "reference": "اس نے مجھے message کیا لیکن میں نے reply نہیں کیا۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_03_uzma.mp3",
+  "reference": "اس نے مجھے message کیا لیکن میں نے reply نہیں کیا۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_04_asad.mp3",
+  "reference": "میرا internet connection بہت slow ہے۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_04_uzma.mp3",
+  "reference": "میرا internet connection بہت slow ہے۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_05_asad.mp3",
+  "reference": "ہم نے dinner کے لیے pizza order کیا ہے۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_05_uzma.mp3",
+  "reference": "ہم نے dinner کے لیے pizza order کیا ہے۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_06_asad.mp3",
+  "reference": "teacher نے کہا کہ exam next week ہوگا۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_06_uzma.mp3",
+  "reference": "teacher نے کہا کہ exam next week ہوگا۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_07_asad.mp3",
+  "reference": "مجھے یہ song بہت پسند ہے، really amazing ہے۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_07_uzma.mp3",
+  "reference": "مجھے یہ song بہت پسند ہے، really amazing ہے۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_08_asad.mp3",
+  "reference": "کیا تم نے وہ new series دیکھی ہے؟",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_08_uzma.mp3",
+  "reference": "کیا تم نے وہ new series دیکھی ہے؟",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_09_asad.mp3",
+  "reference": "میرا interview کل صبح دس بجے ہے۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_09_uzma.mp3",
+  "reference": "میرا interview کل صبح دس بجے ہے۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_10_asad.mp3",
+  "reference": "امی نے کہا کہ shopping کے لیے mall چلتے ہیں۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_10_uzma.mp3",
+  "reference": "امی نے کہا کہ shopping کے لیے mall چلتے ہیں۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_11_asad.mp3",
+  "reference": "Honestly، مجھے سمجھ نہیں آ رہا کہ کیا کروں۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_11_uzma.mp3",
+  "reference": "Honestly، مجھے سمجھ نہیں آ رہا کہ کیا کروں۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_12_asad.mp3",
+  "reference": "میں gym جانا چاہتا ہوں لیکن time نہیں ملتا۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_12_uzma.mp3",
+  "reference": "میں gym جانا چاہتا ہوں لیکن time نہیں ملتا۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_13_asad.mp3",
+  "reference": "ہماری team نے match جیت لیا۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_13_uzma.mp3",
+  "reference": "ہماری team نے match جیت لیا۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_14_asad.mp3",
+  "reference": "اس software update کے بعد system بہت fast ہو گیا ہے۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_14_uzma.mp3",
+  "reference": "اس software update کے بعد system بہت fast ہو گیا ہے۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_15_asad.mp3",
+  "reference": "Right now میں اپنے room میں بیٹھا ہوں۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_15_uzma.mp3",
+  "reference": "Right now میں اپنے room میں بیٹھا ہوں۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_16_asad.mp3",
+  "reference": "آج weather بہت nice ہے، چلو walk پر چلتے ہیں۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_asad",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ },
+ {
+  "file": "syn_test_16_uzma.mp3",
+  "reference": "آج weather بہت nice ہے، چلو walk پر چلتے ہیں۔",
+  "category": "mixed",
+  "split": "test",
+  "speaker": "tts_uzma",
+  "source": "synthetic_edge_tts",
+  "reference_verified": true
+ }
+]

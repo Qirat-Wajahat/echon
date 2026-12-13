@@ -1,0 +1,1297 @@
+{
+  "label": "localfix_conversation_eval_heldout",
+  "dialogue_layer": true,
+  "summary": {
+    "messages": {
+      "n": 20,
+      "language_accuracy": 1.0,
+      "emotion_accuracy": 1.0,
+      "act_accuracy": 1.0,
+      "state_recall": 1.0,
+      "false_happy": 0
+    },
+    "conversations": {
+      "n": 3,
+      "act_accuracy": 1.0,
+      "relation_accuracy": 1.0,
+      "emotion_accuracy": 1.0,
+      "no_question_accuracy": 1.0
+    },
+    "by_category": {
+      "agreement": {
+        "n": 4,
+        "emotion_ok": 4,
+        "act_ok": 4
+      },
+      "acknowledgment": {
+        "n": 4,
+        "emotion_ok": 4,
+        "act_ok": 4
+      },
+      "disagreement": {
+        "n": 2,
+        "emotion_ok": 2,
+        "act_ok": 2
+      },
+      "thanks": {
+        "n": 1,
+        "emotion_ok": 1,
+        "act_ok": 1
+      },
+      "neutral_question": {
+        "n": 2,
+        "emotion_ok": 2,
+        "act_ok": 2
+      },
+      "physical_state": {
+        "n": 3,
+        "emotion_ok": 3,
+        "act_ok": 3
+      },
+      "emotional_idiom": {
+        "n": 1,
+        "emotion_ok": 1,
+        "act_ok": 1
+      },
+      "negative": {
+        "n": 1,
+        "emotion_ok": 1,
+        "act_ok": 1
+      },
+      "positive": {
+        "n": 1,
+        "emotion_ok": 1,
+        "act_ok": 1
+      },
+      "hindi_excluded": {
+        "n": 1,
+        "emotion_ok": 1,
+        "act_ok": 1
+      }
+    }
+  },
+  "messages": [
+    {
+      "id": "h01",
+      "category": "agreement",
+      "input": "yeah that sounds about right",
+      "language": "english",
+      "expected_language": "english",
+      "model_labels": [
+        {
+          "label": "approval",
+          "score": 0.584
+        },
+        {
+          "label": "neutral",
+          "score": 0.319
+        },
+        {
+          "label": "admiration",
+          "score": 0.05
+        },
+        {
+          "label": "realization",
+          "score": 0.013
+        },
+        {
+          "label": "optimism",
+          "score": 0.012
+        }
+      ],
+      "six_scores": {
+        "angry": 0.017,
+        "disgust": 0.002,
+        "fearful": 0.007,
+        "happy": 0.0,
+        "neutral": 0.968,
+        "sad": 0.007
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.968,
+      "strength": 1.825,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [
+        "acceptance"
+      ],
+      "act": "agreement",
+      "expected_act": [
+        "agreement"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h02",
+      "category": "agreement",
+      "input": "bilkul theek kaha aap ne",
+      "language": "roman_urdu",
+      "expected_language": "roman_urdu",
+      "model_labels": [
+        {
+          "label": "neutral",
+          "score": 0.404
+        },
+        {
+          "label": "approval",
+          "score": 0.4
+        },
+        {
+          "label": "admiration",
+          "score": 0.118
+        },
+        {
+          "label": "annoyance",
+          "score": 0.032
+        },
+        {
+          "label": "amusement",
+          "score": 0.032
+        }
+      ],
+      "six_scores": {
+        "angry": 0.134,
+        "disgust": 0.008,
+        "fearful": 0.005,
+        "happy": 0.0,
+        "neutral": 0.833,
+        "sad": 0.02
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.833,
+      "strength": 1.25,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [
+        "acceptance"
+      ],
+      "act": "agreement",
+      "expected_act": [
+        "agreement"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h03",
+      "category": "agreement",
+      "input": "آپ ٹھیک کہہ رہے ہیں",
+      "language": "urdu",
+      "expected_language": "urdu",
+      "model_labels": [
+        {
+          "label": "admiration",
+          "score": 0.457
+        },
+        {
+          "label": "neutral",
+          "score": 0.321
+        },
+        {
+          "label": "approval",
+          "score": 0.174
+        },
+        {
+          "label": "annoyance",
+          "score": 0.02
+        },
+        {
+          "label": "amusement",
+          "score": 0.014
+        }
+      ],
+      "six_scores": {
+        "angry": 0.122,
+        "disgust": 0.006,
+        "fearful": 0.001,
+        "happy": 0.0,
+        "neutral": 0.861,
+        "sad": 0.01
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.861,
+      "strength": 0.892,
+      "uncertain": true,
+      "evidence": "conversational_tone",
+      "signals": [
+        "acceptance",
+        "tone"
+      ],
+      "act": "agreement",
+      "expected_act": [
+        "agreement"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h04",
+      "category": "agreement",
+      "input": "same, mujhe bhi aisa hi lag raha tha",
+      "language": "roman_urdu",
+      "expected_language": [
+        "roman_urdu",
+        "code_switched"
+      ],
+      "model_labels": [
+        {
+          "label": "neutral",
+          "score": 0.465
+        },
+        {
+          "label": "approval",
+          "score": 0.403
+        },
+        {
+          "label": "realization",
+          "score": 0.102
+        },
+        {
+          "label": "excitement",
+          "score": 0.027
+        },
+        {
+          "label": "annoyance",
+          "score": 0.026
+        }
+      ],
+      "six_scores": {
+        "angry": 0.102,
+        "disgust": 0.014,
+        "fearful": 0.006,
+        "happy": 0.0,
+        "neutral": 0.821,
+        "sad": 0.057
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.821,
+      "strength": 1.29,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [
+        "acceptance"
+      ],
+      "act": "agreement",
+      "expected_act": [
+        "agreement"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h05",
+      "category": "acknowledgment",
+      "input": "hmm okay",
+      "language": "english",
+      "expected_language": "english",
+      "model_labels": [
+        {
+          "label": "neutral",
+          "score": 0.738
+        },
+        {
+          "label": "approval",
+          "score": 0.263
+        },
+        {
+          "label": "relief",
+          "score": 0.027
+        },
+        {
+          "label": "optimism",
+          "score": 0.02
+        },
+        {
+          "label": "admiration",
+          "score": 0.019
+        }
+      ],
+      "six_scores": {
+        "angry": 0.014,
+        "disgust": 0.002,
+        "fearful": 0.003,
+        "happy": 0.0,
+        "neutral": 0.975,
+        "sad": 0.006
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.975,
+      "strength": 2.049,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [
+        "acceptance"
+      ],
+      "act": "acknowledgment",
+      "expected_act": [
+        "acknowledgment"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h06",
+      "category": "acknowledgment",
+      "input": "ji acha",
+      "language": "roman_urdu",
+      "expected_language": "roman_urdu",
+      "model_labels": [
+        {
+          "label": "neutral",
+          "score": 0.457
+        },
+        {
+          "label": "admiration",
+          "score": 0.119
+        },
+        {
+          "label": "surprise",
+          "score": 0.111
+        },
+        {
+          "label": "excitement",
+          "score": 0.07
+        },
+        {
+          "label": "approval",
+          "score": 0.06
+        }
+      ],
+      "six_scores": {
+        "angry": 0.103,
+        "disgust": 0.023,
+        "fearful": 0.008,
+        "happy": 0.0,
+        "neutral": 0.833,
+        "sad": 0.033
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.833,
+      "strength": 1.27,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [],
+      "act": "acknowledgment",
+      "expected_act": [
+        "acknowledgment"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h07",
+      "category": "acknowledgment",
+      "input": "ٹھیک ہے",
+      "language": "urdu",
+      "expected_language": "urdu",
+      "model_labels": [
+        {
+          "label": "neutral",
+          "score": 0.536
+        },
+        {
+          "label": "approval",
+          "score": 0.22
+        },
+        {
+          "label": "admiration",
+          "score": 0.101
+        },
+        {
+          "label": "excitement",
+          "score": 0.025
+        },
+        {
+          "label": "joy",
+          "score": 0.019
+        }
+      ],
+      "six_scores": {
+        "angry": 0.026,
+        "disgust": 0.003,
+        "fearful": 0.002,
+        "happy": 0.0,
+        "neutral": 0.958,
+        "sad": 0.011
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.958,
+      "strength": 1.489,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [
+        "acceptance"
+      ],
+      "act": "acknowledgment",
+      "expected_act": [
+        "acknowledgment"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h08",
+      "category": "disagreement",
+      "input": "nah that's not what I meant",
+      "language": "english",
+      "expected_language": "english",
+      "model_labels": [
+        {
+          "label": "disapproval",
+          "score": 0.681
+        },
+        {
+          "label": "neutral",
+          "score": 0.338
+        },
+        {
+          "label": "realization",
+          "score": 0.058
+        },
+        {
+          "label": "annoyance",
+          "score": 0.032
+        },
+        {
+          "label": "disappointment",
+          "score": 0.023
+        }
+      ],
+      "six_scores": {
+        "angry": 0.096,
+        "disgust": 0.007,
+        "fearful": 0.001,
+        "happy": 0.008,
+        "neutral": 0.82,
+        "sad": 0.069
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.82,
+      "strength": 1.703,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [
+        "disagreement"
+      ],
+      "act": "disagreement",
+      "expected_act": [
+        "disagreement"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h09",
+      "category": "disagreement",
+      "input": "nahi, mujhe nahi lagta ye sahi hai",
+      "language": "roman_urdu",
+      "expected_language": "roman_urdu",
+      "model_labels": [
+        {
+          "label": "disapproval",
+          "score": 0.899
+        },
+        {
+          "label": "neutral",
+          "score": 0.063
+        },
+        {
+          "label": "approval",
+          "score": 0.009
+        },
+        {
+          "label": "annoyance",
+          "score": 0.009
+        },
+        {
+          "label": "confusion",
+          "score": 0.008
+        }
+      ],
+      "six_scores": {
+        "angry": 0.023,
+        "disgust": 0.004,
+        "fearful": 0.001,
+        "happy": 0.0,
+        "neutral": 0.956,
+        "sad": 0.016
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.956,
+      "strength": 2.247,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [
+        "disagreement"
+      ],
+      "act": "disagreement",
+      "expected_act": [
+        "disagreement"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h10",
+      "category": "thanks",
+      "input": "shukriya, bohat madad hui",
+      "language": "roman_urdu",
+      "expected_language": "roman_urdu",
+      "model_labels": [
+        {
+          "label": "gratitude",
+          "score": 0.965
+        },
+        {
+          "label": "sadness",
+          "score": 0.035
+        },
+        {
+          "label": "disappointment",
+          "score": 0.017
+        },
+        {
+          "label": "annoyance",
+          "score": 0.016
+        },
+        {
+          "label": "admiration",
+          "score": 0.014
+        }
+      ],
+      "six_scores": {
+        "angry": 0.099,
+        "disgust": 0.005,
+        "fearful": 0.002,
+        "happy": 0.0,
+        "neutral": 0.788,
+        "sad": 0.107
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral",
+        "happy"
+      ],
+      "confidence_share": 0.788,
+      "strength": 0.804,
+      "uncertain": true,
+      "evidence": "conversational_tone",
+      "signals": [
+        "tone"
+      ],
+      "act": "thanks",
+      "expected_act": [
+        "thanks"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h11",
+      "category": "neutral_question",
+      "input": "Can you explain how recursion works?",
+      "language": "english",
+      "expected_language": "english",
+      "model_labels": [
+        {
+          "label": "curiosity",
+          "score": 0.724
+        },
+        {
+          "label": "neutral",
+          "score": 0.382
+        },
+        {
+          "label": "confusion",
+          "score": 0.024
+        },
+        {
+          "label": "caring",
+          "score": 0.002
+        },
+        {
+          "label": "annoyance",
+          "score": 0.002
+        }
+      ],
+      "six_scores": {
+        "angry": 0.005,
+        "disgust": 0.0,
+        "fearful": 0.0,
+        "happy": 0.0,
+        "neutral": 0.995,
+        "sad": 0.0
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.995,
+      "strength": 2.784,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [],
+      "act": "question",
+      "expected_act": [
+        "question"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h12",
+      "category": "neutral_question",
+      "input": "Python mein virtual environment kaise banate hain?",
+      "language": "roman_urdu",
+      "expected_language": [
+        "roman_urdu",
+        "code_switched"
+      ],
+      "model_labels": [
+        {
+          "label": "curiosity",
+          "score": 0.573
+        },
+        {
+          "label": "confusion",
+          "score": 0.441
+        },
+        {
+          "label": "neutral",
+          "score": 0.384
+        },
+        {
+          "label": "annoyance",
+          "score": 0.009
+        },
+        {
+          "label": "disapproval",
+          "score": 0.003
+        }
+      ],
+      "six_scores": {
+        "angry": 0.019,
+        "disgust": 0.0,
+        "fearful": 0.0,
+        "happy": 0.001,
+        "neutral": 0.979,
+        "sad": 0.001
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.979,
+      "strength": 2.755,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [],
+      "act": "question",
+      "expected_act": [
+        "question"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h13",
+      "category": "physical_state",
+      "input": "I'm really sleepy right now",
+      "language": "english",
+      "expected_language": "english",
+      "model_labels": [
+        {
+          "label": "neutral",
+          "score": 0.655
+        },
+        {
+          "label": "sadness",
+          "score": 0.184
+        },
+        {
+          "label": "relief",
+          "score": 0.06
+        },
+        {
+          "label": "annoyance",
+          "score": 0.053
+        },
+        {
+          "label": "nervousness",
+          "score": 0.047
+        }
+      ],
+      "six_scores": {
+        "angry": 0.134,
+        "disgust": 0.005,
+        "fearful": 0.03,
+        "happy": 0.076,
+        "neutral": 0.735,
+        "sad": 0.02
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "confidence_share": 0.735,
+      "strength": 1.819,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [],
+      "act": "information",
+      "expected_act": [
+        "information"
+      ],
+      "states": [
+        "sleep"
+      ],
+      "expected_states": [
+        "sleep"
+      ],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h14",
+      "category": "physical_state",
+      "input": "sar mein dard ho raha hai",
+      "language": "roman_urdu",
+      "expected_language": "roman_urdu",
+      "model_labels": [
+        {
+          "label": "sadness",
+          "score": 0.727
+        },
+        {
+          "label": "neutral",
+          "score": 0.172
+        },
+        {
+          "label": "caring",
+          "score": 0.095
+        },
+        {
+          "label": "disappointment",
+          "score": 0.036
+        },
+        {
+          "label": "annoyance",
+          "score": 0.02
+        }
+      ],
+      "six_scores": {
+        "angry": 0.101,
+        "disgust": 0.008,
+        "fearful": 0.024,
+        "happy": 0.005,
+        "neutral": 0.846,
+        "sad": 0.016
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral",
+        "sad"
+      ],
+      "confidence_share": 0.846,
+      "strength": 1.07,
+      "uncertain": true,
+      "evidence": "physical_state",
+      "signals": [
+        "physical_strain"
+      ],
+      "act": "information",
+      "expected_act": [
+        "information"
+      ],
+      "states": [
+        "unwell"
+      ],
+      "expected_states": [
+        "unwell"
+      ],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h15",
+      "category": "physical_state",
+      "input": "I've been so busy with deadlines this week",
+      "language": "english",
+      "expected_language": "english",
+      "model_labels": [
+        {
+          "label": "neutral",
+          "score": 0.672
+        },
+        {
+          "label": "disappointment",
+          "score": 0.17
+        },
+        {
+          "label": "annoyance",
+          "score": 0.127
+        },
+        {
+          "label": "excitement",
+          "score": 0.068
+        },
+        {
+          "label": "desire",
+          "score": 0.015
+        }
+      ],
+      "six_scores": {
+        "angry": 0.26,
+        "disgust": 0.0,
+        "fearful": 0.004,
+        "happy": 0.123,
+        "neutral": 0.608,
+        "sad": 0.005
+      },
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral",
+        "sad",
+        "fearful"
+      ],
+      "confidence_share": 0.608,
+      "strength": 1.865,
+      "uncertain": true,
+      "evidence": "physical_state",
+      "signals": [
+        "physical_strain"
+      ],
+      "act": "information",
+      "expected_act": [
+        "information"
+      ],
+      "states": [
+        "busy"
+      ],
+      "expected_states": [
+        "busy"
+      ],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h16",
+      "category": "emotional_idiom",
+      "input": "I'm sick of people never listening to me",
+      "language": "english",
+      "expected_language": "english",
+      "model_labels": [
+        {
+          "label": "sadness",
+          "score": 0.52
+        },
+        {
+          "label": "annoyance",
+          "score": 0.381
+        },
+        {
+          "label": "disappointment",
+          "score": 0.294
+        },
+        {
+          "label": "neutral",
+          "score": 0.058
+        },
+        {
+          "label": "anger",
+          "score": 0.043
+        }
+      ],
+      "six_scores": {
+        "angry": 0.537,
+        "disgust": 0.004,
+        "fearful": 0.006,
+        "happy": 0.003,
+        "neutral": 0.036,
+        "sad": 0.413
+      },
+      "emotion": "angry",
+      "expected_emotion": [
+        "angry",
+        "sad"
+      ],
+      "confidence_share": 0.537,
+      "strength": 2.384,
+      "uncertain": true,
+      "evidence": "model",
+      "signals": [
+        "mixed_emotions"
+      ],
+      "act": "emotional_disclosure",
+      "expected_act": [
+        "information",
+        "emotional_disclosure"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h17",
+      "category": "negative",
+      "input": "Aaj mera interview tha aur I'm so nervous about the result",
+      "language": "code_switched",
+      "expected_language": "code_switched",
+      "model_labels": [
+        {
+          "label": "nervousness",
+          "score": 0.989
+        },
+        {
+          "label": "fear",
+          "score": 0.152
+        },
+        {
+          "label": "disappointment",
+          "score": 0.105
+        },
+        {
+          "label": "excitement",
+          "score": 0.099
+        },
+        {
+          "label": "caring",
+          "score": 0.043
+        }
+      ],
+      "six_scores": {
+        "angry": 0.009,
+        "disgust": 0.0,
+        "fearful": 0.549,
+        "happy": 0.189,
+        "neutral": 0.026,
+        "sad": 0.226
+      },
+      "emotion": "fearful",
+      "expected_emotion": [
+        "fearful"
+      ],
+      "confidence_share": 0.549,
+      "strength": 1.596,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [],
+      "act": "emotional_disclosure",
+      "expected_act": [
+        "emotional_disclosure"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h18",
+      "category": "positive",
+      "input": "یار آج بہت مزہ آیا",
+      "language": "urdu",
+      "expected_language": "urdu",
+      "model_labels": [
+        {
+          "label": "amusement",
+          "score": 0.639
+        },
+        {
+          "label": "joy",
+          "score": 0.434
+        },
+        {
+          "label": "admiration",
+          "score": 0.089
+        },
+        {
+          "label": "neutral",
+          "score": 0.069
+        },
+        {
+          "label": "excitement",
+          "score": 0.052
+        }
+      ],
+      "six_scores": {
+        "angry": 0.016,
+        "disgust": 0.001,
+        "fearful": 0.001,
+        "happy": 0.922,
+        "neutral": 0.056,
+        "sad": 0.005
+      },
+      "emotion": "happy",
+      "expected_emotion": [
+        "happy"
+      ],
+      "confidence_share": 0.922,
+      "strength": 3.195,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [],
+      "act": "emotional_disclosure",
+      "expected_act": [
+        "information",
+        "emotional_disclosure"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h19",
+      "category": "acknowledgment",
+      "input": "lol okay",
+      "language": "english",
+      "expected_language": "english",
+      "model_labels": [
+        {
+          "label": "amusement",
+          "score": 0.935
+        },
+        {
+          "label": "approval",
+          "score": 0.035
+        },
+        {
+          "label": "joy",
+          "score": 0.023
+        },
+        {
+          "label": "neutral",
+          "score": 0.021
+        },
+        {
+          "label": "admiration",
+          "score": 0.011
+        }
+      ],
+      "six_scores": {
+        "angry": 0.001,
+        "disgust": 0.0,
+        "fearful": 0.0,
+        "happy": 0.975,
+        "neutral": 0.023,
+        "sad": 0.001
+      },
+      "emotion": "happy",
+      "expected_emotion": [
+        "neutral",
+        "happy"
+      ],
+      "confidence_share": 0.975,
+      "strength": 4.673,
+      "uncertain": false,
+      "evidence": "model",
+      "signals": [],
+      "act": "emotional_disclosure",
+      "expected_act": [
+        "acknowledgment",
+        "emotional_disclosure"
+      ],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "h20",
+      "category": "hindi_excluded",
+      "input": "मैं ठीक हूँ",
+      "language": "unsupported",
+      "expected_language": "unsupported",
+      "model_labels": [],
+      "six_scores": {},
+      "emotion": null,
+      "expected_emotion": [
+        null
+      ],
+      "confidence_share": null,
+      "strength": null,
+      "uncertain": true,
+      "evidence": "none",
+      "signals": [],
+      "act": "information",
+      "expected_act": [],
+      "states": [],
+      "expected_states": [],
+      "language_ok": true,
+      "emotion_ok": true,
+      "act_ok": true,
+      "states_ok": true
+    }
+  ],
+  "conversations": [
+    {
+      "id": "hc1_agree_rest",
+      "description": "Agreement in Urdu script with a rest suggestion.",
+      "input": "جی، یہی ٹھیک رہے گا",
+      "previous_assistant": "تھوڑا آرام کر لیں، پانی پی لیں۔",
+      "act": "agreement",
+      "expected_act": [
+        "agreement"
+      ],
+      "relation": "responds_to_previous",
+      "expected_relation": [
+        "responds_to_previous"
+      ],
+      "states": [],
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "strategy": "acknowledge_agreement",
+      "local_response": "ٹھیک ہے، یہی بہتر رہے گا۔",
+      "act_ok": true,
+      "relation_ok": true,
+      "emotion_ok": true,
+      "states_ok": true,
+      "no_question_ok": true
+    },
+    {
+      "id": "hc2_reject",
+      "description": "Roman Urdu rejection of a suggestion.",
+      "input": "nahi yaar, ye kaam nahi karega",
+      "previous_assistant": "Maybe try putting your phone away for a while.",
+      "act": "disagreement",
+      "expected_act": [
+        "disagreement"
+      ],
+      "relation": "responds_to_previous",
+      "expected_relation": [
+        "responds_to_previous"
+      ],
+      "states": [],
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral",
+        "sad"
+      ],
+      "strategy": "respond_disagreement",
+      "local_response": "Theek hai, shayad main ne ghalat samjha. Aap ke liye kya behtar rahega?",
+      "act_ok": true,
+      "relation_ok": true,
+      "emotion_ok": true,
+      "states_ok": true
+    },
+    {
+      "id": "hc3_switch_topic",
+      "description": "Technical question after a sad turn.",
+      "input": "Acha ek baat batao, JavaScript mein promise kya hota hai?",
+      "previous_assistant": "Lagta hai aaj ka din bhaari hai.",
+      "act": "question",
+      "expected_act": [
+        "question"
+      ],
+      "relation": "continuation",
+      "expected_relation": [
+        "new_topic",
+        "continuation"
+      ],
+      "states": [],
+      "emotion": "neutral",
+      "expected_emotion": [
+        "neutral"
+      ],
+      "strategy": "answer_question",
+      "local_response": "Acha sawal hai. Main abhi maloomat talash nahi kar sakta, lekin hum mil kar soch sakte hain. Aap ko is baare mein pehle se kya maloom hai?",
+      "act_ok": true,
+      "relation_ok": true,
+      "emotion_ok": true,
+      "states_ok": true
+    }
+  ]
+}

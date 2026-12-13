@@ -21,11 +21,35 @@ emotions with three decisions that matter for real conversation:
 Hindi is not supported: Devanagari ("unsupported") and unconfirmed speech
 languages ("uncertain") never reach the classifier.
 
+4. Conversational moves are not emotions. When ml/dialogue.py identifies a
+   short agreement, acknowledgment, thanks, or greeting with no emotion words
+   ("hm mujhe bhi yehi lagta hai", "Acha.", "ok thanks"), positive labels such
+   as amusement or joy describe conversational tone, so they are reported as a
+   "tone" signal and count only as half-weight evidence for neutral, exactly
+   like approval. Likewise, in a disagreement without anger words ("no, I don't
+   think so"), disapproval is a stance ("disagreement" signal), not anger.
+   Negative labels are never suppressed this way.
+
+5. Evidence check (emotion_support). Some labels judge a situation rather
+   than name a feeling: admiration, excitement and pride (happy),
+   disappointment (sad), disapproval and annoyance (angry). The model gives
+   them confidently to plain statements: "aaj office mein bohat kaam tha" ->
+   admiration 0.70, "I'm good, just bored" -> disappointment 0.42. When the
+   top emotion rests only on such labels and the words themselves do not
+   point the same way (ml.dialogue.word_valence: feeling words, "failed",
+   "lardai", "got the job" ...), or the words point the other way, the
+   reading is "unconfirmed". The emotion and scores are left exactly as the
+   model gave them; the reply planner only stops building on that emotion.
+
 Scores are uncalibrated model scores, not probabilities of how someone feels.
+`uncertain` is True when the top emotion is below the model's own threshold,
+when the two strongest emotions are within UNCERTAIN_MARGIN of each other, or
+when the reading rests only on conversational tone.
 """
 
 from transformers import pipeline as hf_pipeline
 
+from ml.dialogue import detect_dialogue_act, is_low_emotional_evidence, is_physical_state_only, word_valence
 from ml.language_id import detect_text_language, identify_language  # noqa: F401 (re-export)
 from ml.roman_urdu import transliterate_to_urdu
 from ml.urdu_text import normalize_urdu
@@ -68,6 +92,19 @@ LABEL_THRESHOLDS = {
 }
 # A score/threshold ratio of 1.0 is the model's own "label present" decision.
 PRESENT = 1.0
+# Normalized shares closer than this are reported as uncertain.
+UNCERTAIN_MARGIN = 0.15
+# Positive labels that, in a short conversational move with no emotion words,
+# describe tone ("hm", "haha ok", "acha") rather than felt happiness.
+CONVERSATIONAL_TONE_LABELS = {"joy", "amusement", "excitement", "admiration", "gratitude",
+                              "relief", "pride", "love"}
+# Low-arousal negative labels the classifier assigns to plain physical-state
+# statements ("I'm so tired today" -> sadness 0.39). In a short statement of a
+# physical state with no emotion words they are reported as "physical_strain"
+# and count as half-weight neutral. Fear, anger, and disgust are never gated.
+PHYSICAL_STRAIN_LABELS = {"sadness", "disappointment"}
+# Labels that evaluate a situation rather than name a felt emotion (see 5.).
+EVALUATIVE_LABELS = {"admiration", "excitement", "pride", "disappointment", "disapproval", "annoyance"}
 
 text_classifier = hf_pipeline(
     "text-classification",
@@ -100,12 +137,17 @@ def _ratios(raw_results) -> dict[str, float]:
     return {r["label"]: float(r["score"]) / LABEL_THRESHOLDS.get(r["label"], 0.5) for r in raw_results}
 
 
-def _group_scores(ratios: dict[str, float]) -> dict[str, float]:
-    """Each shared emotion's strongest label, relative to that label's threshold."""
+def _group_scores(ratios: dict[str, float], stance_labels: frozenset = frozenset()) -> dict[str, float]:
+    """Each shared emotion's strongest label, relative to that label's threshold.
+
+    `stance_labels` are treated like appraisal labels for this message: half-
+    weight evidence for neutral instead of evidence for their emotion."""
     grouped = {emotion: 0.0 for emotion in SHARED_EMOTIONS}
     for label, ratio in ratios.items():
         target = MODEL_TO_SHARED.get(label)
-        if target is not None:
+        if label in stance_labels:
+            grouped["neutral"] = max(grouped["neutral"], ratio * APPRAISAL_TO_NEUTRAL_WEIGHT)
+        elif target is not None:
             grouped[target] = max(grouped[target], ratio)
         elif label in APPRAISAL_SIGNALS:
             grouped["neutral"] = max(grouped["neutral"], ratio * APPRAISAL_TO_NEUTRAL_WEIGHT)
@@ -116,53 +158,103 @@ def _signals(ratios: dict[str, float]) -> set[str]:
     return {name for label, name in APPRAISAL_SIGNALS.items() if ratios.get(label, 0.0) >= PRESENT}
 
 
-def analyze_text(text: str, whisper_language: str | None = None, language: str | None = None) -> dict:
+def _stance_labels(dialogue: dict | None) -> frozenset:
+    """Labels that describe the message's conversational stance, not emotion."""
+    if is_low_emotional_evidence(dialogue):
+        return frozenset(CONVERSATIONAL_TONE_LABELS)
+    if is_physical_state_only(dialogue):
+        return frozenset(PHYSICAL_STRAIN_LABELS)
+    if dialogue and dialogue.get("act") == "disagreement" and not dialogue.get("has_anger_words"):
+        return frozenset({"disapproval"})
+    return frozenset()
+
+
+def emotion_support(top: str, present_labels: set[str], valence: dict) -> str:
+    """How well the message backs its top emotion (module docstring, 5.):
+    "not_applicable" (neutral), "words", "labels", "unconfirmed" (only
+    evaluative labels, words silent) or "contradicted" (only evaluative or no
+    present labels, and the words point the other way)."""
+    if top == "neutral":
+        return "not_applicable"
+    positive = top == "happy"
+    same, opposite = (valence["positive"], valence["negative"]) if positive else         (valence["negative"], valence["positive"])
+    if same:
+        return "words"
+    felt = {label for label in present_labels if label not in EVALUATIVE_LABELS}
+    if positive and any(MODEL_TO_SHARED.get(label) == "happy" for label in felt):
+        return "labels"
+    if not positive and any(MODEL_TO_SHARED.get(label) in NEGATIVE_EMOTIONS for label in felt):
+        return "labels"
+    return "contradicted" if opposite else "unconfirmed"
+
+
+def _empty_result(language, response_language, segments) -> dict:
+    return {"language": language, "response_language": response_language,
+            "segments": segments, "emotions": {}, "top_emotion": None,
+            "confidence": None, "strength": None, "reliable": False, "uncertain": True,
+            "evidence": "none", "emotion_support": "not_applicable", "secondary_emotions": [], "signals": [],
+            "model_labels": []}
+
+
+def analyze_text(text: str, whisper_language: str | None = None, language: str | None = None,
+                 dialogue: dict | None = None) -> dict:
     """Language, per-clause readings, and the combined emotion of a message.
 
     Returns emotions (normalized, sums to 1), top_emotion, confidence (its
     normalized share), strength (its score relative to the model threshold;
     >= 1.0 means the model itself would call the emotion present), reliable,
-    secondary_emotions, signals (hope / acceptance / care / wish /
-    mixed_emotions), and segments (each clause with its language and reading).
+    uncertain, evidence ("model", "conversational_tone", "weak", "none"), emotion_support
+    ("words", "labels", "unconfirmed", "contradicted", "not_applicable"; see 5.),
+    secondary_emotions, signals (hope / acceptance / care / wish / tone /
+    disagreement / mixed_emotions), model_labels (the strongest raw labels for
+    diagnostics), and segments (each clause with its language and reading).
+
+    `dialogue` is the ml.dialogue reading of the same message. It only changes
+    how positive conversational tone and disapproval-as-stance are counted.
     """
     info = identify_language(text, whisper_language)
     if info["language"] not in TEXT_LANGUAGES or (
         language is not None and language not in TEXT_LANGUAGES
     ):
         rejected = info["language"] if info["language"] in {"uncertain", "unknown"} else "unsupported"
-        return {
-            "language": rejected,
-            "response_language": rejected,
-            "segments": info["segments"],
-            "emotions": {},
-            "top_emotion": None,
-            "confidence": None,
-            "strength": None,
-            "reliable": False,
-            "secondary_emotions": [],
-            "signals": [],
-        }
+        return _empty_result(rejected, rejected, info["segments"])
     language = language or info["language"]
-    empty = {"language": language, "response_language": info["response_language"],
-             "segments": info["segments"], "emotions": {}, "top_emotion": None,
-             "confidence": None, "strength": None, "reliable": False,
-             "secondary_emotions": [], "signals": []}
+    empty = _empty_result(language, info["response_language"], info["segments"])
     if not text or not text.strip():
         return empty
 
+    stance = _stance_labels(dialogue)
     clauses = info["segments"] if len(info["segments"]) > 1 else []
     inputs = [prepare_for_classifier(text, language)] + [
         prepare_for_classifier(c["text"], c["language"]) for c in clauses]
     outputs = text_classifier(inputs, truncation=True)
     whole_ratios = _ratios(outputs[0])
-    combined = _group_scores(whole_ratios)
+    combined = _group_scores(whole_ratios, stance)
     signals = _signals(whole_ratios)
+    model_labels = [
+        {"label": r["label"], "score": round(float(r["score"]), 3)}
+        for r in sorted(outputs[0], key=lambda r: r["score"], reverse=True)[:5]]
 
+    def stance_signals(ratios):
+        found = set()
+        if stance & CONVERSATIONAL_TONE_LABELS and any(
+                ratios.get(label, 0.0) >= PRESENT for label in CONVERSATIONAL_TONE_LABELS):
+            found.add("tone")
+        if "disapproval" in stance and ratios.get("disapproval", 0.0) >= PRESENT:
+            found.add("disagreement")
+        if stance & PHYSICAL_STRAIN_LABELS and any(
+                ratios.get(label, 0.0) >= PRESENT for label in PHYSICAL_STRAIN_LABELS):
+            found.add("physical_strain")
+        return found
+
+    signals |= stance_signals(whole_ratios)
+    present_labels = {label for label, ratio in whole_ratios.items() if ratio >= PRESENT and label not in stance}
     segments = []
     for clause, raw in zip(clauses, outputs[1:]):
         ratios = _ratios(raw)
-        grouped = _group_scores(ratios)
-        signals |= _signals(ratios)
+        present_labels |= {label for label, ratio in ratios.items() if ratio >= PRESENT and label not in stance}
+        grouped = _group_scores(ratios, stance)
+        signals |= _signals(ratios) | stance_signals(ratios)
         top = max(grouped, key=grouped.get)
         segments.append({**clause, "top_emotion": top, "strength": round(grouped[top], 3)})
         for emotion in NEGATIVE_EMOTIONS:
@@ -179,6 +271,17 @@ def analyze_text(text: str, whisper_language: str | None = None, language: str |
     present = [e for e in SHARED_EMOTIONS if e != "neutral" and combined[e] >= PRESENT]
     if len(present) >= 2:
         signals.add("mixed_emotions")
+    ranked = sorted(emotions.values(), reverse=True)
+    reliable = combined[top] >= PRESENT
+    close_call = len(ranked) > 1 and ranked[0] - ranked[1] < UNCERTAIN_MARGIN
+    if stance and "tone" in signals:
+        evidence = "conversational_tone"
+    elif stance and "physical_strain" in signals:
+        evidence = "physical_state"
+    elif not reliable:
+        evidence = "weak"
+    else:
+        evidence = "model"
     return {
         "language": language,
         "response_language": info["response_language"],
@@ -187,17 +290,25 @@ def analyze_text(text: str, whisper_language: str | None = None, language: str |
         "top_emotion": top,
         "confidence": emotions[top],
         "strength": round(combined[top], 3),
-        "reliable": combined[top] >= PRESENT,
+        "reliable": reliable,
+        "uncertain": (not reliable) or close_call or evidence in {"conversational_tone", "physical_state"},
+        "evidence": evidence,
+        "emotion_support": emotion_support(
+            top, present_labels, (dialogue or {}).get("word_valence") or word_valence(text)),
         "secondary_emotions": [e for e in present if e != top],
         "signals": sorted(signals),
+        "model_labels": model_labels,
     }
 
 
 def classify_text(
     text: str, language: str | None = None
 ) -> tuple[dict[str, float], str | None, float | None]:
-    """(emotions, top_emotion, confidence) — the shape fusion expects."""
-    result = analyze_text(text, language=language)
+    """(emotions, top_emotion, confidence) — the shape fusion expects.
+
+    Uses the same single-message dialogue reading as the deployed pipeline
+    (without conversation history, which never changes the emotion anyway)."""
+    result = analyze_text(text, language=language, dialogue=detect_dialogue_act(text))
     return result["emotions"], result["top_emotion"], result["confidence"]
 
 

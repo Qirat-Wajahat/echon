@@ -1,0 +1,48 @@
+{
+ "split": "dev",
+ "clips": 15,
+ "note": "S2 decode (language=ur) with each candidate prompt; small int8; dev split only",
+ "results": {
+  "P0_none": {
+   "wer": 0.316,
+   "cer": 0.382,
+   "english_preserved": 0.0,
+   "urdu_preserved": 0.954,
+   "script_correct_rate": 0.0,
+   "switch_recognition": 0.0
+  },
+  "P1_initial_office_prompt": {
+   "wer": 0.238,
+   "cer": 0.261,
+   "english_preserved": 0.3,
+   "urdu_preserved": 0.944,
+   "script_correct_rate": 0.4,
+   "switch_recognition": 0.29,
+   "note": "rejected: contained the test-set word 'office'"
+  },
+  "P2_short": {
+   "wer": 0.261,
+   "cer": 0.301,
+   "english_preserved": 0.2,
+   "urdu_preserved": 0.944,
+   "script_correct_rate": 0.333,
+   "switch_recognition": 0.161
+  },
+  "P3_long (selected)": {
+   "wer": 0.18,
+   "cer": 0.202,
+   "english_preserved": 0.456,
+   "urdu_preserved": 0.971,
+   "script_correct_rate": 0.6,
+   "switch_recognition": 0.419
+  },
+  "P4_english_led": {
+   "wer": 0.3,
+   "cer": 0.365,
+   "english_preserved": 0.133,
+   "urdu_preserved": 0.942,
+   "script_correct_rate": 0.267,
+   "switch_recognition": 0.129
+  }
+ }
+}

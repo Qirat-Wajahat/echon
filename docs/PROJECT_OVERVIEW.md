@@ -21,6 +21,8 @@ The project explores whether considering both a person's words and the sound of 
 - Six shared emotion labels: `angry`, `disgust`, `fearful`, `happy`, `neutral`, and `sad`.
 - Fixed-weight, reliability-adjusted score fusion and a separate disagreement interpreter.
 - Rule-based response planning with phrase banks; optional Groq-based reply wording.
+- Dialogue-act, intent, topic, and conversation-state tracking for greetings, questions, advice, corrections, support, and follow-ups.
+- A curated local advice library for common student and everyday situations, with repetition-aware reply selection.
 - Optional language-selection control for English or Urdu speech.
 
 ## Supported input languages

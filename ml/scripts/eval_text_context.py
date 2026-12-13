@@ -30,7 +30,14 @@ def predict(text):
     language = text_emotion.detect_text_language(text)
     detailed = getattr(text_emotion, "analyze_text", None)
     if detailed is not None:
-        result = detailed(text)
+        # Same single-message dialogue reading the deployed pipeline uses.
+        dialogue = None
+        try:
+            from ml.dialogue import detect_dialogue_act
+            dialogue = detect_dialogue_act(text)
+        except ImportError:  # older checkouts, for "before" runs
+            pass
+        result = detailed(text, dialogue=dialogue) if dialogue is not None else detailed(text)
         return result["language"], result["top_emotion"]
     return language, text_emotion.classify_text(text, language)[1]
 

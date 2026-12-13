@@ -21,12 +21,34 @@ Phrases said in the last few turns are skipped so replies do not repeat.
 
 import re
 
+from ml.advice_library import ADVICE, ADVICE_PATTERNS as SHARED_ADVICE_PATTERNS, advice_options, is_technical, match_advice
+from ml.dialogue import physical_states
+from ml.dialogue_state import FOLLOWUP_TOKENS, track_state
 from ml.roman_urdu import latin_tokens
 from ml.urdu_text import normalize_urdu
 
 NEGATIVE_EMOTIONS = {"sad", "angry", "fearful", "disgust"}
 POSITIVE_EMOTIONS = {"happy"}
 RECENT_RESPONSE_WINDOW = 3
+# A phrase counts as already said when its opening appears in an earlier
+# reply. The backend cuts stored replies to 500 characters, so a long phrase
+# at the end of a long reply would otherwise never be recognised.
+SAID_KEY_CHARS = 60
+
+
+SENTENCE_END = re.compile(r"(?<=[.!?۔؟])\s+")
+
+
+def _said_at(option: str, responses: list[str]) -> int:
+    """Index of the latest reply that contains this phrase, or any one of its
+    sentences, or -1. Sentence by sentence because a filled-in phrase ("I
+    can't look up X ... If you tell me ...") repeats its fixed sentences even
+    when the topic differs."""
+    keys = [part.strip()[:SAID_KEY_CHARS] for part in SENTENCE_END.split(option) if part.strip()]
+    for index in range(len(responses) - 1, -1, -1):
+        if any(key in responses[index] for key in keys):
+            return index
+    return -1
 # Supported reply styles. "code_switched" mixes English with Urdu script;
 # "code_switched_roman" mixes English with Urdu written in English letters.
 # Hindi is not a supported language and has no reply style.
@@ -92,6 +114,52 @@ PHRASES = {
         "planning": ["It sounds like you are deciding between two tasks. Start with the one that has the nearer deadline, then give yourself a small, clear next step."],
         "crisis": ["I'm really glad you told me, and I'm concerned about you. You matter, and you don't have to carry this alone. "
                    "Please reach out right now to someone you trust, or to your local emergency services if you might act on these thoughts. Are you safe at the moment?"],
+        "agree_ack": ["Sounds like a plan.", "Good, that seems like the right call.", "Glad that feels right to you."],
+        "acknowledge": ["Alright.", "Sure, take your time.", "Okay, I'm here whenever you want to continue."],
+        "thanks_reply": ["You're welcome.", "Anytime."],
+        "disagree_ack": ["Fair enough, I may have read that wrong. What would work better for you?",
+                         "Okay, that's not it then. How do you see it?"],
+        "state": {
+            "tired": ["That sounds draining.", "Running on empty like that is hard."],
+            "sleep": ["Sounds like your body is asking for rest.", "Sleep sounds like the right priority."],
+            "hungry": ["Being hungry makes everything harder."],
+            "unwell": ["I'm sorry you're not feeling well.", "That sounds uncomfortable."],
+            "busy": ["That's a lot on your plate."],
+        },
+        "listening": ["Go ahead, I'm listening.", "I'm listening, take your time."],
+        "greet": {"greeting": ["Hi!", "Hello!"], "salam": ["Wa alaikum assalam!"]},
+        "greet_ask": ["How are you doing today?", "What's on your mind today?"],
+        "how_are_you": ["I'm here and ready to listen, thanks for asking. How are you?"],
+        "about": {
+            "identity": ["I'm ECHON, a listening assistant. I'm a computer program, not a person, and I try to "
+                         "understand both what you say and how you say it."],
+            "abilities": ["I listen to what you say, in English, Urdu or a mix of both, and to how you say it, and I "
+                          "try to respond to how you're feeling. I can't look up facts or information."],
+            "languages": ["Yes. I understand English, Urdu in Urdu script, Urdu written in English letters, and a "
+                          "mix of English and Urdu."],
+        },
+        "closing": ["Okay, take care. I'm here whenever you want to talk again.", "Sounds good. Talk to you later."],
+        "explain": {
+            "advice": ["I meant: instead of trying to fix everything at once, pick one small, concrete thing you "
+                       "could do today. What feels manageable?"],
+            "lookup": ["I meant that I can't look up facts or information right now, so I can't answer that "
+                       "properly. I can still think it through with you if you like."],
+            "default": ["I just meant I'd like to understand what's going on for you. Tell me in your own words, "
+                        "whatever feels important."],
+        },
+        "advice_topic": ["Let's work out the next steps regarding {topic} together. A good start is to pin down what "
+                         "exactly needs to change, then pick one small action for today. What do you know so far?"],
+        "answer_topic": ["I can't look up information about {topic} right now, so I can't give you a reliable "
+                         "answer. If you tell me what you already know, we can think it through together.",
+                         "I can't look up {topic} either, so I'd rather not guess. What have you read or been told about it so far?"],
+        "clarified": {"topic": ["Thanks for clarifying. What's been happening with {topic}?"],
+                      "plain": ["Thanks for clarifying. Tell me a bit more about what you meant."]},
+        "thread_ack": ["That sounds like part of what's been weighing on you.", "I see, so that's part of it too."],
+        "thread_ask": ["How is that affecting you?", "What part of it weighs on you most?"],
+        "still": ["I'm sorry it's still this heavy. Has anything changed since earlier, or does it feel the same?"],
+        "contrast": ["So not everything felt easy. How did that part feel?"],
+        "own_plan": {"decided": ["Sounds like a good plan. Good luck with it."],
+                     "tentative": ["That sounds like a good step. How do you think you'd start?"]},
         "empty": ["I could not hear a message clearly. Please try again."],
     },
     "urdu": {
@@ -141,6 +209,51 @@ PHRASES = {
         "planning": ["لگتا ہے آپ دو کاموں میں سے انتخاب کر رہی ہیں۔ پہلے اس کام سے شروع کریں جس کی آخری تاریخ قریب ہے، پھر ایک چھوٹا اور واضح اگلا قدم طے کریں۔"],
         "crisis": ["مجھے خوشی ہے کہ آپ نے مجھے بتایا، اور مجھے آپ کی فکر ہے۔ آپ اہم ہیں، اور آپ کو یہ سب اکیلے نہیں سہنا چاہیے۔ "
                    "براہ کرم ابھی کسی قابلِ بھروسہ شخص سے بات کریں، یا اگر خطرہ محسوس ہو تو فوراً مقامی ایمرجنسی سروس سے رابطہ کریں۔ کیا آپ اس وقت محفوظ ہیں؟"],
+        "agree_ack": ["ٹھیک ہے، یہی بہتر رہے گا۔", "اچھا فیصلہ ہے۔", "اچھا لگا کہ یہ آپ کو ٹھیک لگا۔"],
+        "acknowledge": ["ٹھیک ہے۔", "جی، آرام سے۔", "اچھا، جب چاہیں بات جاری رکھیں۔"],
+        "thanks_reply": ["کوئی بات نہیں۔", "خوشی ہوئی۔"],
+        "disagree_ack": ["ٹھیک ہے، شاید میں نے غلط سمجھا۔ آپ کے لیے کیا بہتر رہے گا؟",
+                         "اچھا، پھر ایسا نہیں ہے۔ آپ اسے کیسے دیکھتے ہیں؟"],
+        "state": {
+            "tired": ["یہ بہت تھکا دینے والا لگتا ہے۔", "اتنی تھکن میں سب کچھ مشکل لگتا ہے۔"],
+            "sleep": ["لگتا ہے جسم کو آرام چاہیے۔", "نیند اس وقت سب سے ضروری لگتی ہے۔"],
+            "hungry": ["بھوک میں سب کچھ مشکل لگتا ہے۔"],
+            "unwell": ["افسوس ہے کہ آپ کی طبیعت ٹھیک نہیں۔", "یہ تکلیف دہ لگتا ہے۔"],
+            "busy": ["آپ پر واقعی بہت کام ہے۔"],
+        },
+        "listening": ["جی، بتائیں، میں سن رہا ہوں۔", "میں سن رہا ہوں، آرام سے بتائیں۔"],
+        "greet": {"greeting": ["ہیلو!"], "salam": ["وعلیکم السلام!"]},
+        "greet_ask": ["آج آپ کیسے ہیں؟", "آج آپ کے ذہن میں کیا ہے؟"],
+        "how_are_you": ["پوچھنے کا شکریہ، میں یہاں ہوں اور سننے کے لیے تیار ہوں۔ آپ سنائیں، آپ کیسے ہیں؟"],
+        "about": {
+            "identity": ["میں ECHON ہوں، ایک سننے والا اسسٹنٹ۔ میں انسان نہیں بلکہ ایک کمپیوٹر پروگرام ہوں، اور یہ سمجھنے "
+                         "کی کوشش کرتا ہوں کہ آپ کیا کہہ رہے ہیں اور کیسے کہہ رہے ہیں۔"],
+            "abilities": ["میں آپ کی بات سنتا ہوں، انگریزی، اردو یا دونوں ملا کر، اور یہ بھی کہ آپ کیسے کہہ رہے ہیں، اور آپ "
+                          "کے احساسات کے مطابق جواب دیتا ہوں۔ میں معلومات تلاش نہیں کر سکتا۔"],
+            "languages": ["جی ہاں۔ میں انگریزی، اردو رسم الخط میں اردو، انگریزی حروف میں لکھی اردو، اور انگریزی اور اردو "
+                          "کا ملا جلا انداز سمجھ سکتا ہوں۔"],
+        },
+        "closing": ["ٹھیک ہے، اپنا خیال رکھیں۔ جب چاہیں دوبارہ بات کر لیں۔", "اچھا، پھر بات ہو گی۔"],
+        "explain": {
+            "advice": ["میرا مطلب تھا کہ سب کچھ ایک ساتھ ٹھیک کرنے کے بجائے آج کے لیے ایک چھوٹا اور واضح کام چن لیں۔ آپ کو "
+                       "کیا قابلِ عمل لگتا ہے؟"],
+            "lookup": ["میرا مطلب تھا کہ میں ابھی معلومات تلاش نہیں کر سکتا، اس لیے اس کا صحیح جواب نہیں دے سکتا۔ لیکن اگر "
+                       "آپ چاہیں تو ہم مل کر سوچ سکتے ہیں۔"],
+            "default": ["میرا مطلب بس یہ تھا کہ میں سمجھنا چاہتا ہوں کہ آپ کے ساتھ کیا ہو رہا ہے۔ اپنے الفاظ میں بتائیں، جو "
+                        "بھی اہم لگے۔"],
+        },
+        "answer_topic": ["میں ابھی {topic} کے بارے میں معلومات تلاش نہیں کر سکتا، اس لیے اس کا قابلِ بھروسہ جواب نہیں دے سکتا۔ اگر آپ بتائیں کہ آپ کو کیا معلوم ہے تو ہم مل کر سوچ سکتے ہیں۔",
+                         "میں {topic} کے بارے میں بھی معلومات تلاش نہیں کر سکتا، اس لیے اندازہ نہیں لگانا چاہتا۔ آپ نے اس کے بارے میں اب تک کیا پڑھا یا سنا ہے؟"],
+        "advice_topic": ["آئیں سوچتے ہیں کہ {topic} کے بارے میں کیا کیا جا سکتا ہے۔ پہلے یہ طے کریں کہ اصل میں کیا بدلنا "
+                         "ہے، پھر آج کے لیے ایک چھوٹا قدم چنیں۔ اب تک آپ نے کیا آزمایا ہے؟"],
+        "clarified": {"topic": ["وضاحت کا شکریہ۔ {topic} کے ساتھ کیا ہو رہا ہے؟"],
+                      "plain": ["وضاحت کا شکریہ۔ ذرا اور بتائیں آپ کا کیا مطلب تھا۔"]},
+        "thread_ack": ["لگتا ہے یہ بھی اسی بوجھ کا حصہ ہے جو آپ اٹھا رہے ہیں۔", "اچھا، تو یہ بھی اس کا حصہ ہے۔"],
+        "thread_ask": ["اس کا آپ پر کیا اثر ہو رہا ہے؟", "اس میں سب سے زیادہ کیا چیز بوجھ لگتی ہے؟"],
+        "still": ["افسوس ہے کہ ابھی بھی اتنا بوجھل ہے۔ کیا پہلے سے کچھ بدلا ہے، یا ویسا ہی لگ رہا ہے؟"],
+        "contrast": ["تو سب کچھ اتنا آسان بھی نہیں لگا۔ وہ حصہ کیسا لگا؟"],
+        "own_plan": {"decided": ["اچھا منصوبہ لگتا ہے۔ آپ کے لیے نیک تمنائیں۔"],
+                     "tentative": ["یہ ایک اچھا قدم لگتا ہے۔ آپ کیسے شروع کریں گے؟"]},
         "empty": ["آواز صاف سنائی نہیں دی۔ براہ کرم دوبارہ کوشش کریں۔"],
     },
     "roman_urdu": {
@@ -190,6 +303,51 @@ PHRASES = {
         "planning": ["Lagta hai aap do kaamon mein se faisla kar rahi hain. Pehle us kaam se shuru karein jis ki deadline qareeb hai, phir ek chhota aur wazeh agla qadam tay karein."],
         "crisis": ["Mujhe khushi hai ke aap ne mujhe bataya, aur mujhe aap ki fikr hai. Aap ahem hain, aur aap ko yeh sab akele nahi sehna chahiye. "
                    "Baraye meherbani abhi kisi bharosemand shakhs se baat karein, ya agar khatra mehsoos ho to foran local emergency service se rabta karein. Kya aap is waqt mehfooz hain?"],
+        "agree_ack": ["Theek hai, yehi behtar rahega.", "Acha faisla hai.", "Acha laga ke yeh aap ko theek laga."],
+        "acknowledge": ["Theek hai.", "Ji, aaram se.", "Acha, jab chahein baat jaari rakhein."],
+        "thanks_reply": ["Koi baat nahi.", "Khushi hui."],
+        "disagree_ack": ["Theek hai, shayad main ne ghalat samjha. Aap ke liye kya behtar rahega?",
+                         "Acha, phir aisa nahi hai. Aap ise kaise dekhte hain?"],
+        "state": {
+            "tired": ["Yeh bohat thaka dene wala lagta hai.", "Itni thakan mein sab kuch mushkil lagta hai."],
+            "sleep": ["Lagta hai jism ko aaram chahiye.", "Neend is waqt sab se zaroori lagti hai."],
+            "hungry": ["Bhook mein sab kuch mushkil lagta hai."],
+            "unwell": ["Afsos hai ke aap ki tabiyat theek nahi.", "Yeh takleef deh lagta hai."],
+            "busy": ["Aap par waqai bohat kaam hai."],
+        },
+        "listening": ["Ji, batayein, main sun raha hoon.", "Main sun raha hoon, aaram se batayein."],
+        "greet": {"greeting": ["Hello!"], "salam": ["Wa alaikum assalam!"]},
+        "greet_ask": ["Aaj aap kaise hain?", "Aaj aap ke zehan mein kya hai?"],
+        "how_are_you": ["Poochne ka shukriya, main yahan hoon aur sunne ke liye tayyar hoon. Aap sunayein, aap kaise hain?"],
+        "about": {
+            "identity": ["Main ECHON hoon, ek listening assistant. Main insaan nahi, ek computer program hoon, aur "
+                         "samajhne ki koshish karta hoon ke aap kya keh rahe hain aur kaise keh rahe hain."],
+            "abilities": ["Main aap ki baat sunta hoon, English, Urdu ya dono mila kar, aur yeh bhi ke aap kaise keh "
+                          "rahe hain, aur aap ke ehsasaat ke mutabiq jawab deta hoon. Main maloomat talash nahi kar sakta."],
+            "languages": ["Ji haan. Main English, Urdu script mein Urdu, English huroof mein likhi Urdu, aur English aur "
+                          "Urdu ka mila jula andaaz samajh sakta hoon."],
+        },
+        "closing": ["Theek hai, apna khayal rakhein. Jab chahein dobara baat kar lein.", "Acha, phir baat hogi."],
+        "explain": {
+            "advice": ["Mera matlab tha ke sab kuch ek saath theek karne ke bajaye aaj ke liye ek chhota aur wazeh kaam "
+                       "chun lein. Aap ko kya mumkin lagta hai?"],
+            "lookup": ["Mera matlab tha ke main abhi maloomat talash nahi kar sakta, is liye is ka sahi jawab nahi de "
+                       "sakta. Lekin agar aap chahein to hum mil kar soch sakte hain."],
+            "default": ["Mera matlab bas yeh tha ke main samajhna chahta hoon ke aap ke saath kya ho raha hai. Apne "
+                        "alfaaz mein batayein, jo bhi ahem lage."],
+        },
+        "answer_topic": ["Main abhi {topic} ke baare mein maloomat talash nahi kar sakta, is liye is ka pakka jawab nahi de sakta. Agar aap batayein ke aap ko kya maloom hai to hum mil kar soch sakte hain.",
+                         "Main {topic} ke baare mein bhi maloomat talash nahi kar sakta, is liye andaza nahi lagana chahta. Aap ne is ke baare mein ab tak kya parha ya suna hai?"],
+        "advice_topic": ["Aayein sochte hain ke {topic} ke baare mein kya kiya ja sakta hai. Pehle yeh tay karein ke "
+                         "asal mein kya badalna hai, phir aaj ke liye ek chhota qadam chunein. Ab tak aap ne kya aazmaya hai?"],
+        "clarified": {"topic": ["Wazahat ka shukriya. {topic} ke saath kya ho raha hai?"],
+                      "plain": ["Wazahat ka shukriya. Thora aur batayein aap ka kya matlab tha."]},
+        "thread_ack": ["Lagta hai yeh bhi usi bojh ka hissa hai jo aap utha rahe hain.", "Acha, to yeh bhi is ka hissa hai."],
+        "thread_ask": ["Is ka aap par kya asar ho raha hai?", "Is mein sab se zyada kya cheez bojh lagti hai?"],
+        "still": ["Afsos hai ke abhi bhi itna bhaari hai. Kya pehle se kuch badla hai, ya waisa hi lag raha hai?"],
+        "contrast": ["To sab kuch itna asaan bhi nahi laga. Woh hissa kaisa laga?"],
+        "own_plan": {"decided": ["Acha plan lagta hai. Aap ke liye dua hai."],
+                     "tentative": ["Yeh ek acha qadam lagta hai. Aap kaise shuru karenge?"]},
         "empty": ["Aawaz saaf sunai nahi di. Baraye meherbani dobara koshish karein."],
     },
     "code_switched_roman": {
@@ -239,6 +397,50 @@ PHRASES = {
         "planning": ["It sounds like you are choosing between two tasks. Pehle jis ki deadline qareeb ho us se start karein, phir ek small, clear next step decide kar lein."],
         "crisis": ["Thank you for telling me, mujhe aap ki fikr hai. Aap important hain, aur aap ko yeh sab akele carry nahi karna chahiye. "
                    "Please abhi kisi trusted insaan se baat karein, ya agar danger feel ho to foran local emergency services ko contact karein. Kya aap is waqt safe hain?"],
+        "agree_ack": ["Theek hai, sounds like a plan.", "Good call, yehi behtar rahega.", "Acha laga ke yeh aap ko right laga."],
+        "acknowledge": ["Okay.", "Sure, aaram se.", "Okay, jab chahein continue karein."],
+        "thanks_reply": ["You're welcome.", "Koi baat nahi."],
+        "disagree_ack": ["Fair enough, shayad main ne ghalat samjha. Aap ke liye kya better rahega?",
+                         "Okay, phir aisa nahi hai. Aap ise kaise dekhte hain?"],
+        "state": {
+            "tired": ["Yeh really draining lagta hai.", "Itni thakan mein sab kuch hard lagta hai."],
+            "sleep": ["Lagta hai body ko rest chahiye.", "Neend is waqt top priority lagti hai."],
+            "hungry": ["Bhook mein sab kuch harder lagta hai."],
+            "unwell": ["Sorry ke aap ki tabiyat theek nahi.", "Yeh uncomfortable lagta hai."],
+            "busy": ["Aap ki plate par waqai bohat kuch hai."],
+        },
+        "listening": ["Ji, batayein, I'm listening.", "Main sun raha hoon, aaram se batayein."],
+        "greet": {"greeting": ["Hi!", "Hello!"], "salam": ["Wa alaikum assalam!"]},
+        "greet_ask": ["Aaj aap kaise hain?", "Aaj aap ke mind mein kya hai?"],
+        "how_are_you": ["Thanks for asking, main yahan hoon aur sunne ke liye ready hoon. Aap batayein, aap kaise hain?"],
+        "about": {
+            "identity": ["Main ECHON hoon, ek listening assistant. Main human nahi, ek computer program hoon, aur "
+                         "samajhne ki koshish karta hoon ke aap kya keh rahe hain aur kaise."],
+            "abilities": ["Main aap ki baat sunta hoon, English, Urdu ya mix mein, aur aap ki voice bhi, aur aap ke mood "
+                          "ke hisaab se respond karta hoon. Main information look up nahi kar sakta."],
+            "languages": ["Ji haan. Main English, Urdu script, Roman Urdu, aur English-Urdu mix sab samajh sakta hoon."],
+        },
+        "closing": ["Okay, apna khayal rakhein. Jab chahein dobara baat kar lein.", "Theek hai, talk to you later."],
+        "explain": {
+            "advice": ["Mera matlab tha ke sab kuch ek saath fix karne ke bajaye aaj ke liye ek small, clear step choose "
+                       "kar lein. Aap ko kya manageable lagta hai?"],
+            "lookup": ["Mera matlab tha ke main abhi information look up nahi kar sakta, is liye proper answer nahi de "
+                       "sakta. Lekin agar aap chahein to hum saath mein soch sakte hain."],
+            "default": ["Mera matlab bas yeh tha ke main samajhna chahta hoon ke aap ke saath kya ho raha hai. Apne words "
+                        "mein batayein, jo bhi important lage."],
+        },
+        "answer_topic": ["Main abhi {topic} ke baare mein info look up nahi kar sakta, is liye reliable answer nahi de sakta. Aap ko jo pata hai woh batayein, hum saath mein soch sakte hain.",
+                         "Main {topic} ke baare mein bhi look up nahi kar sakta, to guess nahi karna chahta. Aap ne ab tak is ke baare mein kya parha ya suna hai?"],
+        "advice_topic": ["Chalein sochte hain ke {topic} ke baare mein kya ho sakta hai. Pehle decide karein ke exactly "
+                         "kya change karna hai, phir aaj ke liye ek small step choose karein. Ab tak aap ne kya try kiya hai?"],
+        "clarified": {"topic": ["Thanks for clarifying. {topic} ke saath kya ho raha hai?"],
+                      "plain": ["Thanks for clarifying. Thora aur batayein aap ka kya matlab tha."]},
+        "thread_ack": ["Lagta hai yeh bhi usi stress ka part hai.", "Acha, to yeh bhi is ka part hai."],
+        "thread_ask": ["Is ka aap par kya effect ho raha hai?", "Is mein sab se zyada kya cheez heavy lagti hai?"],
+        "still": ["Sorry ke abhi bhi itna heavy hai. Kya pehle se kuch change hua hai, ya same lag raha hai?"],
+        "contrast": ["To sab kuch itna easy bhi nahi tha. Woh part kaisa laga?"],
+        "own_plan": {"decided": ["Good plan lagta hai. Good luck!"],
+                     "tentative": ["Yeh ek acha step lagta hai. Aap kaise start karenge?"]},
         "empty": ["Aawaz clear nahi aayi. Please dobara try karein."],
     },
     "code_switched": {
@@ -287,9 +489,375 @@ PHRASES = {
         "answer_question": ["Good question۔ میں ابھی معلومات تلاش نہیں کر سکتا، مگر ہم ساتھ سوچ سکتے ہیں۔"],
         "planning": ["It sounds like آپ دو کاموں میں انتخاب کر رہے ہیں۔ قریب deadline والے کام سے شروع کریں۔"],
         "crisis": ["Thank you for telling me، مجھے آپ کی فکر ہے۔ آپ اہم ہیں۔ Please ابھی کسی قابلِ بھروسہ شخص سے بات کریں۔ کیا آپ محفوظ ہیں؟"],
+        "agree_ack": ["ٹھیک ہے، sounds like a plan۔", "Good call، یہی بہتر رہے گا۔", "اچھا لگا کہ یہ آپ کو right لگا۔"],
+        "acknowledge": ["Okay۔", "Sure، آرام سے۔", "Okay، جب چاہیں continue کریں۔"],
+        "thanks_reply": ["You're welcome۔", "کوئی بات نہیں، anytime۔"],
+        "disagree_ack": ["Fair enough، شاید میں نے غلط سمجھا۔ آپ کے لیے کیا better رہے گا؟",
+                         "Okay، پھر ایسا نہیں ہے۔ آپ اسے کیسے دیکھتے ہیں؟"],
+        "state": {
+            "tired": ["یہ really draining لگتا ہے۔", "اتنی تھکن میں سب کچھ hard لگتا ہے۔"],
+            "sleep": ["لگتا ہے body کو rest چاہیے۔", "نیند اس وقت top priority لگتی ہے۔"],
+            "hungry": ["بھوک میں سب کچھ harder لگتا ہے۔"],
+            "unwell": ["Sorry کہ آپ کی طبیعت ٹھیک نہیں۔", "یہ uncomfortable لگتا ہے۔"],
+            "busy": ["آپ کی plate پر واقعی بہت کچھ ہے۔"],
+        },
+        "listening": ["جی، بتائیں، I'm listening۔", "میں سن رہا ہوں، آرام سے بتائیں۔"],
+        "greet": {"greeting": ["Hi!", "Hello!"], "salam": ["وعلیکم السلام!"]},
+        "greet_ask": ["آج آپ کیسے ہیں؟", "آج آپ کے mind میں کیا ہے؟"],
+        "how_are_you": ["Thanks for asking، میں یہاں ہوں اور سننے کے لیے ready ہوں۔ آپ بتائیں، آپ کیسے ہیں؟"],
+        "about": {
+            "identity": ["میں ECHON ہوں، ایک listening assistant۔ میں human نہیں، ایک computer program ہوں، اور سمجھنے کی "
+                         "کوشش کرتا ہوں کہ آپ کیا کہہ رہے ہیں اور کیسے۔"],
+            "abilities": ["میں آپ کی بات سنتا ہوں، English، اردو یا mix میں، اور آپ کی voice بھی، اور آپ کے mood کے مطابق "
+                          "respond کرتا ہوں۔ میں information look up نہیں کر سکتا۔"],
+            "languages": ["جی ہاں۔ میں English، اردو script، Roman Urdu، اور English-Urdu mix سب سمجھ سکتا ہوں۔"],
+        },
+        "closing": ["Okay، اپنا خیال رکھیں۔ جب چاہیں دوبارہ بات کر لیں۔", "ٹھیک ہے، talk to you later۔"],
+        "explain": {
+            "advice": ["میرا مطلب تھا کہ سب کچھ ایک ساتھ fix کرنے کے بجائے آج کے لیے ایک small، clear step چن لیں۔ آپ کو "
+                       "کیا manageable لگتا ہے؟"],
+            "lookup": ["میرا مطلب تھا کہ میں ابھی information look up نہیں کر سکتا، اس لیے proper answer نہیں دے سکتا۔ "
+                       "لیکن اگر آپ چاہیں تو ہم ساتھ سوچ سکتے ہیں۔"],
+            "default": ["میرا مطلب بس یہ تھا کہ میں سمجھنا چاہتا ہوں کہ آپ کے ساتھ کیا ہو رہا ہے۔ اپنے words میں بتائیں، "
+                        "جو بھی important لگے۔"],
+        },
+        "answer_topic": ["میں ابھی {topic} کے بارے میں info look up نہیں کر سکتا، اس لیے reliable جواب نہیں دے سکتا۔ آپ کو جو پتا ہے وہ بتائیں، ہم ساتھ سوچ سکتے ہیں۔",
+                         "میں {topic} کے بارے میں بھی look up نہیں کر سکتا، تو guess نہیں کرنا چاہتا۔ آپ نے اب تک اس کے بارے میں کیا پڑھا یا سنا ہے؟"],
+        "advice_topic": ["چلیں سوچتے ہیں کہ {topic} کے بارے میں کیا ہو سکتا ہے۔ پہلے طے کریں کیا change کرنا ہے، پھر آج کے "
+                         "لیے ایک small step چنیں۔"],
+        "clarified": {"topic": ["Thanks for clarifying۔ {topic} کے ساتھ کیا ہو رہا ہے؟"],
+                      "plain": ["Thanks for clarifying۔ تھوڑا اور بتائیں آپ کا کیا مطلب تھا۔"]},
+        "thread_ack": ["لگتا ہے یہ بھی اسی stress کا part ہے۔", "اچھا، تو یہ بھی اس کا part ہے۔"],
+        "thread_ask": ["اس کا آپ پر کیا effect ہو رہا ہے؟", "اس میں سب سے زیادہ کیا چیز heavy لگتی ہے؟"],
+        "still": ["Sorry کہ ابھی بھی اتنا heavy ہے۔ کیا پہلے سے کچھ change ہوا ہے، یا same لگ رہا ہے؟"],
+        "contrast": ["تو سب کچھ اتنا easy بھی نہیں تھا۔ وہ part کیسا لگا؟"],
+        "own_plan": {"decided": ["اچھا plan لگتا ہے۔ Good luck!"],
+                     "tentative": ["یہ ایک اچھا step لگتا ہے۔ آپ کیسے start کریں گے؟"]},
         "empty": ["آواز صاف نہیں آئی۔ Please دوبارہ کوشش کریں۔"],
     },
 }
+
+# More wordings for the parts used most in long supportive conversations
+# (plan step 5). Kept apart from PHRASES so the original banks read as
+# before; merged into PHRASES at import time, after the existing wordings.
+MORE_WORDINGS = {
+    "english": {
+        "tentative_reflect": ["That doesn't sound easy.", "That sounds like a lot to deal with.", "Hmm, that sounds tough."],
+        "tentative_ask": ["How is it sitting with you?", "What's that been like for you?", "How are you feeling about it?"],
+        "answer_topic": ["That one's outside what I can check: I can't look up {topic} right now. If you share what you've found, I can help you make sense of it."],
+        "reflect.happy": ["That's really good to hear.", "I'm glad this happened for you."],
+        "reflect.sad": ["I'm sorry you're going through this.", "That sounds painful."],
+        "reflect.angry": ["I can see why that would make you angry.", "That would wear anyone's patience down."],
+        "reflect.fearful": ["It's understandable to feel anxious about this.", "Waiting with this much uncertainty is hard."],
+        "reflect.disgust": ["That sounds really off-putting.", "No wonder that bothers you."],
+        "reflect.neutral": ["I hear you.", "I see."],
+        "ask.happy": ["What made it special for you?", "Who did you share it with?"],
+        "ask.sad": ["How are you holding up?", "What would help a little right now?"],
+        "ask.angry": ["What would you want to happen instead?", "How have you been handling it so far?"],
+        "ask.fearful": ["What would help you feel a bit steadier until then?", "What's the hardest part of the waiting?"],
+        "ask.disgust": ["What would you like to do about it?", "Has it happened before?"],
+        "ask.neutral": ["Do you want to tell me more about it?", "What happened next?"],
+        "acknowledge": ["Mm-hm, I'm here.", "Okay, take your time."],
+        "listening": ["Sure, tell me."],
+        "thread_ack": ["That adds to an already hard situation.", "So that's on top of everything else."],
+        "thread_ask": ["How are you coping with all of it?", "Which part is on your mind most right now?"],
+        "still": ["It makes sense that it hasn't gone away yet. What's making it hardest right now?"],
+        "comfort": ["You've been carrying a lot, and it's okay that it still hurts.", "It's clear this matters to you, and it's okay to take it slowly."],
+        "offer": ["Is there anything that usually helps you a little when you feel like this?"],
+    },
+    "urdu": {
+        "tentative_reflect": ["یہ آسان نہیں لگتا۔", "لگتا ہے اس میں کافی کچھ سنبھالنا پڑ رہا ہے۔", "یہ مشکل لگتا ہے۔"],
+        "tentative_ask": ["یہ آپ کو کیسا لگ رہا ہے؟", "آپ کے لیے یہ کیسا رہا؟", "آپ اس بارے میں کیا سوچ رہے ہیں؟"],
+        "answer_topic": ["یہ بھی میں ابھی جانچ نہیں سکتا: میں {topic} کے بارے میں معلومات تلاش نہیں کر سکتا۔ اگر آپ بتائیں کہ آپ کو کیا ملا ہے تو میں اسے سمجھنے میں مدد کر سکتا ہوں۔"],
+        "reflect.happy": ["یہ سن کر بہت خوشی ہوئی۔", "اچھا لگا کہ آپ کے ساتھ ایسا ہوا۔"],
+        "reflect.sad": ["افسوس ہے کہ آپ اس سے گزر رہے ہیں۔", "یہ واقعی تکلیف دہ لگتا ہے۔"],
+        "reflect.angry": ["سمجھ آتا ہے کہ اس پر غصہ کیوں آیا۔", "اس سے کسی کا بھی صبر جواب دے جائے۔"],
+        "reflect.fearful": ["اس بارے میں گھبراہٹ ہونا فطری ہے۔", "اتنی غیر یقینی میں انتظار کرنا مشکل ہوتا ہے۔"],
+        "reflect.disgust": ["یہ واقعی بہت برا لگتا ہے۔", "کوئی تعجب نہیں کہ یہ آپ کو برا لگ رہا ہے۔"],
+        "reflect.neutral": ["میں سمجھ رہا ہوں۔", "جی، سمجھ گیا۔"],
+        "ask.happy": ["آپ کے لیے اس میں کیا خاص تھا؟", "آپ نے یہ خوشی کس کے ساتھ بانٹی؟"],
+        "ask.sad": ["آپ خود کو کیسے سنبھال رہے ہیں؟", "ابھی کس چیز سے تھوڑی سی بھی مدد ملے گی؟"],
+        "ask.angry": ["آپ چاہتے ہیں کہ اس کے بجائے کیا ہو؟", "اب تک آپ اسے کیسے سنبھال رہے ہیں؟"],
+        "ask.fearful": ["تب تک کس چیز سے آپ کو تھوڑا سکون مل سکتا ہے؟", "انتظار میں سب سے مشکل کیا لگ رہا ہے؟"],
+        "ask.disgust": ["آپ اس بارے میں کیا کرنا چاہیں گے؟", "کیا پہلے بھی ایسا ہوا ہے؟"],
+        "ask.neutral": ["کیا آپ اس بارے میں کچھ اور بتانا چاہیں گے؟", "پھر کیا ہوا؟"],
+        "acknowledge": ["جی، میں یہیں ہوں۔", "اچھا، آرام سے بتائیں۔"],
+        "listening": ["جی، بتائیں۔"],
+        "thread_ack": ["یہ پہلے سے مشکل صورتحال کو اور مشکل بنا دیتا ہے۔", "تو یہ باقی سب کے علاوہ ہے۔"],
+        "thread_ask": ["آپ یہ سب کیسے سنبھال رہے ہیں؟", "ابھی سب سے زیادہ کون سی بات ذہن میں ہے؟"],
+        "still": ["سمجھ آتا ہے کہ یہ ابھی ختم نہیں ہوا۔ ابھی سب سے زیادہ کیا چیز مشکل بنا رہی ہے؟"],
+        "comfort": ["آپ بہت کچھ اٹھا رہے ہیں، اور ابھی تک تکلیف ہونا ٹھیک ہے۔", "صاف لگتا ہے کہ یہ آپ کے لیے اہم ہے، اور آہستہ آہستہ چلنا بھی ٹھیک ہے۔"],
+        "offer": ["جب آپ ایسا محسوس کرتے ہیں تو عام طور پر کس چیز سے تھوڑی مدد ملتی ہے؟"],
+    },
+    "roman_urdu": {
+        "tentative_reflect": ["Yeh aasaan nahi lagta.", "Lagta hai is mein kaafi kuch sambhalna par raha hai.", "Yeh mushkil lagta hai."],
+        "tentative_ask": ["Yeh aap ko kaisa lag raha hai?", "Aap ke liye yeh kaisa raha?", "Aap is baare mein kya soch rahe hain?"],
+        "answer_topic": ["Yeh bhi main abhi check nahi kar sakta: main {topic} ke baare mein maloomat talash nahi kar sakta. Agar aap batayein ke aap ko kya mila hai to main ise samajhne mein madad kar sakta hoon."],
+        "reflect.happy": ["Yeh sun kar bohat khushi hui.", "Acha laga ke aap ke saath aisa hua."],
+        "reflect.sad": ["Afsos hai ke aap is se guzar rahe hain.", "Yeh waqai takleef-deh lagta hai."],
+        "reflect.angry": ["Samajh aata hai ke is par ghussa kyun aaya.", "Is se kisi ka bhi sabr jawab de jaye."],
+        "reflect.fearful": ["Is baare mein ghabrahat hona fitri hai.", "Itni ghair-yaqeeni mein intezar karna mushkil hota hai."],
+        "reflect.disgust": ["Yeh waqai bohat bura lagta hai.", "Koi ta'ajjub nahi ke yeh aap ko bura lag raha hai."],
+        "reflect.neutral": ["Main samajh raha hoon.", "Ji, samajh gaya."],
+        "ask.happy": ["Aap ke liye is mein kya khaas tha?", "Aap ne yeh khushi kis ke saath baanti?"],
+        "ask.sad": ["Aap khud ko kaise sambhal rahe hain?", "Abhi kis cheez se thori si bhi madad milegi?"],
+        "ask.angry": ["Aap chahte hain ke is ke bajaye kya ho?", "Ab tak aap ise kaise sambhal rahe hain?"],
+        "ask.fearful": ["Tab tak kis cheez se aap ko thora sukoon mil sakta hai?", "Intezar mein sab se mushkil kya lag raha hai?"],
+        "ask.disgust": ["Aap is baare mein kya karna chahenge?", "Kya pehle bhi aisa hua hai?"],
+        "ask.neutral": ["Kya aap is baare mein kuch aur batana chahenge?", "Phir kya hua?"],
+        "acknowledge": ["Ji, main yahin hoon.", "Acha, aaram se batayein."],
+        "listening": ["Ji, batayein."],
+        "thread_ack": ["Yeh pehle se mushkil surat-e-haal ko aur mushkil bana deta hai.", "To yeh baaqi sab ke ilawa hai."],
+        "thread_ask": ["Aap yeh sab kaise sambhal rahe hain?", "Abhi sab se zyada kaun si baat zehan mein hai?"],
+        "still": ["Samajh aata hai ke yeh abhi khatam nahi hua. Abhi sab se zyada kya cheez mushkil bana rahi hai?"],
+        "comfort": ["Aap bohat kuch utha rahe hain, aur abhi tak takleef hona theek hai.", "Saaf lagta hai ke yeh aap ke liye ahem hai, aur aahista aahista chalna bhi theek hai."],
+        "offer": ["Jab aap aisa mehsoos karte hain to aam tor par kis cheez se thori madad milti hai?"],
+    },
+    "code_switched_roman": {
+        "tentative_reflect": ["Yeh easy nahi lagta.", "Lagta hai is mein kaafi kuch handle karna par raha hai.", "Yeh tough lagta hai."],
+        "tentative_ask": ["Yeh aap ko kaisa lag raha hai?", "Aap ke liye yeh kaisa raha?", "Aap is baare mein kya soch rahe hain?"],
+        "answer_topic": ["Yeh bhi main abhi check nahi kar sakta: {topic} ke baare mein info look up nahi ho sakti. Aap ko jo mila hai woh share karein, main samajhne mein help kar sakta hoon."],
+        "reflect.happy": ["Yeh sun kar bohat khushi hui, that's great.", "Acha laga ke aap ke saath yeh hua."],
+        "reflect.sad": ["Sorry ke aap is se guzar rahe hain.", "Yeh really painful lagta hai."],
+        "reflect.angry": ["Samajh aata hai ke is par ghussa kyun aaya.", "Is se kisi ka bhi patience khatam ho jaye."],
+        "reflect.fearful": ["Is baare mein anxious hona normal hai.", "Itni uncertainty mein wait karna mushkil hota hai."],
+        "reflect.disgust": ["Yeh really bura lagta hai.", "No wonder yeh aap ko bother kar raha hai."],
+        "reflect.neutral": ["I hear you.", "Ji, samajh gaya."],
+        "ask.happy": ["Aap ke liye is mein kya special tha?", "Aap ne yeh kis ke saath share kiya?"],
+        "ask.sad": ["Aap khud ko kaise handle kar rahe hain?", "Abhi kis cheez se thori si help milegi?"],
+        "ask.angry": ["Aap chahte hain ke instead kya ho?", "Ab tak aap ise kaise handle kar rahe hain?"],
+        "ask.fearful": ["Tab tak kis cheez se thora calm feel ho sakta hai?", "Wait mein sab se hard kya lag raha hai?"],
+        "ask.disgust": ["Aap is baare mein kya karna chahenge?", "Kya pehle bhi aisa hua hai?"],
+        "ask.neutral": ["Kya aap is baare mein thora aur share karna chahenge?", "Phir kya hua?"],
+        "acknowledge": ["Ji, main yahin hoon.", "Okay, aaram se batayein."],
+        "listening": ["Sure, batayein."],
+        "thread_ack": ["Yeh already mushkil situation ko aur hard bana deta hai.", "To yeh baaqi sab ke upar hai."],
+        "thread_ask": ["Aap yeh sab kaise handle kar rahe hain?", "Abhi sab se zyada kaun si baat mind mein hai?"],
+        "still": ["Makes sense ke yeh abhi khatam nahi hua. Abhi sab se zyada kya cheez hard bana rahi hai?"],
+        "comfort": ["Aap bohat kuch carry kar rahe hain, aur abhi tak hurt hona okay hai.", "Clear hai ke yeh aap ke liye important hai, aur slowly chalna bhi okay hai."],
+        "offer": ["Jab aap aisa feel karte hain to usually kis cheez se thori help milti hai?"],
+    },
+    "code_switched": {
+        "tentative_reflect": ["یہ easy نہیں لگتا۔", "لگتا ہے اس میں کافی کچھ handle کرنا پڑ رہا ہے۔", "یہ tough لگتا ہے۔"],
+        "tentative_ask": ["یہ آپ کو کیسا لگ رہا ہے؟", "آپ کے لیے یہ کیسا رہا؟", "آپ اس بارے میں کیا سوچ رہے ہیں؟"],
+        "answer_topic": ["یہ بھی میں ابھی check نہیں کر سکتا: {topic} کے بارے میں info look up نہیں ہو سکتی۔ آپ کو جو ملا ہے وہ share کریں، میں سمجھنے میں help کر سکتا ہوں۔"],
+        "reflect.happy": ["یہ سن کر بہت خوشی ہوئی، that's great۔", "اچھا لگا کہ آپ کے ساتھ یہ ہوا۔"],
+        "reflect.sad": ["Sorry کہ آپ اس سے گزر رہے ہیں۔", "یہ really painful لگتا ہے۔"],
+        "reflect.angry": ["سمجھ آتا ہے کہ اس پر غصہ کیوں آیا۔", "اس سے کسی کا بھی patience ختم ہو جائے۔"],
+        "reflect.fearful": ["اس بارے میں anxious ہونا normal ہے۔", "اتنی uncertainty میں wait کرنا مشکل ہوتا ہے۔"],
+        "reflect.disgust": ["یہ really برا لگتا ہے۔", "No wonder یہ آپ کو bother کر رہا ہے۔"],
+        "reflect.neutral": ["I hear you۔", "جی، سمجھ گیا۔"],
+        "ask.happy": ["آپ کے لیے اس میں کیا special تھا؟", "آپ نے یہ کس کے ساتھ share کیا؟"],
+        "ask.sad": ["آپ خود کو کیسے handle کر رہے ہیں؟", "ابھی کس چیز سے تھوڑی سی help ملے گی؟"],
+        "ask.angry": ["آپ چاہتے ہیں کہ instead کیا ہو؟", "اب تک آپ اسے کیسے handle کر رہے ہیں؟"],
+        "ask.fearful": ["تب تک کس چیز سے تھوڑا calm محسوس ہو سکتا ہے؟", "Wait میں سب سے hard کیا لگ رہا ہے؟"],
+        "ask.disgust": ["آپ اس بارے میں کیا کرنا چاہیں گے؟", "کیا پہلے بھی ایسا ہوا ہے؟"],
+        "ask.neutral": ["کیا آپ اس بارے میں تھوڑا اور share کرنا چاہیں گے؟", "پھر کیا ہوا؟"],
+        "acknowledge": ["جی، میں یہیں ہوں۔", "Okay، آرام سے بتائیں۔"],
+        "listening": ["Sure، بتائیں۔"],
+        "thread_ack": ["یہ already مشکل situation کو اور hard بنا دیتا ہے۔", "تو یہ باقی سب کے اوپر ہے۔"],
+        "thread_ask": ["آپ یہ سب کیسے handle کر رہے ہیں؟", "ابھی سب سے زیادہ کون سی بات mind میں ہے؟"],
+        "still": ["Makes sense کہ یہ ابھی ختم نہیں ہوا۔ ابھی سب سے زیادہ کیا چیز hard بنا رہی ہے؟"],
+        "comfort": ["آپ بہت کچھ carry کر رہے ہیں، اور ابھی تک hurt ہونا okay ہے۔", "Clear ہے کہ یہ آپ کے لیے important ہے، اور آہستہ چلنا بھی okay ہے۔"],
+        "offer": ["جب آپ ایسا feel کرتے ہیں تو usually کس چیز سے تھوڑی help ملتی ہے؟"],
+    },
+}
+for _language, _additions in MORE_WORDINGS.items():
+    for _path, _options in _additions.items():
+        *_parents, _leaf = _path.split(".")
+        _node = PHRASES[_language]
+        for _key in _parents:
+            _node = _node[_key]
+        _node[_leaf] = _node.get(_leaf, []) + _options
+
+# Replies for the conversational intents in ml/conversation_intent.py: plain,
+# friendly and proportionate. Most do not end with a question, and none assumes
+# a problem the user did not mention.
+INTENT_PHRASES = {
+    "english": {
+        "alone_company": ["Having the place to yourself can get pretty quiet. I'm here if you want some company.", "A quiet house all to yourself! If you feel like chatting, I'm around."],
+        "correction_ack": ["Ah, got it, thanks for clearing that up. I shouldn't have assumed anything was wrong.",
+                           "Oh okay, my mistake. Thanks for setting me straight.",
+                           "Fair enough, I read too much into it. Thanks for explaining."],
+        "acknowledge_brief": ["Ah, got it.", "Okay, fair enough."],
+        "correction_followup": {
+            "hungry": ["Hopefully the food gets there soon.", "I hope you get something to eat soon."],
+            "tired": ["I hope you get some rest soon."],
+            "sleep": ["I hope you get some good sleep."],
+            "unwell": ["I hope you feel better soon."],
+            "busy": ["Hope the work eases up soon."],
+        },
+        "state_other": {
+            "unwell": ["Ah, nothing serious then. I hope they feel better soon."],
+            "tired": ["Sounds like they need some rest."],
+            "sleep": ["Sounds like they need some sleep."],
+            "hungry": ["Hopefully they get something to eat soon."],
+            "busy": ["Sounds like they've got a lot on."],
+        },
+        "casual_chat": ["Of course! We can just talk, you don't have to explain anything. How has your day been so far?",
+                        "Sure, I'm happy to chat. What have you been up to today?",
+                        "I'd like that. So, what's been the best part of your day so far?"],
+        "boredom": ["Being stuck with nothing to do gets boring fast. We can chat for a bit, or I can suggest something to pass the time.",
+                    "Boredom is the worst. Want to just chat, or should I throw out a few ideas to pass the time?",
+                    "Boring days really drag. We can talk about anything you like, a movie, music, whatever you're into."],
+        "good_news": {
+            "family": ["That's great, I'm glad! Enjoy the time with them.", "Aw, that's lovely to hear. Enjoy the rest of the day!"],
+            "study": ["Congratulations, that's brilliant news!", "That's great, well done!"],
+            "work": ["Congratulations! That's really exciting news.", "That's great news, well done!"],
+            "health": ["That's such a relief, I'm really glad to hear it."],
+            "relationships": ["That's lovely news, I'm really happy for you!"],
+            "default": ["That's great news, I'm really happy for you!", "Yay, that's wonderful to hear!"],
+        },
+        "state": {"hungry": ["Being hungry while you wait is no fun. I hope the food arrives soon.",
+                             "Hunger makes waiting feel so much longer. Is there a snack around to tide you over?"]},
+    },
+    "urdu": {
+        "alone_company": ["گھر پر اکیلے ہوں تو کافی خاموشی ہو جاتی ہے۔ دل چاہے تو مجھ سے باتیں کر لیں، میں یہیں ہوں۔"],
+        "correction_ack": ["اچھا، سمجھ گیا، وضاحت کا شکریہ۔ مجھے کچھ غلط فرض نہیں کرنا چاہیے تھا۔",
+                           "اوہ اچھا، میری غلطی، بتانے کا شکریہ۔"],
+        "acknowledge_brief": ["اچھا، سمجھ گیا۔"],
+        "correction_followup": {
+            "hungry": ["امید ہے کھانا جلدی آ جائے گا۔"],
+            "tired": ["امید ہے آپ کو جلد آرام ملے گا۔"],
+            "sleep": ["امید ہے آپ کو اچھی نیند آئے گی۔"],
+            "unwell": ["امید ہے آپ جلدی ٹھیک ہو جائیں گے۔"],
+            "busy": ["امید ہے کام جلد ہلکا ہو جائے گا۔"],
+        },
+        "state_other": {
+            "unwell": ["اچھا، پھر کوئی پریشانی والی بات نہیں۔ اللہ انہیں جلد صحت دے۔"],
+            "tired": ["لگتا ہے انہیں آرام کی ضرورت ہے۔"],
+            "sleep": ["لگتا ہے انہیں نیند کی ضرورت ہے۔"],
+            "hungry": ["امید ہے انہیں جلدی کچھ کھانے کو مل جائے۔"],
+            "busy": ["لگتا ہے ان پر کافی کام ہے۔"],
+        },
+        "casual_chat": ["ضرور! ہم بس باتیں کر سکتے ہیں، کچھ سمجھانے کی ضرورت نہیں۔ آج آپ کا دن کیسا گزر رہا ہے؟",
+                        "بالکل، مجھے آپ سے بات کر کے اچھا لگے گا۔ آج کیا کیا کیا؟"],
+        "boredom": ["کچھ کرنے کو نہ ہو تو واقعی بوریت ہو جاتی ہے۔ چاہیں تو ہم باتیں کر لیتے ہیں، یا میں وقت گزارنے کے لیے کچھ مشورے دے دوں؟",
+                    "بوریت واقعی بری چیز ہے۔ کسی بھی چیز پر بات کر لیتے ہیں، فلم، گانے، جو آپ کو پسند ہو۔"],
+        "good_news": {
+            "family": ["یہ تو بہت اچھی بات ہے! سن کر بہت خوشی ہوئی۔"],
+            "study": ["بہت بہت مبارک ہو! یہ واقعی زبردست خبر ہے۔"],
+            "work": ["مبارک ہو! یہ بہت خوشی کی خبر ہے۔"],
+            "health": ["یہ تو بڑے سکون کی بات ہے، سن کر بہت خوشی ہوئی۔"],
+            "relationships": ["واہ، بہت مبارک ہو! یہ تو بڑی خوشی کی بات ہے۔"],
+            "default": ["واہ، یہ تو بہت اچھی خبر ہے! سن کر بہت خوشی ہوئی۔", "بہت مبارک ہو، یہ زبردست ہے!"],
+        },
+        "state": {"hungry": ["بھوک میں انتظار کرنا مشکل ہوتا ہے۔ امید ہے کھانا جلدی آ جائے گا۔"]},
+    },
+    "roman_urdu": {
+        "alone_company": ["Ghar par akele hon to kaafi khamoshi ho jati hai. Dil chahe to mujh se baatein kar lein, main yahin hoon."],
+        "correction_ack": ["Acha, samajh gaya, wazahat ka shukriya. Mujhe kuch ghalat farz nahi karna chahiye tha.",
+                           "Oh acha, meri ghalti, batane ka shukriya."],
+        "acknowledge_brief": ["Acha, samajh gaya."],
+        "correction_followup": {
+            "hungry": ["Umeed hai khana jaldi aa jayega."],
+            "tired": ["Umeed hai aap ko jaldi aaram mil jayega."],
+            "sleep": ["Umeed hai aap ko achi neend aayegi."],
+            "unwell": ["Umeed hai aap jaldi theek ho jayenge."],
+            "busy": ["Umeed hai kaam jaldi halka ho jayega."],
+        },
+        "state_other": {
+            "unwell": ["Acha, phir koi pareshani wali baat nahi. Allah unhein jaldi sehat de."],
+            "tired": ["Lagta hai unhein aaram ki zaroorat hai."],
+            "sleep": ["Lagta hai unhein neend ki zaroorat hai."],
+            "hungry": ["Umeed hai unhein jaldi kuch khane ko mil jaye."],
+            "busy": ["Lagta hai un par kaafi kaam hai."],
+        },
+        "casual_chat": ["Zaroor! Hum bas baatein kar sakte hain, kuch samjhane ki zaroorat nahi. Aaj aap ka din kaisa guzar raha hai?",
+                        "Bilkul, mujhe aap se baat kar ke acha lagega. Aaj kya kya kiya?"],
+        "boredom": ["Kuch karne ko na ho to waqai boriyat ho jati hai. Chahein to hum baatein kar lete hain, ya main time pass ke liye kuch ideas de doon?",
+                    "Boriyat waqai buri cheez hai. Kisi bhi cheez par baat kar lete hain, film, gaane, jo aap ko pasand ho."],
+        "good_news": {
+            "family": ["Yeh to bohat achi baat hai! Sun kar bohat khushi hui."],
+            "study": ["Bohat bohat mubarak ho! Yeh waqai zabardast khabar hai."],
+            "work": ["Mubarak ho! Yeh bohat khushi ki khabar hai."],
+            "health": ["Yeh to bare sukoon ki baat hai, sun kar bohat khushi hui."],
+            "relationships": ["Wah, bohat mubarak ho! Yeh to bari khushi ki baat hai."],
+            "default": ["Wah, yeh to bohat achi khabar hai! Sun kar bohat khushi hui.", "Bohat mubarak ho, yeh zabardast hai!"],
+        },
+        "state": {"hungry": ["Bhook mein intezar karna mushkil hota hai. Umeed hai khana jaldi aa jayega."]},
+    },
+    "code_switched_roman": {
+        "alone_company": ["Ghar par akele hon to kaafi quiet ho jata hai. Agar chat karna ho to main yahin hoon."],
+        "correction_ack": ["Oh okay, got it, clear karne ka shukriya. Mujhe kuch assume nahi karna chahiye tha.",
+                           "Acha, my mistake, batane ka thanks."],
+        "acknowledge_brief": ["Acha, got it."],
+        "correction_followup": {
+            "hungry": ["Hopefully khana jaldi aa jaye."],
+            "tired": ["Hope aap ko jaldi rest mil jaye."],
+            "sleep": ["Hope aap ko achi neend aaye."],
+            "unwell": ["Hope aap jaldi theek ho jayein."],
+            "busy": ["Hope kaam jaldi halka ho jaye."],
+        },
+        "state_other": {
+            "unwell": ["Acha, phir koi tension wali baat nahi. Hope woh jaldi theek ho jayein."],
+            "tired": ["Lagta hai unhein rest ki zaroorat hai."],
+            "sleep": ["Lagta hai unhein neend ki zaroorat hai."],
+            "hungry": ["Hope unhein jaldi kuch khane ko mil jaye."],
+            "busy": ["Lagta hai un par kaafi kaam hai."],
+        },
+        "casual_chat": ["Of course! Hum bas baatein kar sakte hain, kuch explain karne ki zaroorat nahi. Aaj ka din kaisa ja raha hai?",
+                        "Sure, mujhe aap se baat kar ke acha lagega. Aaj kya kya kiya?"],
+        "boredom": ["Kuch karne ko na ho to boring ho jata hai. Chahein to hum chat kar lete hain, ya main time pass ke liye kuch ideas de doon?",
+                    "Boredom is the worst. Kisi bhi cheez par baat kar lete hain, movies, music, jo aap ko pasand ho."],
+        "good_news": {
+            "family": ["That's great, sun kar bohat acha laga!"],
+            "study": ["Congratulations! Yeh really zabardast news hai."],
+            "work": ["Congratulations! Bohat exciting news hai."],
+            "health": ["Yeh to bohat relief ki baat hai, sun kar khushi hui."],
+            "relationships": ["Wow, bohat mubarak ho! That's lovely."],
+            "default": ["Wow, yeh to great news hai! Sun kar bohat khushi hui.", "Congratulations, yeh zabardast hai!"],
+        },
+        "state": {"hungry": ["Bhook mein wait karna mushkil hota hai. Hope khana jaldi aa jaye."]},
+    },
+    "code_switched": {
+        "alone_company": ["گھر پر اکیلے ہوں تو کافی quiet ہو جاتا ہے۔ اگر chat کرنا ہو تو میں یہیں ہوں۔"],
+        "correction_ack": ["اچھا، got it، وضاحت کا شکریہ۔ مجھے کچھ assume نہیں کرنا چاہیے تھا۔",
+                           "اوہ okay، my mistake، بتانے کا شکریہ۔"],
+        "acknowledge_brief": ["اچھا، got it۔"],
+        "correction_followup": {
+            "hungry": ["امید ہے کھانا جلدی آ جائے گا۔"],
+            "tired": ["امید ہے آپ کو جلدی rest ملے گا۔"],
+            "sleep": ["امید ہے اچھی نیند آئے گی۔"],
+            "unwell": ["Hope آپ جلدی ٹھیک ہو جائیں۔"],
+            "busy": ["امید ہے کام جلدی ہلکا ہو جائے گا۔"],
+        },
+        "state_other": {
+            "unwell": ["اچھا، پھر کوئی tension والی بات نہیں۔ Hope وہ جلدی ٹھیک ہو جائیں۔"],
+            "tired": ["لگتا ہے انہیں rest کی ضرورت ہے۔"],
+            "sleep": ["لگتا ہے انہیں نیند کی ضرورت ہے۔"],
+            "hungry": ["Hope انہیں جلدی کچھ کھانے کو مل جائے۔"],
+            "busy": ["لگتا ہے ان پر کافی کام ہے۔"],
+        },
+        "casual_chat": ["Of course! ہم بس باتیں کر سکتے ہیں، کچھ explain کرنے کی ضرورت نہیں۔ آج کا دن کیسا جا رہا ہے؟",
+                        "Sure، مجھے آپ سے بات کر کے اچھا لگے گا۔ آج کیا کیا کیا؟"],
+        "boredom": ["کچھ کرنے کو نہ ہو تو boring ہو جاتا ہے۔ چاہیں تو ہم chat کر لیتے ہیں، یا میں کچھ ideas دے دوں؟",
+                    "Boredom is the worst۔ کسی بھی چیز پر بات کر لیتے ہیں، movies، music، جو آپ کو پسند ہو۔"],
+        "good_news": {
+            "family": ["That's great، سن کر بہت اچھا لگا!"],
+            "study": ["Congratulations! یہ واقعی زبردست news ہے۔"],
+            "work": ["Congratulations! بہت exciting news ہے۔"],
+            "health": ["یہ تو بہت relief کی بات ہے، سن کر خوشی ہوئی۔"],
+            "relationships": ["Wow، بہت مبارک ہو! That's lovely۔"],
+            "default": ["Wow، یہ تو great news ہے! سن کر بہت خوشی ہوئی۔", "Congratulations، یہ زبردست ہے!"],
+        },
+        "state": {"hungry": ["بھوک میں wait کرنا مشکل ہوتا ہے۔ Hope کھانا جلدی آ جائے۔"]},
+    },
+}
+
+
+def _merge_intent_phrases(target: dict, additions: dict) -> None:
+    """Add the intent banks. A list for an existing slot (e.g. state.hungry)
+    goes first, so the more specific wording is preferred."""
+    for key, value in additions.items():
+        if isinstance(value, dict):
+            _merge_intent_phrases(target.setdefault(key, {}), value)
+        else:
+            target[key] = value + [option for option in target.get(key, []) if option not in value]
+
+
+for _language, _additions in INTENT_PHRASES.items():
+    _merge_intent_phrases(PHRASES[_language], _additions)
 
 TOPIC_WORDS = {
     "health": {"sick", "ill", "hospital", "doctor", "surgery", "operation", "health", "tabiyat",
@@ -302,7 +870,7 @@ TOPIC_WORDS = {
                       "رشتہ", "شوہر", "بیوی"},
     "study": {"exam", "exams", "test", "result", "results", "paper", "class", "university",
               "uni", "school", "college", "assignment", "semester", "grades", "imtihan",
-              "imtehan", "parhai", "padhai", "scholarship", "امتحان", "نتیجہ", "پڑھائی",
+              "imtehan", "parhai", "padhai", "scholarship", "امتحان", "نتیجہ", "رزلٹ", "پڑھائی",
               "کلاس", "یونیورسٹی", "اسکول", "پرچہ"},
     "work": {"job", "office", "boss", "work", "interview", "promotion", "salary", "naukri",
              "nokri", "daftar", "نوکری", "دفتر", "تنخواہ", "انٹرویو"},
@@ -317,19 +885,18 @@ CRISIS_PATTERNS = [
     "زندگی ختم کر",
 ]
 
-ADVICE_PATTERNS = [
-    r"\bwhat should i do\b", r"\bwhat do i do\b", r"\bshould i\b", r"\bany advice\b",
-    r"\bhelp me decide\b", r"\bkya karu+n?\b", r"\bkya karoon\b", r"\bmashwar[ae]\b",
-    r"\bwhat can i do\b", r"\bhow (?:do|can|should) i\b", r"\bany tips\b", r"\bhelp me\b",
-    r"\bkaise karu+n?\b", r"\bkya kar sak(?:ta|ti)\b",
-    "کیا کروں", "مشورہ", "مشورے", "کیسے کروں",
-]
+# The advice-request phrases are shared with ml/dialogue.py.
+ADVICE_PATTERNS = SHARED_ADVICE_PATTERNS
+FIRST_PERSON = re.compile(r"\b(?:i|my|me|mujhe|mera|meri|mere|main|agar)\b|مجھے|میرا|میری|میں|اگر", re.IGNORECASE)
 QUESTION_RE = re.compile(
     r"\?|؟|^\s*(?:what|why|how|when|where|who|which|can|could|is|are|do|does|kya|kyun|kaise|kab|kahan|kaun)\b",
     re.IGNORECASE)
 
-PLANNING_WORDS = {"text mining", "machine learning", "ml", "laptop", "plan", "planning",
-                  "سوچ رہی", "سوچ رہا", "کام کرو"}
+# Signs of deciding what to work on. Topic nouns such as "laptop" or
+# "machine learning" are deliberately not here: on their own they say nothing
+# about planning ("my ML report is going well").
+PLANNING_WORDS = {"plan", "planning", "deciding between", "choosing between", "can't decide",
+                  "cannot decide", "thinking whether", "سوچ رہی", "سوچ رہا", "کام کرو"}
 
 
 def _matches(patterns, text):
@@ -350,7 +917,8 @@ def detect_response_intent(text: str) -> str:
     """
     if _matches(ADVICE_PATTERNS, normalize_urdu(text)):
         return "advice"
-    if QUESTION_RE.search(normalize_urdu(text)):
+    # normalize_urdu() replaces "؟" with a space, so check the raw text too.
+    if QUESTION_RE.search(normalize_urdu(text)) or QUESTION_RE.search(text or ""):
         return "question"
     lowered = f" {normalize_urdu(text).lower()} "
     words = set(latin_tokens(text)) | set(lowered.split())
@@ -387,24 +955,175 @@ CLARIFY_PHRASES = {
 AUDIO_PROBLEMS = {"audio_unavailable", "poor_audio_quality", "low_audio_confidence"}
 
 
+STATE_ORDER = ("unwell", "sleep", "tired", "hungry", "busy")
+WHAT_HAPPENED = re.compile(r"what happened|what has been|کیا ہوا|kya hua|ke kya hua|کہ کیا ہوا", re.IGNORECASE)
+# Strategies that answer a conversational move; they never fall back to a
+# reflect-and-ask template, because a question there would be unnecessary.
+CONVERSATIONAL_STRATEGIES = {"acknowledge_agreement", "acknowledge", "acknowledge_thanks",
+                             "respond_disagreement", "physical_state", "support_plan",
+                             "accept_correction", "casual_chat", "boredom", "share_joy", "keep_company"}
+# Intents whose words describe a situation or a request, not distress: a
+# negative model reading on them is not reflected back (see planned_emotion).
+SITUATIONAL_INTENTS = {"physical_need", "boredom", "companionship", "correction", "alone"}
+# Which topic form (ml.dialogue_state.extract_topic) each reply language uses,
+# and the plain phrase used when there is no topic in that form.
+TOPIC_SCRIPT = {"english": "en", "roman_urdu": "roman", "code_switched_roman": "roman",
+                "urdu": "urdu", "code_switched": "urdu"}
+TOPIC_FALLBACK = {"advice_topic": ("advice",), "answer_topic": ("answer_question",),
+                  "clarified": ("clarified", "plain")}
+# Greetings, small talk, questions about ECHON, leave-taking, and "what do you
+# mean?" about ECHON's previous reply. Like the strategies above, they never
+# fall back to a reflect-and-ask template.
+SOCIAL_STRATEGIES = {"greeting", "small_talk", "about_echon", "closing", "explain_previous"}
+EXPLAIN_FAMILY = {"advice": "advice", "planning": "advice", "comfort_offer": "advice",
+                  "answer_question": "lookup"}
+
+
+def _social_plan(dialogue: dict | None, history: list[dict] | None) -> tuple[str, list[tuple]] | None:
+    """Replies to greetings, "how are you", questions about ECHON itself,
+    leave-taking, and "what do you mean?" (ml.dialogue.social_moves)."""
+    moves = (dialogue or {}).get("social") or []
+    if not moves:
+        return None
+    if "meta_clarification" in moves and history:
+        family = EXPLAIN_FAMILY.get(history[-1].get("strategy") or "", "default")
+        return "explain_previous", [("explain", family)]
+    about = next((move.split(":", 1)[1] for move in moves if move.startswith("about_echon:")), None)
+    if about:
+        return "about_echon", [("about", about)]
+    if "closing" in moves:
+        return "closing", [("closing",)]
+    greeting = "salam" if "salam" in moves else "greeting" if "greeting" in moves else None
+    if "how_are_you" in moves:
+        return "small_talk", ([("greet", greeting)] if greeting else []) + [("how_are_you",)]
+    if greeting:
+        return "greeting", [("greet", greeting), ("greet_ask",)]
+    return None
+
+
+def _conversational_plan(dialogue: dict | None, emotion: str | None,
+                         text_uncertain: bool) -> tuple[str, list[tuple]] | None:
+    """Replies to agreement, acknowledgment, thanks, disagreement, and plain
+    physical-state statements. Returns None when the message is something else
+    or carries a clear negative emotion that deserves its own reply."""
+    if not dialogue:
+        return None
+    act = dialogue.get("act")
+    clear_negative = emotion in NEGATIVE_EMOTIONS and not text_uncertain
+    if clear_negative and act != "disagreement":
+        return None
+    if act == "agreement":
+        return "acknowledge_agreement", [("agree_ack",)]
+    if act == "thanks":
+        return "acknowledge_thanks", [("thanks_reply",)]
+    if act == "acknowledgment":
+        if dialogue.get("previous_question"):
+            # "yes" / "haan" to an open question means "go on", not a decision.
+            return "acknowledge", [("listening",)]
+        return "acknowledge", [("acknowledge",)]
+    if act == "disagreement":
+        return "respond_disagreement", [("disagree_ack",)]
+    states = [s for s in STATE_ORDER if s in (dialogue.get("physical_states") or [])]
+    if states and act in {"information", "emotional_disclosure"} and emotion in {None, "neutral"}:
+        # "I'm tired" is a state, not sadness: acknowledge it without advice.
+        return "physical_state", [("state", states[0])]
+    return None
+
+
+def planned_emotion(emotion: str | None, emotion_support: str | None,
+                    intent: dict | None = None) -> str | None:
+    """The emotion the reply acts on. An unconfirmed positive reading (e.g.
+    "lots of work today" read as admiration) and any contradicted reading
+    (the words point the other way) are treated as neutral; an unconfirmed
+    negative one keeps its direction (plan_response softens how it is
+    reflected). A negative reading on a message whose words describe a
+    situation (hungry, bored, alone, asking to chat, correcting ECHON) without
+    any words of distress is treated as neutral, so ECHON does not answer
+    boredom as sadness. Good news with no negative reading counts as happy.
+    The model's own reading is reported unchanged elsewhere."""
+    intent = intent or {}
+    if emotion_support == "contradicted" and emotion not in {None, "neutral"}:
+        return "neutral"
+    if emotion_support == "unconfirmed" and emotion in POSITIVE_EMOTIONS:
+        return "neutral"
+    if emotion in NEGATIVE_EMOTIONS and intent.get("intent") in SITUATIONAL_INTENTS and not intent.get("distress"):
+        return "neutral"
+    if intent.get("intent") == "good_news" and emotion not in NEGATIVE_EMOTIONS:
+        return "happy"
+    return emotion
+
+
+def _intent_plan(intent: dict, dialogue: dict | None, history: list[dict] | None,
+                 text: str) -> tuple[str, list[tuple]] | None:
+    """Replies chosen by what the user wants from the turn
+    (ml/conversation_intent.py). Returns None for intents the general planner
+    handles (advice, questions, distress, continuations, ordinary statements)."""
+    name = intent.get("intent")
+    states = [s for s in STATE_ORDER if s in ((dialogue or {}).get("physical_states") or [])]
+    if name == "correction" and history and "clarification" not in intent.get("signals", []):
+        if states and intent.get("state_subject") == "other":
+            return "accept_correction", [("state_other", states[0])]
+        parts = [("correction_ack",)]
+        # Keep hold of what the user did say earlier ("I'm hungry"): the
+        # correction removes the wrong assumption, not the actual situation.
+        earlier = [s for turn in reversed(history[-3:]) for s in physical_states(turn.get("text") or "")]
+        known = states or [s for s in STATE_ORDER if s in earlier]
+        if known:
+            parts.append(("correction_followup", known[0]))
+        return "accept_correction", parts
+    if name == "companionship":
+        return "casual_chat", [("casual_chat",)]
+    if name == "boredom":
+        opening = [("acknowledge_brief",)] if intent.get("corrects_previous") else []
+        return "boredom", opening + [("boredom",)]
+    if name == "good_news":
+        return "share_joy", [("good_news", detect_topic(text) or "default")]
+    if name == "alone":
+        return "keep_company", [("alone_company",)]
+    if name == "physical_need" and states:
+        if intent.get("state_subject") == "other":
+            return "physical_state", [("state_other", states[0])]
+        return "physical_state", [("state", states[0])]
+    return None
+
+
 def plan_response(
     text: str,
     emotion: str | None,
     history: list[dict] | None = None,
     interpretation: dict | None = None,
     fused_emotions: dict | None = None,
+    dialogue: dict | None = None,
+    text_uncertain: bool = False,
+    emotion_support: str | None = None,
 ) -> tuple[str, list[tuple]]:
     """Choose a strategy and the phrase slots that realize it.
 
     `interpretation` is the output of ml.disagreement.interpret_disagreement.
+    `dialogue` is the ml.dialogue reading of the message (conversational act,
+    relation to the previous turn, physical states); without it the planner
+    behaves as before.
     Returns (strategy, parts) where each part is a key path into PHRASES.
     `history` holds earlier turns, oldest first, as {"emotion", "response",
     "strategy"}.
+    `emotion_support` is ml.text_emotion's evidence check for the emotion
+    ("unconfirmed" when it rests only on evaluative labels the words do not
+    back); see planned_emotion.
     """
     if not text.strip():
         return "empty", [("empty",)]
     if detect_crisis(text):
         return "crisis", [("crisis",)]
+    social = _social_plan(dialogue, history)
+    if social:
+        return social
+    intent_detail = (dialogue or {}).get("intent_detail") or {}
+    routed = _intent_plan(intent_detail, dialogue, history, text)
+    if routed:
+        return routed
+    distress = intent_detail.get("distress", True) if intent_detail else True
+    state = track_state(text, history, dialogue)
+    topic_slot = {"topic": state["topic"]}
 
     interpretation = interpretation or {}
     # When the voice reading is unreliable it must not steer the reply either,
@@ -412,15 +1131,50 @@ def plan_response(
     if interpretation.get("text_emotion") and AUDIO_PROBLEMS & set(interpretation.get("reliability_reasons", [])):
         emotion = interpretation["text_emotion"]
     emotion = emotion if emotion in PHRASES["english"]["reflect"] else None
+    # An unconfirmed negative reading keeps its direction but is reflected
+    # gently ("That doesn't sound easy") and never triggers the rules that
+    # assert a mood ("something has shifted", the comfort sequence).
+    # A positive label the words contradict ("I'm so done with this" read as
+    # pride) is answered the same gentle way, following the words.
+    tentative = (emotion_support == "unconfirmed" and emotion in NEGATIVE_EMOTIONS) or \
+        (emotion_support == "contradicted" and emotion in POSITIVE_EMOTIONS)
+    emotion = planned_emotion(emotion, emotion_support, intent_detail)
 
     intent = detect_response_intent(text)
-    if intent == "planning" and emotion not in NEGATIVE_EMOTIONS:
+    if dialogue and intent in {"general", "planning"}:
+        # The dialogue layer also recognises questions without "?" such as
+        # "..., what you said." and Urdu-script advice requests.
+        intent = {"advice_request": "advice", "question": "question"}.get(dialogue.get("act"), intent)
+    if intent == "planning" and (emotion not in NEGATIVE_EMOTIONS or tentative):
         return "planning", [("planning",)]
+    if intent in {"advice", "question"} and state["followup_of_lookup"]:
+        # "How can I avoid it?" right after "What is overfitting?": still a
+        # question ECHON cannot answer offline, so say so about that subject.
+        return "answer_question", [("answer_topic", topic_slot)]
+    if intent == "advice" and is_technical(text):
+        # "How do I sort a list in Python?" is a how-to ECHON cannot look up,
+        # not a life situation: say so instead of giving general advice.
+        return "answer_question", [("answer_topic", topic_slot) if state["topic"] else ("answer_question",)]
+    short = len(re.findall(r"[\w']+", text or "")) <= FOLLOWUP_TOKENS
+    earlier = [turn.get("text") or "" for turn in reversed((history or [])[-2:])] if short else []
+    library = match_advice(text, earlier)
+    if library and _library_said_recently(library, history):
+        library = None
+    if intent == "question" and library and (state["last_strategy"] == "advice" or FIRST_PERSON.search(text or "")):
+        # "aur agar woh salary ka poochen to?" inside an interview conversation
+        # asks for advice even without "what should I do".
+        intent = "advice"
     if intent == "advice":
         # A request for help takes priority over any emotional observation.
-        opening = [("reflect", emotion)] if emotion in NEGATIVE_EMOTIONS else []
-        return "advice", opening + [("advice",)]
-    if intent == "question" and emotion not in NEGATIVE_EMOTIONS and not interpretation.get("should_mention"):
+        opening = [("tentative_reflect",)] if tentative else \
+            [("reflect", emotion)] if emotion in NEGATIVE_EMOTIONS else []
+        if library:
+            return "advice", opening + [("lib", library)]
+        return "advice", opening + [("advice_topic", topic_slot) if state["topic"] else ("advice",)]
+    if intent == "question" and (emotion not in NEGATIVE_EMOTIONS or tentative) \
+            and not interpretation.get("should_mention"):
+        if state["topic"].get("en_kind") == "lookup":
+            return "answer_question", [("answer_topic", topic_slot)]
         return "answer_question", [("answer_question",)]
 
     strategy = interpretation.get("response_strategy")
@@ -428,6 +1182,17 @@ def plan_response(
         return strategy, [(CLARIFY_PHRASES[interpretation["disagreement_type"]],)]
     if strategy == "acknowledge_clarification":
         return strategy, [("accept_clarification",), ("ask", emotion or "neutral")]
+    act = (dialogue or {}).get("act")
+    if act == "clarification" and history:
+        # "I mean the project, not life": take the correction and follow it.
+        return "acknowledge_clarification", [("clarified", "topic", topic_slot) if state["topic"]
+                                             else ("clarified", "plain")]
+    conversational = _conversational_plan(dialogue, emotion, text_uncertain or tentative)
+    if conversational:
+        return conversational
+    if state["own_plan"] and emotion not in NEGATIVE_EMOTIONS:
+        # The user proposes their own next step: support it, don't re-advise.
+        return "support_plan", [("own_plan", state["own_plan"])]
     if strategy == "respond_cautiously" or emotion is None or _uncertain(fused_emotions):
         return "respond_cautiously", [("clarify_uncertain",)]
 
@@ -436,27 +1201,92 @@ def plan_response(
     last = previous[-1] if previous else None
     if emotion == "happy" and last in NEGATIVE_EMOTIONS:
         return "lifted", [("lifted",)]
-    if emotion in NEGATIVE_EMOTIONS and last in {"happy", "neutral"}:
+    if emotion in NEGATIVE_EMOTIONS and not tentative and last in {"happy", "neutral"} \
+            and not state["thread_negative"]:
+        # A drop only counts when the conversation was not already negative;
+        # inside a sad thread a few neutral "yeah"s in between are not a
+        # recovery (see ml.dialogue_state.thread_is_negative).
         return "dropped", [("dropped",)]
-    if emotion in NEGATIVE_EMOTIONS and len(previous) >= 2 and all(
+    if emotion in NEGATIVE_EMOTIONS and not tentative and len(previous) >= 2 and all(
             earlier in NEGATIVE_EMOTIONS for earlier in previous[-2:]):
         # Third negative turn in a row: comfort, then offer (not impose) action.
         return "comfort_offer", [("comfort",), ("offer",)]
 
-    if topic and emotion in NEGATIVE_EMOTIONS:
+    if history and act in {"information", "emotional_disclosure"}:
+        # Inside an ongoing difficult conversation a new detail continues the
+        # thread; asking "What's on your mind?" or "What happened?" again
+        # ignores what the user just said.
+        if state["thread_negative"] and state["still"]:
+            return "thread_continue", [("still",)]
+        if state["thread_negative"] and tentative:
+            return "thread_continue", [("tentative_reflect",), ("thread_ask",)]
+        if state["thread_negative"] and emotion == "neutral":
+            return "thread_continue", [("thread_ack",), ("thread_ask",)]
+        if state["thread_negative"] and emotion in {"angry", "disgust"} and not tentative and act == "information":
+            return "thread_continue", [("reflect", emotion), ("thread_ask",)]
+        if state["contrast"] and emotion != "happy":
+            return "thread_continue", [("contrast",)]
+
+    if tentative:
+        # A topic line describes the situation ("health worries are hard to
+        # live with"), not a particular emotion, so it stays.
+        return "reflect_explore", [("topic_negative", topic) if topic and distress else ("tentative_reflect",),
+                                   ("tentative_ask",)]
+    # A topic line ("Things with family can affect us very deeply") asserts a
+    # problem, so it needs the user's own words of distress, not just a topic
+    # word plus a model label: "my parents went out and I'm hungry" is not a
+    # family problem.
+    if topic and emotion in NEGATIVE_EMOTIONS and distress:
         opening = ("topic_negative", topic)
     elif topic and emotion in POSITIVE_EMOTIONS:
         opening = ("topic_positive", topic)
     else:
         opening = ("reflect", emotion)
-    return "reflect_explore", [opening, ("ask", emotion)]
+    # The user already said what happened ("I failed my driving test"):
+    # asking "What happened?" again ignores it.
+    ask = ("ask_known", emotion) if intent_detail.get("intent") == "support" and \
+        intent_detail.get("event_described") else ("ask", emotion)
+    return "reflect_explore", [opening, ask]
+
+
+def _library_said_recently(key: str, history: list[dict] | None) -> bool:
+    """True when this advice was given in the recent replies (in any language):
+    the same paragraph twice reads as scripted, so the general advice is used."""
+    recent = [turn.get("response") or "" for turn in (history or [])[-RECENT_RESPONSE_WINDOW:]]
+    entry = next(item for item in ADVICE if item["key"] == key)
+    texts = entry["english"] + entry["urdu_script"] + entry["roman"]
+    return any(_said_at(text, recent) >= 0 for text in texts)
+
+
+def _lookup(language: str, keys: tuple):
+    node = PHRASES[language]
+    for key in keys:
+        if not isinstance(node, dict) or key not in node:
+            return None
+        node = node[key]
+    return node
 
 
 def _phrase_options(language: str, path: tuple) -> list[str]:
-    node = PHRASES[language]
-    for key in path:
-        node = node[key]
-    return node
+    """Phrase options for a plan part. A part may end with a slot dict
+    {"topic": <extract_topic result>}: the phrase is filled with the topic in
+    the form that matches the reply language, or replaced by the plain
+    fallback phrase when there is none."""
+    keys = tuple(key for key in path if not isinstance(key, dict))
+    if keys[0] == "lib":
+        return advice_options(keys[1], language)
+    if keys[0] == "ask_known":
+        options = _lookup(language, ("ask", keys[1])) or []
+        kept = [option for option in options if not WHAT_HAPPENED.search(option)]
+        return kept or options
+    slots = next((key for key in path if isinstance(key, dict)), None)
+    if slots is None:
+        return _lookup(language, keys)
+    topic = (slots.get("topic") or {}).get(TOPIC_SCRIPT.get(language, ""))
+    options = _lookup(language, keys)
+    if not topic or options is None:
+        return _lookup(language, TOPIC_FALLBACK[keys[0]])
+    return [option.format(topic=topic) for option in options]
 
 
 def generate_response_plan(
@@ -466,8 +1296,14 @@ def generate_response_plan(
     history: list[dict] | None = None,
     interpretation: dict | None = None,
     fused_emotions: dict | None = None,
+    dialogue: dict | None = None,
+    text_uncertain: bool = False,
+    emotion_support: str | None = None,
 ) -> dict:
-    """Return {"response", "strategy"} in the user's language and script."""
+    """Return {"response", "strategy", "reply_emotion"} in the user's language
+    and script. reply_emotion is the emotion the reply acted on (see
+    planned_emotion); conversation history should carry it so a reading the
+    reply did not build on does not steer later turns."""
     if language == "uncertain":
         # Speech whose language could not be confirmed as English or Urdu
         # (for example Whisper detected Hindi). Nothing is guessed or relabelled.
@@ -480,15 +1316,18 @@ def generate_response_plan(
         language = language if language in PHRASES else "english"
     elif language not in RESPONSE_LANGUAGES:
         return {"response": UNSUPPORTED_LANGUAGE_REPLY, "strategy": "unsupported_language"}
-    strategy, parts = plan_response(text, emotion, history, interpretation, fused_emotions)
+    strategy, parts = plan_response(text, emotion, history, interpretation, fused_emotions,
+                                    dialogue=dialogue, text_uncertain=text_uncertain,
+                                    emotion_support=emotion_support)
 
-    recent = [turn.get("response") or "" for turn in (history or [])[-RECENT_RESPONSE_WINDOW:]]
+    responses = [turn.get("response") or "" for turn in (history or [])]
+    recent = responses[-RECENT_RESPONSE_WINDOW:]
     exhausted = all(
-        all(any(option in said for said in recent) for option in _phrase_options(language, path))
+        all(_said_at(option, recent) >= 0 for option in _phrase_options(language, path))
         for path in parts
     )
     if exhausted and strategy not in {"crisis", "empty", "planning", "reflect_explore", "advice",
-                                      "answer_question"}:
+                                      "answer_question"} | CONVERSATIONAL_STRATEGIES | SOCIAL_STRATEGIES:
         # Asking the same clarifying or comforting line twice in a row reads as
         # scripted; fall back to reflecting and exploring.
         fallback = emotion if emotion in PHRASES["english"]["reflect"] else "neutral"
@@ -497,17 +1336,21 @@ def generate_response_plan(
     rendered = []
     for path in parts:
         options = _phrase_options(language, path)
-        fresh = [option for option in options if not any(option in said for said in recent)]
-        if not fresh and path[0].startswith("topic_"):
+        if path[0].startswith("topic_") and all(_said_at(option, recent) >= 0 for option in options):
             # A topic line said recently: reflect the feeling instead.
             reflect = emotion if emotion in PHRASES["english"]["reflect"] else "neutral"
             options = _phrase_options(language, ("reflect", reflect))
-            fresh = [option for option in options if not any(option in said for said in recent)]
-        rendered.append((fresh or options)[0])
+        # Least recently used over the whole history the backend keeps (10
+        # turns): a wording never used comes first, in bank order; otherwise
+        # the one used longest ago. With n wordings a phrase cannot come back
+        # within n turns of the same part being used.
+        rendered.append(min(options, key=lambda option: (_said_at(option, responses), options.index(option))))
     response = " ".join(rendered)
     if strategy == "crisis" and CRISIS_RESOURCE:
         response = f"{response} {CRISIS_RESOURCE}"
-    return {"response": response, "strategy": strategy}
+    intent_detail = (dialogue or {}).get("intent_detail")
+    return {"response": response, "strategy": strategy,
+            "reply_emotion": planned_emotion(emotion, emotion_support, intent_detail)}
 
 
 def generate_response(text: str, emotion: str | None, language: str, **context) -> str:

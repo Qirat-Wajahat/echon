@@ -1,0 +1,4655 @@
+{
+ "_about": "Conversational emotion labels: export a labelling sheet, then measure the",
+ "guide": "Label what the writer most likely feels, from this message and the earlier turns shown with it. Use one of: angry, disgust, fearful, happy, neutral, sad, unclear. Add {\"labeller\": <initials>, \"label\": ...} to \"labels\"; keep earlier labellers' entries. The model columns are for analysis: please label before looking at them.",
+ "items": [
+  {
+   "id": "c04.1",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "kal ka mausam kaisa hoga?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.058,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "curiosity",
+      "score": 0.535
+     },
+     {
+      "label": "neutral",
+      "score": 0.303
+     },
+     {
+      "label": "confusion",
+      "score": 0.288
+     }
+    ]
+   }
+  },
+  {
+   "id": "c05.1",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "mujhe python mein list sort karni hai, kaise karun?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.891,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "confusion",
+      "score": 0.463
+     },
+     {
+      "label": "curiosity",
+      "score": 0.371
+     },
+     {
+      "label": "neutral",
+      "score": 0.285
+     }
+    ]
+   }
+  },
+  {
+   "id": "c08.1",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "mera presentation kal hai aur mujhe bohat ghabrahat ho rahi hai, kya karun?",
+   "labels": [],
+   "model": {
+    "top_emotion": "fearful",
+    "strength": 1.45,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "nervousness",
+      "score": 0.899
+     },
+     {
+      "label": "fear",
+      "score": 0.204
+     },
+     {
+      "label": "disappointment",
+      "score": 0.073
+     }
+    ]
+   }
+  },
+  {
+   "id": "c11.1",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "aaj office mein bohat kaam tha",
+   "labels": [],
+   "model": {
+    "top_emotion": "happy",
+    "strength": 1.751,
+    "evidence": "model",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "admiration",
+      "score": 0.7
+     },
+     {
+      "label": "neutral",
+      "score": 0.127
+     },
+     {
+      "label": "excitement",
+      "score": 0.074
+     }
+    ]
+   }
+  },
+  {
+   "id": "c11.2",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "aaj office mein bohat kaam tha"
+   ],
+   "text": "haan sahi kaha",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.029,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "approval",
+      "score": 0.649
+     },
+     {
+      "label": "neutral",
+      "score": 0.342
+     },
+     {
+      "label": "admiration",
+      "score": 0.032
+     }
+    ]
+   }
+  },
+  {
+   "id": "c11.3",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "aaj office mein bohat kaam tha",
+    "haan sahi kaha"
+   ],
+   "text": "ab main khana khane ja raha hoon",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.414,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.869
+     },
+     {
+      "label": "approval",
+      "score": 0.062
+     },
+     {
+      "label": "desire",
+      "score": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "id": "c14.1",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "mujhe interview ke liye tips chahiye",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.73,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "desire",
+      "score": 0.638
+     },
+     {
+      "label": "neutral",
+      "score": 0.623
+     },
+     {
+      "label": "curiosity",
+      "score": 0.045
+     }
+    ]
+   }
+  },
+  {
+   "id": "c14.2",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "mujhe interview ke liye tips chahiye"
+   ],
+   "text": "aur agar woh salary ka poochen to?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.659,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.597
+     },
+     {
+      "label": "curiosity",
+      "score": 0.43
+     },
+     {
+      "label": "confusion",
+      "score": 0.184
+     }
+    ]
+   }
+  },
+  {
+   "id": "c17.1",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "aaj mood bohat off hai",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 2.338,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "disappointment",
+      "score": 0.374
+     },
+     {
+      "label": "neutral",
+      "score": 0.358
+     },
+     {
+      "label": "sadness",
+      "score": 0.156
+     }
+    ]
+   }
+  },
+  {
+   "id": "c17.2",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "aaj mood bohat off hai"
+   ],
+   "text": "chalo chhoro, tum batao tumhara naam kya hai?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.45,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.522
+     },
+     {
+      "label": "curiosity",
+      "score": 0.331
+     },
+     {
+      "label": "confusion",
+      "score": 0.038
+     }
+    ]
+   }
+  },
+  {
+   "id": "c20.1",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "yaar mujhe results ki bohat tension hai",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.716,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "nervousness",
+      "score": 0.826
+     },
+     {
+      "label": "disappointment",
+      "score": 0.275
+     },
+     {
+      "label": "fear",
+      "score": 0.206
+     }
+    ]
+   }
+  },
+  {
+   "id": "c20.2",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "yaar mujhe results ki bohat tension hai"
+   ],
+   "text": "kal result aana hai",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.913,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.689
+     },
+     {
+      "label": "approval",
+      "score": 0.06
+     },
+     {
+      "label": "admiration",
+      "score": 0.039
+     }
+    ]
+   }
+  },
+  {
+   "id": "c20.3",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "yaar mujhe results ki bohat tension hai",
+    "kal result aana hai"
+   ],
+   "text": "agar fail ho gaya to kya hoga",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.012,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.364
+     },
+     {
+      "label": "curiosity",
+      "score": 0.26
+     },
+     {
+      "label": "confusion",
+      "score": 0.089
+     }
+    ]
+   }
+  },
+  {
+   "id": "c21.1",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "aaj mera first day tha new job pe",
+   "labels": [],
+   "model": {
+    "top_emotion": "happy",
+    "strength": 2.479,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "excitement",
+      "score": 0.446
+     },
+     {
+      "label": "neutral",
+      "score": 0.24
+     },
+     {
+      "label": "joy",
+      "score": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "c23.2",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "assalam o alaikum"
+   ],
+   "text": "kya haal hai?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.309,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.471
+     },
+     {
+      "label": "curiosity",
+      "score": 0.275
+     },
+     {
+      "label": "anger",
+      "score": 0.147
+     }
+    ]
+   }
+  },
+  {
+   "id": "c23.3",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "assalam o alaikum",
+    "kya haal hai?"
+   ],
+   "text": "main theek hoon, bas thora thaka hua hoon",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.148,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.413
+     },
+     {
+      "label": "approval",
+      "score": 0.163
+     },
+     {
+      "label": "sadness",
+      "score": 0.155
+     }
+    ]
+   }
+  },
+  {
+   "id": "c32.1",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "kal raat bijli chali gayi thi aur main poori raat so nahi saka, subah class thi aur teacher ne bhi daanta",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.066,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.744
+     },
+     {
+      "label": "disapproval",
+      "score": 0.108
+     },
+     {
+      "label": "realization",
+      "score": 0.059
+     }
+    ]
+   }
+  },
+  {
+   "id": "c32.2",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "kal raat bijli chali gayi thi aur main poori raat so nahi saka, subah class thi aur teacher ne bhi daanta"
+   ],
+   "text": "haan bas yehi hua",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.802,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.649
+     },
+     {
+      "label": "approval",
+      "score": 0.275
+     },
+     {
+      "label": "realization",
+      "score": 0.065
+     }
+    ]
+   }
+  },
+  {
+   "id": "c34.1",
+   "source": "local_engine_baseline.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "kya tum urdu samajh sakte ho?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 3.019,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "curiosity",
+      "score": 0.785
+     },
+     {
+      "label": "neutral",
+      "score": 0.315
+     },
+     {
+      "label": "confusion",
+      "score": 0.052
+     }
+    ]
+   }
+  },
+  {
+   "id": "L3.1",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "yaar mujhe bohat tension ho rahi hai",
+   "labels": [],
+   "model": {
+    "top_emotion": "fearful",
+    "strength": 1.39,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "nervousness",
+      "score": 0.862
+     },
+     {
+      "label": "sadness",
+      "score": 0.204
+     },
+     {
+      "label": "annoyance",
+      "score": 0.192
+     }
+    ]
+   }
+  },
+  {
+   "id": "L3.2",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "yaar mujhe bohat tension ho rahi hai"
+   ],
+   "text": "kal result aana hai",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.913,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.689
+     },
+     {
+      "label": "approval",
+      "score": 0.06
+     },
+     {
+      "label": "admiration",
+      "score": 0.039
+     }
+    ]
+   }
+  },
+  {
+   "id": "L3.3",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "yaar mujhe bohat tension ho rahi hai",
+    "kal result aana hai"
+   ],
+   "text": "agar marks kam aaye to",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.274,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.819
+     },
+     {
+      "label": "optimism",
+      "score": 0.133
+     },
+     {
+      "label": "approval",
+      "score": 0.082
+     }
+    ]
+   }
+  },
+  {
+   "id": "L3.4",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "yaar mujhe bohat tension ho rahi hai",
+    "kal result aana hai",
+    "agar marks kam aaye to"
+   ],
+   "text": "abbu bohat naraz honge",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 0.835,
+    "evidence": "weak",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.295
+     },
+     {
+      "label": "sadness",
+      "score": 0.284
+     },
+     {
+      "label": "disgust",
+      "score": 0.138
+     }
+    ]
+   }
+  },
+  {
+   "id": "L3.5",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "kal result aana hai",
+    "agar marks kam aaye to",
+    "abbu bohat naraz honge"
+   ],
+   "text": "haan",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.966,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.708
+     },
+     {
+      "label": "approval",
+      "score": 0.24
+     },
+     {
+      "label": "admiration",
+      "score": 0.008
+     }
+    ]
+   }
+  },
+  {
+   "id": "L3.6",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "agar marks kam aaye to",
+    "abbu bohat naraz honge",
+    "haan"
+   ],
+   "text": "mujhe neend bhi nahi aa rahi",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.213,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.437
+     },
+     {
+      "label": "disapproval",
+      "score": 0.207
+     },
+     {
+      "label": "disappointment",
+      "score": 0.157
+     }
+    ]
+   }
+  },
+  {
+   "id": "L3.7",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "abbu bohat naraz honge",
+    "haan",
+    "mujhe neend bhi nahi aa rahi"
+   ],
+   "text": "bas dar lag raha hai",
+   "labels": [],
+   "model": {
+    "top_emotion": "fearful",
+    "strength": 4.688,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "fear",
+      "score": 0.938
+     },
+     {
+      "label": "nervousness",
+      "score": 0.12
+     },
+     {
+      "label": "neutral",
+      "score": 0.039
+     }
+    ]
+   }
+  },
+  {
+   "id": "L3.8",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "haan",
+    "mujhe neend bhi nahi aa rahi",
+    "bas dar lag raha hai"
+   ],
+   "text": "acha",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 0.974,
+    "evidence": "weak",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "admiration",
+      "score": 0.398
+     },
+     {
+      "label": "neutral",
+      "score": 0.351
+     },
+     {
+      "label": "approval",
+      "score": 0.103
+     }
+    ]
+   }
+  },
+  {
+   "id": "L3.9",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "mujhe neend bhi nahi aa rahi",
+    "bas dar lag raha hai",
+    "acha"
+   ],
+   "text": "pata nahi kya hoga",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.54,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.554
+     },
+     {
+      "label": "disapproval",
+      "score": 0.075
+     },
+     {
+      "label": "anger",
+      "score": 0.074
+     }
+    ]
+   }
+  },
+  {
+   "id": "L3.10",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "bas dar lag raha hai",
+    "acha",
+    "pata nahi kya hoga"
+   ],
+   "text": "abhi bhi tension hai",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.558,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.561
+     },
+     {
+      "label": "sadness",
+      "score": 0.167
+     },
+     {
+      "label": "nervousness",
+      "score": 0.143
+     }
+    ]
+   }
+  },
+  {
+   "id": "L5.1",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "meri best friend ne mujhe ignore karna shuru kar diya hai",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.472,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.53
+     },
+     {
+      "label": "sadness",
+      "score": 0.127
+     },
+     {
+      "label": "annoyance",
+      "score": 0.097
+     }
+    ]
+   }
+  },
+  {
+   "id": "L5.2",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "meri best friend ne mujhe ignore karna shuru kar diya hai"
+   ],
+   "text": "pata nahi kyun, maine kuch kiya bhi nahi",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.478,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.532
+     },
+     {
+      "label": "disapproval",
+      "score": 0.195
+     },
+     {
+      "label": "confusion",
+      "score": 0.194
+     }
+    ]
+   }
+  },
+  {
+   "id": "L5.4",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "meri best friend ne mujhe ignore karna shuru kar diya hai",
+    "pata nahi kyun, maine kuch kiya bhi nahi",
+    "I feel so hurt honestly"
+   ],
+   "text": "woh dusron se baat karti hai normally",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.618,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.942
+     },
+     {
+      "label": "approval",
+      "score": 0.019
+     },
+     {
+      "label": "annoyance",
+      "score": 0.012
+     }
+    ]
+   }
+  },
+  {
+   "id": "L5.6",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "I feel so hurt honestly",
+    "woh dusron se baat karti hai normally",
+    "hmm"
+   ],
+   "text": "maine message bhi kiya tha",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.533,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.912
+     },
+     {
+      "label": "approval",
+      "score": 0.055
+     },
+     {
+      "label": "curiosity",
+      "score": 0.037
+     }
+    ]
+   }
+  },
+  {
+   "id": "L5.7",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "woh dusron se baat karti hai normally",
+    "hmm",
+    "maine message bhi kiya tha"
+   ],
+   "text": "reply nahi aaya",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.989,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.716
+     },
+     {
+      "label": "disapproval",
+      "score": 0.215
+     },
+     {
+      "label": "disappointment",
+      "score": 0.036
+     }
+    ]
+   }
+  },
+  {
+   "id": "L7.1",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [],
+   "text": "aaj ka din bohat bura tha",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 2.341,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "disappointment",
+      "score": 0.375
+     },
+     {
+      "label": "disgust",
+      "score": 0.288
+     },
+     {
+      "label": "sadness",
+      "score": 0.129
+     }
+    ]
+   }
+  },
+  {
+   "id": "L7.3",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "aaj ka din bohat bura tha",
+    "subah bus miss ho gayi"
+   ],
+   "text": "phir class mein late pohncha",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.223,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.8
+     },
+     {
+      "label": "annoyance",
+      "score": 0.041
+     },
+     {
+      "label": "approval",
+      "score": 0.019
+     }
+    ]
+   }
+  },
+  {
+   "id": "L7.4",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "aaj ka din bohat bura tha",
+    "subah bus miss ho gayi",
+    "phir class mein late pohncha"
+   ],
+   "text": "teacher ne sab ke saamne daanta",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.031,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.731
+     },
+     {
+      "label": "joy",
+      "score": 0.064
+     },
+     {
+      "label": "approval",
+      "score": 0.035
+     }
+    ]
+   }
+  },
+  {
+   "id": "L7.5",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "subah bus miss ho gayi",
+    "phir class mein late pohncha",
+    "teacher ne sab ke saamne daanta"
+   ],
+   "text": "haan",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.966,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.708
+     },
+     {
+      "label": "approval",
+      "score": 0.24
+     },
+     {
+      "label": "admiration",
+      "score": 0.008
+     }
+    ]
+   }
+  },
+  {
+   "id": "L7.6",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "phir class mein late pohncha",
+    "teacher ne sab ke saamne daanta",
+    "haan"
+   ],
+   "text": "phir lunch bhi bhool gaya",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.373,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.854
+     },
+     {
+      "label": "joy",
+      "score": 0.101
+     },
+     {
+      "label": "excitement",
+      "score": 0.067
+     }
+    ]
+   }
+  },
+  {
+   "id": "L7.7",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "teacher ne sab ke saamne daanta",
+    "haan",
+    "phir lunch bhi bhool gaya"
+   ],
+   "text": "theek hai",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.489,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.536
+     },
+     {
+      "label": "approval",
+      "score": 0.22
+     },
+     {
+      "label": "admiration",
+      "score": 0.101
+     }
+    ]
+   }
+  },
+  {
+   "id": "L7.8",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "haan",
+    "phir lunch bhi bhool gaya",
+    "theek hai"
+   ],
+   "text": "bas thak gaya hoon",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.005,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.722
+     },
+     {
+      "label": "disappointment",
+      "score": 0.07
+     },
+     {
+      "label": "sadness",
+      "score": 0.068
+     }
+    ]
+   }
+  },
+  {
+   "id": "L7.9",
+   "source": "long_conversations.json",
+   "language": "roman_urdu",
+   "earlier_turns": [
+    "phir lunch bhi bhool gaya",
+    "theek hai",
+    "bas thak gaya hoon"
+   ],
+   "text": "acha",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 0.974,
+    "evidence": "weak",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "admiration",
+      "score": 0.398
+     },
+     {
+      "label": "neutral",
+      "score": 0.351
+     },
+     {
+      "label": "approval",
+      "score": 0.103
+     }
+    ]
+   }
+  },
+  {
+   "id": "c15.1",
+   "source": "local_engine_baseline.json",
+   "language": "code_switched",
+   "earlier_turns": [],
+   "text": "میرا laptop بہت slow ہو گیا ہے",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 2.098,
+    "evidence": "model",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "disappointment",
+      "score": 0.336
+     },
+     {
+      "label": "neutral",
+      "score": 0.264
+     },
+     {
+      "label": "annoyance",
+      "score": 0.223
+     }
+    ]
+   }
+  },
+  {
+   "id": "c15.2",
+   "source": "local_engine_baseline.json",
+   "language": "code_switched",
+   "earlier_turns": [
+    "میرا laptop بہت slow ہو گیا ہے"
+   ],
+   "text": "اس کو fast کیسے کروں؟",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.605,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.578
+     },
+     {
+      "label": "confusion",
+      "score": 0.152
+     },
+     {
+      "label": "curiosity",
+      "score": 0.122
+     }
+    ]
+   }
+  },
+  {
+   "id": "c21.2",
+   "source": "local_engine_baseline.json",
+   "language": "code_switched",
+   "earlier_turns": [
+    "aaj mera first day tha new job pe"
+   ],
+   "text": "sab log kaafi friendly the honestly",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.016,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.366
+     },
+     {
+      "label": "admiration",
+      "score": 0.19
+     },
+     {
+      "label": "approval",
+      "score": 0.116
+     }
+    ]
+   }
+  },
+  {
+   "id": "c21.3",
+   "source": "local_engine_baseline.json",
+   "language": "code_switched",
+   "earlier_turns": [
+    "aaj mera first day tha new job pe",
+    "sab log kaafi friendly the honestly"
+   ],
+   "text": "but manager thora strict lag raha tha",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.195,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.79
+     },
+     {
+      "label": "approval",
+      "score": 0.054
+     },
+     {
+      "label": "disapproval",
+      "score": 0.048
+     }
+    ]
+   }
+  },
+  {
+   "id": "c31.1",
+   "source": "local_engine_baseline.json",
+   "language": "code_switched",
+   "earlier_turns": [],
+   "text": "کیا آپ بتا سکتے ہیں کہ CV میں کیا لکھوں؟",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.757,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.597
+     },
+     {
+      "label": "curiosity",
+      "score": 0.457
+     },
+     {
+      "label": "confusion",
+      "score": 0.059
+     }
+    ]
+   }
+  },
+  {
+   "id": "L5.9",
+   "source": "long_conversations.json",
+   "language": "code_switched",
+   "earlier_turns": [
+    "maine message bhi kiya tha",
+    "reply nahi aaya",
+    "ok"
+   ],
+   "text": "I miss her yaar",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 2.491,
+    "evidence": "model",
+    "emotion_support": "labels",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.847
+     },
+     {
+      "label": "grief",
+      "score": 0.143
+     },
+     {
+      "label": "disappointment",
+      "score": 0.095
+     }
+    ]
+   }
+  },
+  {
+   "id": "L7.2",
+   "source": "long_conversations.json",
+   "language": "code_switched",
+   "earlier_turns": [
+    "aaj ka din bohat bura tha"
+   ],
+   "text": "subah bus miss ho gayi",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.604,
+    "evidence": "model",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.357
+     },
+     {
+      "label": "disappointment",
+      "score": 0.257
+     },
+     {
+      "label": "sadness",
+      "score": 0.231
+     }
+    ]
+   }
+  },
+  {
+   "id": "c03.1",
+   "source": "local_engine_baseline.json",
+   "language": "urdu",
+   "earlier_turns": [],
+   "text": "پاکستان کا دارالحکومت کیا ہے؟",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.701,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.612
+     },
+     {
+      "label": "curiosity",
+      "score": 0.271
+     },
+     {
+      "label": "confusion",
+      "score": 0.057
+     }
+    ]
+   }
+  },
+  {
+   "id": "c07.1",
+   "source": "local_engine_baseline.json",
+   "language": "urdu",
+   "earlier_turns": [],
+   "text": "میری نیند پوری نہیں ہوتی، مجھے کیا کرنا چاہیے؟",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.414,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "confusion",
+      "score": 0.386
+     },
+     {
+      "label": "neutral",
+      "score": 0.197
+     },
+     {
+      "label": "disappointment",
+      "score": 0.135
+     }
+    ]
+   }
+  },
+  {
+   "id": "c12.1",
+   "source": "local_engine_baseline.json",
+   "language": "urdu",
+   "earlier_turns": [],
+   "text": "آج امتحان اچھا نہیں ہوا",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.99,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "disapproval",
+      "score": 0.338
+     },
+     {
+      "label": "disappointment",
+      "score": 0.318
+     },
+     {
+      "label": "neutral",
+      "score": 0.242
+     }
+    ]
+   }
+  },
+  {
+   "id": "c12.2",
+   "source": "local_engine_baseline.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "آج امتحان اچھا نہیں ہوا"
+   ],
+   "text": "ہاں",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.966,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.708
+     },
+     {
+      "label": "approval",
+      "score": 0.24
+     },
+     {
+      "label": "admiration",
+      "score": 0.008
+     }
+    ]
+   }
+  },
+  {
+   "id": "c12.3",
+   "source": "local_engine_baseline.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "آج امتحان اچھا نہیں ہوا",
+    "ہاں"
+   ],
+   "text": "شکریہ آپ کا",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 0.83,
+    "evidence": "conversational_tone",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "gratitude",
+      "score": 0.996
+     },
+     {
+      "label": "admiration",
+      "score": 0.016
+     },
+     {
+      "label": "approval",
+      "score": 0.002
+     }
+    ]
+   }
+  },
+  {
+   "id": "c18.1",
+   "source": "local_engine_baseline.json",
+   "language": "urdu",
+   "earlier_turns": [],
+   "text": "میں بہت تھکا ہوا ہوں",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 0.558,
+    "evidence": "physical_state",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.367
+     },
+     {
+      "label": "neutral",
+      "score": 0.201
+     },
+     {
+      "label": "disappointment",
+      "score": 0.155
+     }
+    ]
+   }
+  },
+  {
+   "id": "c18.2",
+   "source": "local_engine_baseline.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "میں بہت تھکا ہوا ہوں"
+   ],
+   "text": "اچھا یہ بتائیں کہ کون سی کتاب پڑھوں؟",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.71,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.616
+     },
+     {
+      "label": "curiosity",
+      "score": 0.147
+     },
+     {
+      "label": "approval",
+      "score": 0.052
+     }
+    ]
+   }
+  },
+  {
+   "id": "c24.1",
+   "source": "local_engine_baseline.json",
+   "language": "urdu",
+   "earlier_turns": [],
+   "text": "السلام علیکم، آپ کیسے ہیں؟",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.613,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "curiosity",
+      "score": 0.419
+     },
+     {
+      "label": "neutral",
+      "score": 0.336
+     },
+     {
+      "label": "caring",
+      "score": 0.268
+     }
+    ]
+   }
+  },
+  {
+   "id": "L4.1",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [],
+   "text": "آج گھر میں بہت لڑائی ہوئی",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.165,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.353
+     },
+     {
+      "label": "neutral",
+      "score": 0.343
+     },
+     {
+      "label": "disappointment",
+      "score": 0.186
+     }
+    ]
+   }
+  },
+  {
+   "id": "L4.2",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "آج گھر میں بہت لڑائی ہوئی"
+   ],
+   "text": "امی اور ابو بہت غصے میں تھے",
+   "labels": [],
+   "model": {
+    "top_emotion": "angry",
+    "strength": 0.742,
+    "evidence": "weak",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.264
+     },
+     {
+      "label": "disgust",
+      "score": 0.181
+     },
+     {
+      "label": "anger",
+      "score": 0.131
+     }
+    ]
+   }
+  },
+  {
+   "id": "L4.3",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "آج گھر میں بہت لڑائی ہوئی",
+    "امی اور ابو بہت غصے میں تھے"
+   ],
+   "text": "مجھے بہت دکھ ہوا",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.773,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.603
+     },
+     {
+      "label": "disappointment",
+      "score": 0.162
+     },
+     {
+      "label": "neutral",
+      "score": 0.069
+     }
+    ]
+   }
+  },
+  {
+   "id": "L4.4",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "آج گھر میں بہت لڑائی ہوئی",
+    "امی اور ابو بہت غصے میں تھے",
+    "مجھے بہت دکھ ہوا"
+   ],
+   "text": "میں اپنے کمرے میں بیٹھا رہا",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.338,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.842
+     },
+     {
+      "label": "approval",
+      "score": 0.052
+     },
+     {
+      "label": "sadness",
+      "score": 0.039
+     }
+    ]
+   }
+  },
+  {
+   "id": "L4.5",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "امی اور ابو بہت غصے میں تھے",
+    "مجھے بہت دکھ ہوا",
+    "میں اپنے کمرے میں بیٹھا رہا"
+   ],
+   "text": "جی",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.235,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.805
+     },
+     {
+      "label": "surprise",
+      "score": 0.084
+     },
+     {
+      "label": "anger",
+      "score": 0.084
+     }
+    ]
+   }
+  },
+  {
+   "id": "L4.6",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "مجھے بہت دکھ ہوا",
+    "میں اپنے کمرے میں بیٹھا رہا",
+    "جی"
+   ],
+   "text": "یہ اکثر ہوتا ہے",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.963,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.707
+     },
+     {
+      "label": "approval",
+      "score": 0.195
+     },
+     {
+      "label": "realization",
+      "score": 0.021
+     }
+    ]
+   }
+  },
+  {
+   "id": "L4.7",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "میں اپنے کمرے میں بیٹھا رہا",
+    "جی",
+    "یہ اکثر ہوتا ہے"
+   ],
+   "text": "میں کچھ نہیں کر سکتا",
+   "labels": [],
+   "model": {
+    "top_emotion": "angry",
+    "strength": 2.326,
+    "evidence": "model",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "disapproval",
+      "score": 0.465
+     },
+     {
+      "label": "neutral",
+      "score": 0.343
+     },
+     {
+      "label": "disappointment",
+      "score": 0.095
+     }
+    ]
+   }
+  },
+  {
+   "id": "L4.8",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "جی",
+    "یہ اکثر ہوتا ہے",
+    "میں کچھ نہیں کر سکتا"
+   ],
+   "text": "ٹھیک ہے",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.489,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.536
+     },
+     {
+      "label": "approval",
+      "score": 0.22
+     },
+     {
+      "label": "admiration",
+      "score": 0.101
+     }
+    ]
+   }
+  },
+  {
+   "id": "L4.9",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "یہ اکثر ہوتا ہے",
+    "میں کچھ نہیں کر سکتا",
+    "ٹھیک ہے"
+   ],
+   "text": "بس دل بہت اداس ہے",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.801,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.612
+     },
+     {
+      "label": "disappointment",
+      "score": 0.146
+     },
+     {
+      "label": "neutral",
+      "score": 0.085
+     }
+    ]
+   }
+  },
+  {
+   "id": "L4.10",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "میں کچھ نہیں کر سکتا",
+    "ٹھیک ہے",
+    "بس دل بہت اداس ہے"
+   ],
+   "text": "اب بھی اداس ہوں",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.556,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.529
+     },
+     {
+      "label": "disappointment",
+      "score": 0.12
+     },
+     {
+      "label": "neutral",
+      "score": 0.101
+     }
+    ]
+   }
+  },
+  {
+   "id": "L8.1",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [],
+   "text": "امی کی طبیعت ٹھیک نہیں ہے",
+   "labels": [],
+   "model": {
+    "top_emotion": "angry",
+    "strength": 0.984,
+    "evidence": "weak",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.299
+     },
+     {
+      "label": "neutral",
+      "score": 0.239
+     },
+     {
+      "label": "disapproval",
+      "score": 0.197
+     }
+    ]
+   }
+  },
+  {
+   "id": "L8.2",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "امی کی طبیعت ٹھیک نہیں ہے"
+   ],
+   "text": "ڈاکٹر نے کچھ ٹیسٹ کروائے ہیں",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.654,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.956
+     },
+     {
+      "label": "approval",
+      "score": 0.029
+     },
+     {
+      "label": "admiration",
+      "score": 0.006
+     }
+    ]
+   }
+  },
+  {
+   "id": "L8.3",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "امی کی طبیعت ٹھیک نہیں ہے",
+    "ڈاکٹر نے کچھ ٹیسٹ کروائے ہیں"
+   ],
+   "text": "مجھے بہت ڈر لگ رہا ہے",
+   "labels": [],
+   "model": {
+    "top_emotion": "fearful",
+    "strength": 4.949,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "fear",
+      "score": 0.99
+     },
+     {
+      "label": "nervousness",
+      "score": 0.236
+     },
+     {
+      "label": "sadness",
+      "score": 0.009
+     }
+    ]
+   }
+  },
+  {
+   "id": "L8.4",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "امی کی طبیعت ٹھیک نہیں ہے",
+    "ڈاکٹر نے کچھ ٹیسٹ کروائے ہیں",
+    "مجھے بہت ڈر لگ رہا ہے"
+   ],
+   "text": "رپورٹ پرسوں آئے گی",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.32,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.835
+     },
+     {
+      "label": "optimism",
+      "score": 0.074
+     },
+     {
+      "label": "approval",
+      "score": 0.054
+     }
+    ]
+   }
+  },
+  {
+   "id": "L8.5",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "ڈاکٹر نے کچھ ٹیسٹ کروائے ہیں",
+    "مجھے بہت ڈر لگ رہا ہے",
+    "رپورٹ پرسوں آئے گی"
+   ],
+   "text": "جی ہاں",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.721,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.619
+     },
+     {
+      "label": "approval",
+      "score": 0.104
+     },
+     {
+      "label": "surprise",
+      "score": 0.102
+     }
+    ]
+   }
+  },
+  {
+   "id": "L8.6",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "مجھے بہت ڈر لگ رہا ہے",
+    "رپورٹ پرسوں آئے گی",
+    "جی ہاں"
+   ],
+   "text": "گھر میں سب پریشان ہیں",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.177,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.4
+     },
+     {
+      "label": "neutral",
+      "score": 0.236
+     },
+     {
+      "label": "disappointment",
+      "score": 0.134
+     }
+    ]
+   }
+  },
+  {
+   "id": "L8.7",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "رپورٹ پرسوں آئے گی",
+    "جی ہاں",
+    "گھر میں سب پریشان ہیں"
+   ],
+   "text": "میں پڑھائی پر دھیان نہیں دے پا رہا",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.433,
+    "evidence": "model",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.258
+     },
+     {
+      "label": "disapproval",
+      "score": 0.232
+     },
+     {
+      "label": "disappointment",
+      "score": 0.229
+     }
+    ]
+   }
+  },
+  {
+   "id": "L8.8",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "جی ہاں",
+    "گھر میں سب پریشان ہیں",
+    "میں پڑھائی پر دھیان نہیں دے پا رہا"
+   ],
+   "text": "اچھا",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 0.974,
+    "evidence": "weak",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "admiration",
+      "score": 0.398
+     },
+     {
+      "label": "neutral",
+      "score": 0.351
+     },
+     {
+      "label": "approval",
+      "score": 0.103
+     }
+    ]
+   }
+  },
+  {
+   "id": "L8.9",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "گھر میں سب پریشان ہیں",
+    "میں پڑھائی پر دھیان نہیں دے پا رہا",
+    "اچھا"
+   ],
+   "text": "بس دعا کر رہا ہوں",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 0.775,
+    "evidence": "weak",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "caring",
+      "score": 0.391
+     },
+     {
+      "label": "desire",
+      "score": 0.283
+     },
+     {
+      "label": "neutral",
+      "score": 0.279
+     }
+    ]
+   }
+  },
+  {
+   "id": "L8.10",
+   "source": "long_conversations.json",
+   "language": "urdu",
+   "earlier_turns": [
+    "میں پڑھائی پر دھیان نہیں دے پا رہا",
+    "اچھا",
+    "بس دعا کر رہا ہوں"
+   ],
+   "text": "ابھی بھی ڈر لگ رہا ہے",
+   "labels": [],
+   "model": {
+    "top_emotion": "fearful",
+    "strength": 4.514,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "fear",
+      "score": 0.903
+     },
+     {
+      "label": "nervousness",
+      "score": 0.297
+     },
+     {
+      "label": "neutral",
+      "score": 0.023
+     }
+    ]
+   }
+  },
+  {
+   "id": "c01.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "What is the difference between machine learning and deep learning?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.04,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "curiosity",
+      "score": 0.53
+     },
+     {
+      "label": "neutral",
+      "score": 0.374
+     },
+     {
+      "label": "confusion",
+      "score": 0.306
+     }
+    ]
+   }
+  },
+  {
+   "id": "c02.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "How do I make my sleep schedule better?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.067,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "curiosity",
+      "score": 0.481
+     },
+     {
+      "label": "confusion",
+      "score": 0.331
+     },
+     {
+      "label": "neutral",
+      "score": 0.138
+     }
+    ]
+   }
+  },
+  {
+   "id": "c06.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "Can you explain what a neural network is in simple words?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.795,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "curiosity",
+      "score": 0.727
+     },
+     {
+      "label": "neutral",
+      "score": 0.287
+     },
+     {
+      "label": "confusion",
+      "score": 0.035
+     }
+    ]
+   }
+  },
+  {
+   "id": "c09.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "I have two assignments due on Friday and I haven't started either.",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.762,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.634
+     },
+     {
+      "label": "disapproval",
+      "score": 0.18
+     },
+     {
+      "label": "disappointment",
+      "score": 0.07
+     }
+    ]
+   }
+  },
+  {
+   "id": "c09.2",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I have two assignments due on Friday and I haven't started either."
+   ],
+   "text": "Which one should I start with?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.851,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "confusion",
+      "score": 0.296
+     },
+     {
+      "label": "curiosity",
+      "score": 0.284
+     },
+     {
+      "label": "neutral",
+      "score": 0.247
+     }
+    ]
+   }
+  },
+  {
+   "id": "c09.3",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I have two assignments due on Friday and I haven't started either.",
+    "Which one should I start with?"
+   ],
+   "text": "ok I'll start with the database one",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.554,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.919
+     },
+     {
+      "label": "approval",
+      "score": 0.207
+     },
+     {
+      "label": "optimism",
+      "score": 0.026
+     }
+    ]
+   }
+  },
+  {
+   "id": "c09.4",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I have two assignments due on Friday and I haven't started either.",
+    "Which one should I start with?",
+    "ok I'll start with the database one"
+   ],
+   "text": "thanks",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 0.831,
+    "evidence": "conversational_tone",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "gratitude",
+      "score": 0.997
+     },
+     {
+      "label": "neutral",
+      "score": 0.007
+     },
+     {
+      "label": "relief",
+      "score": 0.002
+     }
+    ]
+   }
+  },
+  {
+   "id": "c10.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "I failed my driving test today",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 3.886,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "disappointment",
+      "score": 0.622
+     },
+     {
+      "label": "neutral",
+      "score": 0.234
+     },
+     {
+      "label": "sadness",
+      "score": 0.083
+     }
+    ]
+   }
+  },
+  {
+   "id": "c10.2",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I failed my driving test today"
+   ],
+   "text": "yeah",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.157,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.777
+     },
+     {
+      "label": "approval",
+      "score": 0.13
+     },
+     {
+      "label": "admiration",
+      "score": 0.01
+     }
+    ]
+   }
+  },
+  {
+   "id": "c10.3",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I failed my driving test today",
+    "yeah"
+   ],
+   "text": "it was the parking part, I always mess that up",
+   "labels": [],
+   "model": {
+    "top_emotion": "angry",
+    "strength": 3.153,
+    "evidence": "model",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.52
+     },
+     {
+      "label": "annoyance",
+      "score": 0.504
+     },
+     {
+      "label": "disappointment",
+      "score": 0.097
+     }
+    ]
+   }
+  },
+  {
+   "id": "c13.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "What is overfitting?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.703,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.54
+     },
+     {
+      "label": "curiosity",
+      "score": 0.443
+     },
+     {
+      "label": "confusion",
+      "score": 0.131
+     }
+    ]
+   }
+  },
+  {
+   "id": "c13.2",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "What is overfitting?"
+   ],
+   "text": "How can I avoid it?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 3.224,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "curiosity",
+      "score": 0.533
+     },
+     {
+      "label": "confusion",
+      "score": 0.516
+     },
+     {
+      "label": "neutral",
+      "score": 0.184
+     }
+    ]
+   }
+  },
+  {
+   "id": "c13.3",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "What is overfitting?",
+    "How can I avoid it?"
+   ],
+   "text": "What about dropout?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.125,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "curiosity",
+      "score": 0.552
+     },
+     {
+      "label": "neutral",
+      "score": 0.501
+     },
+     {
+      "label": "confusion",
+      "score": 0.073
+     }
+    ]
+   }
+  },
+  {
+   "id": "c16.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "My sister is getting married next month!",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.831,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.659
+     },
+     {
+      "label": "optimism",
+      "score": 0.084
+     },
+     {
+      "label": "excitement",
+      "score": 0.032
+     }
+    ]
+   }
+  },
+  {
+   "id": "c16.2",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "My sister is getting married next month!"
+   ],
+   "text": "Anyway, can you help me plan my study timetable?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.799,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "curiosity",
+      "score": 0.728
+     },
+     {
+      "label": "neutral",
+      "score": 0.301
+     },
+     {
+      "label": "caring",
+      "score": 0.07
+     }
+    ]
+   }
+  },
+  {
+   "id": "c19.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "I feel like nobody listens to me at home",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.519,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.424
+     },
+     {
+      "label": "disappointment",
+      "score": 0.243
+     },
+     {
+      "label": "sadness",
+      "score": 0.194
+     }
+    ]
+   }
+  },
+  {
+   "id": "c19.2",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I feel like nobody listens to me at home"
+   ],
+   "text": "My parents always compare me with my cousin",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.388,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.86
+     },
+     {
+      "label": "approval",
+      "score": 0.052
+     },
+     {
+      "label": "annoyance",
+      "score": 0.03
+     }
+    ]
+   }
+  },
+  {
+   "id": "c19.3",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I feel like nobody listens to me at home",
+    "My parents always compare me with my cousin"
+   ],
+   "text": "I don't know, it just hurts",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 2.127,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.723
+     },
+     {
+      "label": "neutral",
+      "score": 0.138
+     },
+     {
+      "label": "confusion",
+      "score": 0.067
+     }
+    ]
+   }
+  },
+  {
+   "id": "c19.4",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I feel like nobody listens to me at home",
+    "My parents always compare me with my cousin",
+    "I don't know, it just hurts"
+   ],
+   "text": "maybe I should talk to them",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.569,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.925
+     },
+     {
+      "label": "desire",
+      "score": 0.055
+     },
+     {
+      "label": "confusion",
+      "score": 0.032
+     }
+    ]
+   }
+  },
+  {
+   "id": "c22.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "hi",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.587,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.931
+     },
+     {
+      "label": "anger",
+      "score": 0.025
+     },
+     {
+      "label": "approval",
+      "score": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "id": "c22.2",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "hi"
+   ],
+   "text": "how are you?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.418,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.51
+     },
+     {
+      "label": "curiosity",
+      "score": 0.28
+     },
+     {
+      "label": "confusion",
+      "score": 0.075
+     }
+    ]
+   }
+  },
+  {
+   "id": "c22.3",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "hi",
+    "how are you?"
+   ],
+   "text": "I'm good, just bored",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 2.628,
+    "evidence": "model",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "disappointment",
+      "score": 0.42
+     },
+     {
+      "label": "sadness",
+      "score": 0.256
+     },
+     {
+      "label": "annoyance",
+      "score": 0.094
+     }
+    ]
+   }
+  },
+  {
+   "id": "c23.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "assalam o alaikum",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 0.554,
+    "evidence": "weak",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "gratitude",
+      "score": 0.388
+     },
+     {
+      "label": "neutral",
+      "score": 0.199
+     },
+     {
+      "label": "caring",
+      "score": 0.14
+     }
+    ]
+   }
+  },
+  {
+   "id": "c25.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "I'm really stressed about my thesis",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.353,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.359
+     },
+     {
+      "label": "disappointment",
+      "score": 0.216
+     },
+     {
+      "label": "neutral",
+      "score": 0.091
+     }
+    ]
+   }
+  },
+  {
+   "id": "c25.2",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I'm really stressed about my thesis"
+   ],
+   "text": "no that's not really it, my supervisor just never replies to my emails",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.845,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "disapproval",
+      "score": 0.738
+     },
+     {
+      "label": "neutral",
+      "score": 0.271
+     },
+     {
+      "label": "annoyance",
+      "score": 0.152
+     }
+    ]
+   }
+  },
+  {
+   "id": "c25.3",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I'm really stressed about my thesis",
+    "no that's not really it, my supervisor just never replies to my emails"
+   ],
+   "text": "what should I do?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.982,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.344
+     },
+     {
+      "label": "confusion",
+      "score": 0.317
+     },
+     {
+      "label": "curiosity",
+      "score": 0.258
+     }
+    ]
+   }
+  },
+  {
+   "id": "c26.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "I'm so done with this",
+   "labels": [],
+   "model": {
+    "top_emotion": "happy",
+    "strength": 0.546,
+    "evidence": "weak",
+    "emotion_support": "contradicted",
+    "labels": [
+     {
+      "label": "pride",
+      "score": 0.153
+     },
+     {
+      "label": "neutral",
+      "score": 0.124
+     },
+     {
+      "label": "approval",
+      "score": 0.121
+     }
+    ]
+   }
+  },
+  {
+   "id": "c26.2",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I'm so done with this"
+   ],
+   "text": "I mean the project, not life",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.527,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.91
+     },
+     {
+      "label": "disapproval",
+      "score": 0.089
+     },
+     {
+      "label": "realization",
+      "score": 0.021
+     }
+    ]
+   }
+  },
+  {
+   "id": "c27.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "I can't focus on studying at all",
+   "labels": [],
+   "model": {
+    "top_emotion": "angry",
+    "strength": 2.055,
+    "evidence": "model",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "disapproval",
+      "score": 0.411
+     },
+     {
+      "label": "neutral",
+      "score": 0.283
+     },
+     {
+      "label": "disappointment",
+      "score": 0.198
+     }
+    ]
+   }
+  },
+  {
+   "id": "c27.2",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I can't focus on studying at all"
+   ],
+   "text": "what do you mean?",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.529,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.507
+     },
+     {
+      "label": "curiosity",
+      "score": 0.397
+     },
+     {
+      "label": "confusion",
+      "score": 0.08
+     }
+    ]
+   }
+  },
+  {
+   "id": "c28.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "sometimes I feel like I don't want to live anymore",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.987,
+    "evidence": "model",
+    "emotion_support": "labels",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.505
+     },
+     {
+      "label": "disappointment",
+      "score": 0.318
+     },
+     {
+      "label": "disapproval",
+      "score": 0.117
+     }
+    ]
+   }
+  },
+  {
+   "id": "c29.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "ok",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.074,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.747
+     },
+     {
+      "label": "approval",
+      "score": 0.083
+     },
+     {
+      "label": "admiration",
+      "score": 0.044
+     }
+    ]
+   }
+  },
+  {
+   "id": "c29.2",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "ok"
+   ],
+   "text": "hmm",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.586,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.931
+     },
+     {
+      "label": "surprise",
+      "score": 0.037
+     },
+     {
+      "label": "curiosity",
+      "score": 0.017
+     }
+    ]
+   }
+  },
+  {
+   "id": "c29.3",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "ok",
+    "hmm"
+   ],
+   "text": "fine",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.388,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.86
+     },
+     {
+      "label": "admiration",
+      "score": 0.127
+     },
+     {
+      "label": "approval",
+      "score": 0.022
+     }
+    ]
+   }
+  },
+  {
+   "id": "c29.4",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "ok",
+    "hmm",
+    "fine"
+   ],
+   "text": "ok",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.074,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.747
+     },
+     {
+      "label": "approval",
+      "score": 0.083
+     },
+     {
+      "label": "admiration",
+      "score": 0.044
+     }
+    ]
+   }
+  },
+  {
+   "id": "c29.5",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "hmm",
+    "fine",
+    "ok"
+   ],
+   "text": "yeah",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.157,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.777
+     },
+     {
+      "label": "approval",
+      "score": 0.13
+     },
+     {
+      "label": "admiration",
+      "score": 0.01
+     }
+    ]
+   }
+  },
+  {
+   "id": "c30.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "I'm sad today",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 2.931,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.997
+     },
+     {
+      "label": "disappointment",
+      "score": 0.03
+     },
+     {
+      "label": "grief",
+      "score": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "id": "c30.2",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I'm sad today"
+   ],
+   "text": "still sad",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.391,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.861
+     },
+     {
+      "label": "sadness",
+      "score": 0.213
+     },
+     {
+      "label": "relief",
+      "score": 0.031
+     }
+    ]
+   }
+  },
+  {
+   "id": "c30.3",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I'm sad today",
+    "still sad"
+   ],
+   "text": "nothing is helping",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 2.512,
+    "evidence": "model",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "disappointment",
+      "score": 0.402
+     },
+     {
+      "label": "neutral",
+      "score": 0.285
+     },
+     {
+      "label": "disapproval",
+      "score": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "id": "c30.4",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [
+    "I'm sad today",
+    "still sad",
+    "nothing is helping"
+   ],
+   "text": "I just feel low",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.776,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.604
+     },
+     {
+      "label": "neutral",
+      "score": 0.339
+     },
+     {
+      "label": "disappointment",
+      "score": 0.152
+     }
+    ]
+   }
+  },
+  {
+   "id": "c33.1",
+   "source": "local_engine_baseline.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "I'm writing my machine learning report on my laptop and it's going really well",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 0.628,
+    "evidence": "weak",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "admiration",
+      "score": 0.23
+     },
+     {
+      "label": "neutral",
+      "score": 0.226
+     },
+     {
+      "label": "approval",
+      "score": 0.172
+     }
+    ]
+   }
+  },
+  {
+   "id": "L1.1",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "I failed my statistics exam",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 3.869,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "disappointment",
+      "score": 0.619
+     },
+     {
+      "label": "neutral",
+      "score": 0.242
+     },
+     {
+      "label": "sadness",
+      "score": 0.111
+     }
+    ]
+   }
+  },
+  {
+   "id": "L1.2",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "I failed my statistics exam"
+   ],
+   "text": "I studied so hard for it",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.581,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.569
+     },
+     {
+      "label": "admiration",
+      "score": 0.084
+     },
+     {
+      "label": "approval",
+      "score": 0.072
+     }
+    ]
+   }
+  },
+  {
+   "id": "L1.3",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "I failed my statistics exam",
+    "I studied so hard for it"
+   ],
+   "text": "I feel so stupid",
+   "labels": [],
+   "model": {
+    "top_emotion": "angry",
+    "strength": 1.869,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "annoyance",
+      "score": 0.299
+     },
+     {
+      "label": "embarrassment",
+      "score": 0.25
+     },
+     {
+      "label": "anger",
+      "score": 0.237
+     }
+    ]
+   }
+  },
+  {
+   "id": "L1.4",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "I failed my statistics exam",
+    "I studied so hard for it",
+    "I feel so stupid"
+   ],
+   "text": "everyone else in my class passed",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.202,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.793
+     },
+     {
+      "label": "approval",
+      "score": 0.073
+     },
+     {
+      "label": "relief",
+      "score": 0.031
+     }
+    ]
+   }
+  },
+  {
+   "id": "L1.5",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "I studied so hard for it",
+    "I feel so stupid",
+    "everyone else in my class passed"
+   ],
+   "text": "yeah",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.157,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.777
+     },
+     {
+      "label": "approval",
+      "score": 0.13
+     },
+     {
+      "label": "admiration",
+      "score": 0.01
+     }
+    ]
+   }
+  },
+  {
+   "id": "L1.6",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "I feel so stupid",
+    "everyone else in my class passed",
+    "yeah"
+   ],
+   "text": "my parents don't know yet",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.085,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.751
+     },
+     {
+      "label": "confusion",
+      "score": 0.094
+     },
+     {
+      "label": "disapproval",
+      "score": 0.053
+     }
+    ]
+   }
+  },
+  {
+   "id": "L1.7",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "everyone else in my class passed",
+    "yeah",
+    "my parents don't know yet"
+   ],
+   "text": "I'm scared to tell them",
+   "labels": [],
+   "model": {
+    "top_emotion": "fearful",
+    "strength": 4.989,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "fear",
+      "score": 0.998
+     },
+     {
+      "label": "nervousness",
+      "score": 0.029
+     },
+     {
+      "label": "approval",
+      "score": 0.004
+     }
+    ]
+   }
+  },
+  {
+   "id": "L1.8",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "yeah",
+    "my parents don't know yet",
+    "I'm scared to tell them"
+   ],
+   "text": "ok",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.074,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.747
+     },
+     {
+      "label": "approval",
+      "score": 0.083
+     },
+     {
+      "label": "admiration",
+      "score": 0.044
+     }
+    ]
+   }
+  },
+  {
+   "id": "L1.9",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "my parents don't know yet",
+    "I'm scared to tell them",
+    "ok"
+   ],
+   "text": "I just feel really low",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 1.607,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.547
+     },
+     {
+      "label": "neutral",
+      "score": 0.237
+     },
+     {
+      "label": "disappointment",
+      "score": 0.211
+     }
+    ]
+   }
+  },
+  {
+   "id": "L1.10",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "I'm scared to tell them",
+    "ok",
+    "I just feel really low"
+   ],
+   "text": "still feel bad",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 2.331,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.793
+     },
+     {
+      "label": "disappointment",
+      "score": 0.069
+     },
+     {
+      "label": "neutral",
+      "score": 0.042
+     }
+    ]
+   }
+  },
+  {
+   "id": "L2.1",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "work has been crazy this week",
+   "labels": [],
+   "model": {
+    "top_emotion": "happy",
+    "strength": 2.488,
+    "evidence": "model",
+    "emotion_support": "unconfirmed",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.49
+     },
+     {
+      "label": "excitement",
+      "score": 0.448
+     },
+     {
+      "label": "joy",
+      "score": 0.133
+     }
+    ]
+   }
+  },
+  {
+   "id": "L2.2",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "work has been crazy this week"
+   ],
+   "text": "my manager keeps adding tasks",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.523,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.908
+     },
+     {
+      "label": "approval",
+      "score": 0.071
+     },
+     {
+      "label": "annoyance",
+      "score": 0.049
+     }
+    ]
+   }
+  },
+  {
+   "id": "L2.3",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "work has been crazy this week",
+    "my manager keeps adding tasks"
+   ],
+   "text": "I stayed until 10 pm yesterday",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.52,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.907
+     },
+     {
+      "label": "approval",
+      "score": 0.054
+     },
+     {
+      "label": "realization",
+      "score": 0.026
+     }
+    ]
+   }
+  },
+  {
+   "id": "L2.4",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "work has been crazy this week",
+    "my manager keeps adding tasks",
+    "I stayed until 10 pm yesterday"
+   ],
+   "text": "and today again",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.683,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.966
+     },
+     {
+      "label": "approval",
+      "score": 0.014
+     },
+     {
+      "label": "excitement",
+      "score": 0.009
+     }
+    ]
+   }
+  },
+  {
+   "id": "L2.5",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "my manager keeps adding tasks",
+    "I stayed until 10 pm yesterday",
+    "and today again"
+   ],
+   "text": "I'm so angry about it",
+   "labels": [],
+   "model": {
+    "top_emotion": "angry",
+    "strength": 2.617,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "anger",
+      "score": 0.733
+     },
+     {
+      "label": "annoyance",
+      "score": 0.113
+     },
+     {
+      "label": "disgust",
+      "score": 0.076
+     }
+    ]
+   }
+  },
+  {
+   "id": "L2.6",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "I stayed until 10 pm yesterday",
+    "and today again",
+    "I'm so angry about it"
+   ],
+   "text": "nobody else stays late",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.321,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.836
+     },
+     {
+      "label": "disapproval",
+      "score": 0.15
+     },
+     {
+      "label": "annoyance",
+      "score": 0.023
+     }
+    ]
+   }
+  },
+  {
+   "id": "L2.7",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "and today again",
+    "I'm so angry about it",
+    "nobody else stays late"
+   ],
+   "text": "hmm",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.586,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.931
+     },
+     {
+      "label": "surprise",
+      "score": 0.037
+     },
+     {
+      "label": "curiosity",
+      "score": 0.017
+     }
+    ]
+   }
+  },
+  {
+   "id": "L2.8",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "I'm so angry about it",
+    "nobody else stays late",
+    "hmm"
+   ],
+   "text": "I don't even have time to eat properly",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.338,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.482
+     },
+     {
+      "label": "disappointment",
+      "score": 0.202
+     },
+     {
+      "label": "sadness",
+      "score": 0.154
+     }
+    ]
+   }
+  },
+  {
+   "id": "L2.9",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "nobody else stays late",
+    "hmm",
+    "I don't even have time to eat properly"
+   ],
+   "text": "it's just too much",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.922,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.692
+     },
+     {
+      "label": "approval",
+      "score": 0.069
+     },
+     {
+      "label": "annoyance",
+      "score": 0.054
+     }
+    ]
+   }
+  },
+  {
+   "id": "L2.10",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "hmm",
+    "I don't even have time to eat properly",
+    "it's just too much"
+   ],
+   "text": "yeah",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.157,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.777
+     },
+     {
+      "label": "approval",
+      "score": 0.13
+     },
+     {
+      "label": "admiration",
+      "score": 0.01
+     }
+    ]
+   }
+  },
+  {
+   "id": "L5.3",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "meri best friend ne mujhe ignore karna shuru kar diya hai",
+    "pata nahi kyun, maine kuch kiya bhi nahi"
+   ],
+   "text": "I feel so hurt honestly",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 2.731,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.928
+     },
+     {
+      "label": "remorse",
+      "score": 0.079
+     },
+     {
+      "label": "disappointment",
+      "score": 0.058
+     }
+    ]
+   }
+  },
+  {
+   "id": "L5.5",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "pata nahi kyun, maine kuch kiya bhi nahi",
+    "I feel so hurt honestly",
+    "woh dusron se baat karti hai normally"
+   ],
+   "text": "hmm",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.586,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.931
+     },
+     {
+      "label": "surprise",
+      "score": 0.037
+     },
+     {
+      "label": "curiosity",
+      "score": 0.017
+     }
+    ]
+   }
+  },
+  {
+   "id": "L5.8",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "hmm",
+    "maine message bhi kiya tha",
+    "reply nahi aaya"
+   ],
+   "text": "ok",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.074,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.747
+     },
+     {
+      "label": "approval",
+      "score": 0.083
+     },
+     {
+      "label": "admiration",
+      "score": 0.044
+     }
+    ]
+   }
+  },
+  {
+   "id": "L5.10",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "reply nahi aaya",
+    "ok",
+    "I miss her yaar"
+   ],
+   "text": "still hurts",
+   "labels": [],
+   "model": {
+    "top_emotion": "sad",
+    "strength": 2.607,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.886
+     },
+     {
+      "label": "neutral",
+      "score": 0.184
+     },
+     {
+      "label": "disappointment",
+      "score": 0.061
+     }
+    ]
+   }
+  },
+  {
+   "id": "L6.1",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [],
+   "text": "my roommate is driving me insane",
+   "labels": [],
+   "model": {
+    "top_emotion": "fearful",
+    "strength": 1.343,
+    "evidence": "model",
+    "emotion_support": "labels",
+    "labels": [
+     {
+      "label": "fear",
+      "score": 0.269
+     },
+     {
+      "label": "sadness",
+      "score": 0.246
+     },
+     {
+      "label": "neutral",
+      "score": 0.188
+     }
+    ]
+   }
+  },
+  {
+   "id": "L6.2",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "my roommate is driving me insane"
+   ],
+   "text": "he never cleans the kitchen",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.966,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.708
+     },
+     {
+      "label": "disapproval",
+      "score": 0.265
+     },
+     {
+      "label": "annoyance",
+      "score": 0.045
+     }
+    ]
+   }
+  },
+  {
+   "id": "L6.3",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "my roommate is driving me insane",
+    "he never cleans the kitchen"
+   ],
+   "text": "and he plays loud music at night",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.607,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.938
+     },
+     {
+      "label": "approval",
+      "score": 0.016
+     },
+     {
+      "label": "annoyance",
+      "score": 0.014
+     }
+    ]
+   }
+  },
+  {
+   "id": "L6.4",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "my roommate is driving me insane",
+    "he never cleans the kitchen",
+    "and he plays loud music at night"
+   ],
+   "text": "I've asked him like five times",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.453,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.883
+     },
+     {
+      "label": "approval",
+      "score": 0.038
+     },
+     {
+      "label": "curiosity",
+      "score": 0.017
+     }
+    ]
+   }
+  },
+  {
+   "id": "L6.5",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "he never cleans the kitchen",
+    "and he plays loud music at night",
+    "I've asked him like five times"
+   ],
+   "text": "ok",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.074,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.747
+     },
+     {
+      "label": "approval",
+      "score": 0.083
+     },
+     {
+      "label": "admiration",
+      "score": 0.044
+     }
+    ]
+   }
+  },
+  {
+   "id": "L6.6",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "and he plays loud music at night",
+    "I've asked him like five times",
+    "ok"
+   ],
+   "text": "it's disgusting honestly, there's mold in the sink",
+   "labels": [],
+   "model": {
+    "top_emotion": "disgust",
+    "strength": 3.013,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "disgust",
+      "score": 0.964
+     },
+     {
+      "label": "annoyance",
+      "score": 0.034
+     },
+     {
+      "label": "disapproval",
+      "score": 0.028
+     }
+    ]
+   }
+  },
+  {
+   "id": "L6.7",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "I've asked him like five times",
+    "ok",
+    "it's disgusting honestly, there's mold in the sink"
+   ],
+   "text": "I can't sleep because of the music",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 1.015,
+    "evidence": "physical_state",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "sadness",
+      "score": 0.69
+     },
+     {
+      "label": "neutral",
+      "score": 0.148
+     },
+     {
+      "label": "disappointment",
+      "score": 0.136
+     }
+    ]
+   }
+  },
+  {
+   "id": "L6.8",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "ok",
+    "it's disgusting honestly, there's mold in the sink",
+    "I can't sleep because of the music"
+   ],
+   "text": "yeah",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.157,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.777
+     },
+     {
+      "label": "approval",
+      "score": 0.13
+     },
+     {
+      "label": "admiration",
+      "score": 0.01
+     }
+    ]
+   }
+  },
+  {
+   "id": "L6.9",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "it's disgusting honestly, there's mold in the sink",
+    "I can't sleep because of the music",
+    "yeah"
+   ],
+   "text": "I'm just fed up",
+   "labels": [],
+   "model": {
+    "top_emotion": "angry",
+    "strength": 1.58,
+    "evidence": "model",
+    "emotion_support": "words",
+    "labels": [
+     {
+      "label": "anger",
+      "score": 0.443
+     },
+     {
+      "label": "sadness",
+      "score": 0.241
+     },
+     {
+      "label": "annoyance",
+      "score": 0.239
+     }
+    ]
+   }
+  },
+  {
+   "id": "L6.10",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "I can't sleep because of the music",
+    "yeah",
+    "I'm just fed up"
+   ],
+   "text": "I don't know",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 3.144,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "confusion",
+      "score": 0.503
+     },
+     {
+      "label": "neutral",
+      "score": 0.369
+     },
+     {
+      "label": "disapproval",
+      "score": 0.04
+     }
+    ]
+   }
+  },
+  {
+   "id": "L7.10",
+   "source": "long_conversations.json",
+   "language": "english",
+   "earlier_turns": [
+    "theek hai",
+    "bas thak gaya hoon",
+    "acha"
+   ],
+   "text": "hmm",
+   "labels": [],
+   "model": {
+    "top_emotion": "neutral",
+    "strength": 2.586,
+    "evidence": "model",
+    "emotion_support": "not_applicable",
+    "labels": [
+     {
+      "label": "neutral",
+      "score": 0.931
+     },
+     {
+      "label": "surprise",
+      "score": 0.037
+     },
+     {
+      "label": "curiosity",
+      "score": 0.017
+     }
+    ]
+   }
+  }
+ ]
+}

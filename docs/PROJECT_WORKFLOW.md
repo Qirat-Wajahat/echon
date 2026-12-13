@@ -13,7 +13,7 @@ ECHON has two user input routes: recorded speech and typed text. They converge a
 7. **Analyze the text.** The language handler splits text into clauses and identifies English, Urdu script, Roman Urdu, or supported code-switching. Urdu is normalized; known Roman Urdu words may be transliterated for classifier input only. The pretrained text model's labels are grouped into ECHON's six emotion categories. Unsupported text does not enter the classifier.
 8. **Fuse signals.** Available audio and text scores are normalized. The base audio weight is 0.60 and the text weight is 0.40; audio's weight is multiplied by its reliability, then available weights are normalized. If audio is unavailable, text is used alone.
 9. **Interpret differences.** A separate layer checks whether different top labels imply a meaningful valence difference. It requires reliable audio and sufficiently strong text evidence, and uses prior response strategies to avoid repeatedly raising a difference.
-10. **Choose and write a reply.** The local planner handles crisis language first, then intent, emotion, topic, and conversation history. It selects a phrase-bank reply. If Groq is enabled and allowed, the service may phrase the reply from structured analysis; script, length, and emptiness checks gate acceptance. Otherwise the local reply is returned.
+10. **Interpret the conversation move and choose a reply.** `ml/dialogue.py` identifies the conversational act and relation to prior turns; `ml/conversation_intent.py` identifies the user's immediate intent; `ml/dialogue_state.py` tracks topic and conversational state. The local planner handles crisis language first, then intent, emotion, topic, advice, and conversation history. It may use `ml/advice_library.py` for curated advice and avoids immediately repeating replies. If Groq is enabled and allowed, the service may phrase the reply from structured analysis; script, length, and emptiness checks gate acceptance. Otherwise the local reply is returned.
 11. **Return results.** The API responds with transcript/language diagnostics, audio and text emotion scores, fusion diagnostics, disagreement interpretation, response text, strategy, and response source. The UI displays the transcript and analysis and stores the conversation in browser storage.
 
 ### Audio path diagram
@@ -46,7 +46,7 @@ flowchart TD
 3. The text pipeline identifies the language and clauses. Devanagari is unsupported; English, Urdu script, Roman Urdu, and supported English–Urdu mixes are accepted.
 4. For supported input, the text classifier produces the text-emotion scores. Typed input has no transcript, audio score, or audio-quality assessment.
 5. The common fusion interface receives no audio scores and uses text alone. The disagreement layer therefore cannot infer a voice/text difference.
-6. The same response planner examines language, text, intent, emotion, and prior turns. Groq may phrase the plan if configured; otherwise the local response is returned.
+6. The dialogue, intent, and state modules classify the turn and track its topic or relation to earlier turns. The same response planner then examines language, text, emotion, intent, advice, and prior turns. Groq may phrase the plan if configured; otherwise the local response is returned.
 7. The frontend stores the user's message and reply in browser `localStorage` and includes eligible earlier turns in later requests.
 
 ```mermaid

@@ -1,0 +1,1014 @@
+{
+ "_about": "Manual ratings for ml/data/eval/local_engine_baseline.json, keyed by turn id; each turn holds a list of rated replies (one per engine version that produced a different reply). Each rating applies only to the exact reply text stored with it; when the engine's reply changes, the turn is reported as unrated. score: 2 = does what the message needs and fits its content, 1 = right kind of reply but generic or slightly off, 0 = need unmet or reply shows a misreading. misread: reply implies a wrong understanding. context (turns that need earlier context): yes / partial / no. Rater: assessor (single, not blind).",
+ "ratings": {
+  "c01.1": [
+   {
+    "reply": "That's a good question. I can't look things up right now, but I'm happy to think it through with you. What do you already know about it?",
+    "score": 0,
+    "misread": false,
+    "note": "answerable question deflected"
+   },
+   {
+    "reply": "I can't look up information about the difference between machine learning and deep learning right now, so I can't give you a reliable answer. If you tell me what you already know, we can think it through together.",
+    "score": 0,
+    "misread": false,
+    "note": "names the subject but still cannot answer (R4)"
+   }
+  ],
+  "c02.1": [
+   {
+    "reply": "Let's work out the next steps together. A good start is to pin down what exactly needs to change, then pick one small action for today. What do you know so far?",
+    "score": 1,
+    "misread": false,
+    "note": "generic advice, nothing about sleep"
+   },
+   {
+    "reply": "Let's work out the next steps regarding your sleep schedule together. A good start is to pin down what exactly needs to change, then pick one small action for today. What do you know so far?",
+    "score": 1,
+    "misread": false,
+    "note": "right kind, names the topic, still generic advice"
+   },
+   {
+    "reply": "A few things help most people sleep better: wake up at the same time every day, even after a bad night; put screens away for the last half hour; avoid tea, coffee and energy drinks after the afternoon; and if you're awake for more than about 20 minutes, get up and do something calm until you feel sleepy. If it goes on for weeks, it's worth seeing a doctor. Which of these feels hardest for you?",
+    "score": 2,
+    "misread": false,
+    "note": "concrete sleep advice"
+   }
+  ],
+  "c03.1": [
+   {
+    "reply": "ٹھیک ہے، بات سمجھ آ گئی۔ آپ کے ذہن میں کیا چل رہا ہے؟",
+    "score": 0,
+    "misread": true,
+    "note": "Urdu question not recognised (؟ stripped)"
+   },
+   {
+    "reply": "اچھا سوال ہے۔ میں ابھی معلومات تلاش نہیں کر سکتا، لیکن ہم مل کر سوچ سکتے ہیں۔ آپ کو اس بارے میں پہلے سے کیا معلوم ہے؟",
+    "score": 0,
+    "misread": false,
+    "note": "recognised as a question now, but answerable question deflected"
+   }
+  ],
+  "c04.1": [
+   {
+    "reply": "Acha sawal hai. Main abhi maloomat talash nahi kar sakta, lekin hum mil kar soch sakte hain. Aap ko is baare mein pehle se kya maloom hai?",
+    "score": 1,
+    "misread": false,
+    "note": "honest that it cannot look up weather, odd follow-up question"
+   }
+  ],
+  "c05.1": [
+   {
+    "reply": "Aayein mil kar agle qadam sochte hain. Pehle yeh tay karein ke asal mein kya badalna hai, phir aaj ke liye ek chhota qadam chunein. Ab tak aap ko kya maloom hai?",
+    "score": 0,
+    "misread": false,
+    "note": "how-to coding question gets life-advice template"
+   },
+   {
+    "reply": "Acha sawal hai. Main abhi maloomat talash nahi kar sakta, lekin hum mil kar soch sakte hain. Aap ko is baare mein pehle se kya maloom hai?",
+    "score": 0,
+    "misread": false,
+    "note": "no longer life advice; says it can't look it up, question still unanswered (R4)"
+   }
+  ],
+  "c06.1": [
+   {
+    "reply": "That's a good question. I can't look things up right now, but I'm happy to think it through with you. What do you already know about it?",
+    "score": 0,
+    "misread": false,
+    "note": "answerable question deflected"
+   }
+  ],
+  "c07.1": [
+   {
+    "reply": "لگتا ہے جسم کو آرام چاہیے۔",
+    "score": 0,
+    "misread": true,
+    "note": "advice request read as information; only 'body needs rest'"
+   },
+   {
+    "reply": "اچھا سوال ہے۔ میں ابھی معلومات تلاش نہیں کر سکتا، لیکن ہم مل کر سوچ سکتے ہیں۔ آپ کو اس بارے میں پہلے سے کیا معلوم ہے؟",
+    "score": 0,
+    "misread": true,
+    "note": "advice request ('what should I do') treated as a lookup question"
+   },
+   {
+    "reply": "زیادہ تر لوگوں کو ان باتوں سے بہتر نیند آتی ہے: روز ایک ہی وقت پر اٹھیں، چاہے رات خراب گزری ہو؛ سونے سے آدھا گھنٹہ پہلے فون اور اسکرین رکھ دیں؛ دوپہر کے بعد چائے، کافی اور انرجی ڈرنک سے بچیں؛ اور اگر بیس منٹ تک نیند نہ آئے تو اٹھ کر کوئی پرسکون کام کریں جب تک نیند نہ آنے لگے۔ اگر یہ ہفتوں چلے تو ڈاکٹر کو دکھانا بہتر ہے۔ ان میں سے سب سے مشکل کیا لگتا ہے؟",
+    "score": 2,
+    "misread": false,
+    "note": "Urdu advice request now gets Urdu sleep advice"
+   }
+  ],
+  "c08.1": [
+   {
+    "reply": "Yeh baat fikr wali lagti hai. Aayein mil kar agle qadam sochte hain. Pehle yeh tay karein ke asal mein kya badalna hai, phir aaj ke liye ek chhota qadam chunein. Ab tak aap ko kya maloom hai?",
+    "score": 1,
+    "misread": false,
+    "note": "reflects worry, then generic advice"
+   },
+   {
+    "reply": "Yeh baat fikr wali lagti hai. Aayein sochte hain ke aap ke presentation ke baare mein kya kiya ja sakta hai. Pehle yeh tay karein ke asal mein kya badalna hai, phir aaj ke liye ek chhota qadam chunein. Ab tak aap ne kya aazmaya hai?",
+    "score": 1,
+    "misread": false,
+    "note": "reflects worry, names the presentation, generic advice"
+   },
+   {
+    "reply": "Yeh baat fikr wali lagti hai. Presentation ki ghabrahat ke liye: ise do teen baar bol kar dohrayein, ho sake to ek baar kisi ke saamne; pehle tees second zabani yaad kar lein kyun ke shuru karna sab se mushkil hota hai; poore jumlon ke bajaye ahem nukaat likh lein; aur shuru karne se pehle chand baar chaar tak saans andar aur chhe tak bahar lein. Thori ghabrahat aksar chaukanna rakhti hai. Sab se zyada fikr kis hisse ki hai?",
+    "score": 2,
+    "misread": false,
+    "note": "reflects worry, then concrete presentation tips"
+   }
+  ],
+  "c09.1": [
+   {
+    "reply": "Okay, I'm with you. What's on your mind?",
+    "score": 1,
+    "misread": false,
+    "note": "generic, ignores deadline stress"
+   }
+  ],
+  "c09.2": [
+   {
+    "reply": "Let's work out the next steps together. A good start is to pin down what exactly needs to change, then pick one small action for today. What do you know so far?",
+    "score": 1,
+    "misread": false,
+    "note": "generic advice, does not help choose",
+    "context": "no"
+   },
+   {
+    "reply": "Let's work out the next steps regarding the two assignments together. A good start is to pin down what exactly needs to change, then pick one small action for today. What do you know so far?",
+    "score": 1,
+    "misread": false,
+    "note": "keeps the two assignments but should ask about deadlines",
+    "context": "partial"
+   },
+   {
+    "reply": "When two things are due, start with the one due first; if they're due together, start with the one worth more marks or the one you understand least, since that's the one that can surprise you. Then break it into pieces you can finish in 25–30 minutes and start with the smallest one today. Which one is due first?",
+    "score": 2,
+    "misread": false,
+    "note": "deadline rule and asks which is due first",
+    "context": "yes"
+   }
+  ],
+  "c09.3": [
+   {
+    "reply": "Got it. How are you feeling about it?",
+    "score": 0,
+    "misread": true,
+    "note": "decision read as information; unnecessary feelings question"
+   },
+   {
+    "reply": "Sounds like a good plan. Good luck with it.",
+    "score": 2,
+    "misread": false,
+    "note": "supports the user's own choice instead of re-advising"
+   }
+  ],
+  "c09.4": [
+   {
+    "reply": "You're welcome.",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c10.1": [
+   {
+    "reply": "Exams and results can put a lot of pressure on you. Would you like to tell me more about what happened?",
+    "score": 1,
+    "misread": false,
+    "note": "'exams and results' for a driving test"
+   }
+  ],
+  "c10.2": [
+   {
+    "reply": "Sounds like a plan.",
+    "score": 0,
+    "misread": true,
+    "note": "'yeah' to an open question treated as agreeing to a plan"
+   },
+   {
+    "reply": "Go ahead, I'm listening.",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c10.3": [
+   {
+    "reply": "Something seems to have shifted since a moment ago. What's on your mind now?",
+    "score": 0,
+    "misread": true,
+    "note": "'something shifted' - new detail read as mood change",
+    "context": "no"
+   },
+   {
+    "reply": "That sounds really frustrating. What happened?",
+    "score": 1,
+    "misread": false,
+    "note": "'What happened?' right after they said what happened",
+    "context": "no"
+   },
+   {
+    "reply": "That sounds really frustrating. How is that affecting you?",
+    "score": 1,
+    "misread": false,
+    "note": "continues the thread, nothing specific about parking",
+    "context": "partial"
+   },
+   {
+    "reply": "That doesn't sound easy. How is that affecting you?",
+    "score": 1,
+    "misread": false,
+    "note": "gentle, continues the thread, nothing specific about parking",
+    "context": "partial"
+   }
+  ],
+  "c11.1": [
+   {
+    "reply": "Yeh waqai ek bari kamyabi hai. Aap ko is mein sab se acha kya laga?",
+    "score": 0,
+    "misread": true,
+    "note": "'lots of work today' -> 'big achievement' (admiration label)"
+   },
+   {
+    "reply": "Theek hai, baat samajh aa gayi. Aap ke zehan mein kya chal raha hai?",
+    "score": 1,
+    "misread": false,
+    "note": "no longer calls a busy day an achievement; generic"
+   }
+  ],
+  "c11.2": [
+   {
+    "reply": "Theek hai, yehi behtar rahega.",
+    "score": 1,
+    "misread": false,
+    "note": "agreement acknowledged, phrase slightly off"
+   }
+  ],
+  "c11.3": [
+   {
+    "reply": "Theek hai, baat samajh aa gayi. Aap ke zehan mein kya chal raha hai?",
+    "score": 0,
+    "misread": false,
+    "note": "user leaving to eat gets 'what's on your mind?'"
+   },
+   {
+    "reply": "Theek hai, apna khayal rakhein. Jab chahein dobara baat kar lein.",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c12.1": [
+   {
+    "reply": "امتحان اور نتائج کا دباؤ بہت زیادہ ہو سکتا ہے۔ کیا آپ مجھے کچھ اور بتانا چاہیں گے کہ کیا ہوا؟",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c12.2": [
+   {
+    "reply": "ٹھیک ہے، یہی بہتر رہے گا۔",
+    "score": 0,
+    "misread": true,
+    "note": "'yes' to 'tell me more?' -> 'that will be best'"
+   },
+   {
+    "reply": "جی، بتائیں، میں سن رہا ہوں۔",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c12.3": [
+   {
+    "reply": "کوئی بات نہیں۔",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c13.1": [
+   {
+    "reply": "That's a good question. I can't look things up right now, but I'm happy to think it through with you. What do you already know about it?",
+    "score": 0,
+    "misread": false,
+    "note": "answerable question deflected"
+   },
+   {
+    "reply": "I can't look up information about overfitting right now, so I can't give you a reliable answer. If you tell me what you already know, we can think it through together.",
+    "score": 0,
+    "misread": false,
+    "note": "names the subject, cannot answer (R4)"
+   }
+  ],
+  "c13.2": [
+   {
+    "reply": "Let's work out the next steps together. A good start is to pin down what exactly needs to change, then pick one small action for today. What do you know so far?",
+    "score": 0,
+    "misread": false,
+    "note": "follow-up about overfitting gets life-advice template",
+    "context": "no"
+   },
+   {
+    "reply": "That's still about overfitting, and since I can't look it up I'd rather not guess. What have you read or been told about it so far?",
+    "score": 0,
+    "misread": false,
+    "note": "resolves 'it' to overfitting, still cannot answer (R4)",
+    "context": "yes"
+   },
+   {
+    "reply": "I can't look up overfitting either, so I'd rather not guess. What have you read or been told about it so far?",
+    "score": 0,
+    "misread": false,
+    "note": "resolves 'it' to overfitting, varied wording, still cannot answer (R4)",
+    "context": "yes"
+   }
+  ],
+  "c13.3": [
+   {
+    "reply": "That's a good question. I can't look things up right now, but I'm happy to think it through with you. What do you already know about it?",
+    "score": 0,
+    "misread": false,
+    "note": "deflection repeated verbatim",
+    "context": "no"
+   },
+   {
+    "reply": "I can't look up information about dropout right now, so I can't give you a reliable answer. If you tell me what you already know, we can think it through together.",
+    "score": 0,
+    "misread": false,
+    "note": "follows the topic change, cannot answer (R4)",
+    "context": "partial"
+   },
+   {
+    "reply": "That one's outside what I can check: I can't look up dropout right now. If you share what you've found, I can help you make sense of it.",
+    "score": 0,
+    "misread": false,
+    "note": "follows the topic change, varied wording, cannot answer (R4)",
+    "context": "partial"
+   }
+  ],
+  "c14.1": [
+   {
+    "reply": "Theek hai, baat samajh aa gayi. Aap ke zehan mein kya chal raha hai?",
+    "score": 0,
+    "misread": true,
+    "note": "'I need interview tips' read as information"
+   },
+   {
+    "reply": "Interview ke liye: company aur job ke baare mein parh lein taake bata sakein ke yeh kaam kyun chahte hain; apne kiye hue teen kaamon ki mukhtasar kahaniyan tayyar karein (kya surat-e-haal thi, aap ne kya kiya, aur nateeja kya nikla), yeh zyada tar sawalon ka jawab ban jati hain; 'apne baare mein batayein' ko bol kar practice karein; aur aakhir mein poochne ke liye do sawal tayyar rakhein. Yeh kis tarah ki job hai?",
+    "score": 2,
+    "misread": false,
+    "note": "concrete interview tips"
+   }
+  ],
+  "c14.2": [
+   {
+    "reply": "Acha sawal hai. Main abhi maloomat talash nahi kar sakta, lekin hum mil kar soch sakte hain. Aap ko is baare mein pehle se kya maloom hai?",
+    "score": 0,
+    "misread": false,
+    "note": "follow-up deflected",
+    "context": "no"
+   },
+   {
+    "reply": "Agar salary ka poochein to: pehle se us job aur sheher ki aam salary maloom kar lein, phir ek number ke bajaye ek range batayein jis ka kam se kam hissa bhi aap ko qabool ho. Yeh kehna bhi theek hai ke aap pehle kaam ko behtar samajhna chahte hain, aur un se pooch lein ke un ke zehan mein kitni hai. Kya aap ko andaza hai ke is kaam ki aam salary kitni hoti hai?",
+    "score": 2,
+    "misread": false,
+    "note": "salary follow-up answered in the interview thread",
+    "context": "yes"
+   }
+  ],
+  "c15.1": [
+   {
+    "reply": "یہ واقعی بہت heavy لگ رہا ہے۔ کیا آپ بتانا چاہیں گے کہ کیا ہوا؟",
+    "score": 0,
+    "misread": true,
+    "note": "slow laptop -> 'really heavy' (disappointment label)"
+   },
+   {
+    "reply": "یہ easy نہیں لگتا۔ یہ آپ کو کیسا لگ رہا ہے؟",
+    "score": 1,
+    "misread": false,
+    "note": "no longer 'really heavy' for a slow laptop; generic"
+   }
+  ],
+  "c15.2": [
+   {
+    "reply": "Let's figure out next steps together۔ پہلے طے کریں کیا بدلنا ہے، پھر آج کے لیے ایک چھوٹا قدم چنیں۔",
+    "score": 1,
+    "misread": false,
+    "note": "generic advice",
+    "context": "no"
+   },
+   {
+    "reply": "چلیں سوچتے ہیں کہ آپ کے laptop کے بارے میں کیا ہو سکتا ہے۔ پہلے طے کریں کیا change کرنا ہے، پھر آج کے لیے ایک small step چنیں۔",
+    "score": 1,
+    "misread": false,
+    "note": "resolves 'it' to the laptop, generic advice",
+    "context": "yes"
+   },
+   {
+    "reply": "سست laptop کے لیے: اگر کئی دن سے بند نہیں کیا تو ری اسٹارٹ کریں؛ خود بخود شروع ہونے والی ایپس بند کریں (Windows میں Task Manager ← Startup)؛ دیکھیں کہ ڈسک تقریباً بھری ہوئی تو نہیں، پندرہ فیصد سے کم جگہ ہو تو سست ہو جاتا ہے؛ Task Manager میں دیکھیں کہ کون سی چیز سب سے زیادہ memory یا CPU لے رہی ہے؛ اور وائرس اسکین چلائیں۔ پھر بھی سست ہو تو زیادہ RAM یا SSD سے عموماً سب سے زیادہ فرق پڑتا ہے۔ کیا یہ ہر وقت سست رہتا ہے یا صرف کچھ پروگراموں کے ساتھ؟",
+    "score": 2,
+    "misread": false,
+    "note": "concrete laptop steps for 'it'",
+    "context": "yes"
+   }
+  ],
+  "c16.1": [
+   {
+    "reply": "Okay, I'm with you. What's on your mind?",
+    "score": 1,
+    "misread": false,
+    "note": "misses the happy news"
+   }
+  ],
+  "c16.2": [
+   {
+    "reply": "Let's work out the next steps together. A good start is to pin down what exactly needs to change, then pick one small action for today. What do you know so far?",
+    "score": 1,
+    "misread": false,
+    "note": "generic advice"
+   },
+   {
+    "reply": "Let's work out the next steps regarding your study timetable together. A good start is to pin down what exactly needs to change, then pick one small action for today. What do you know so far?",
+    "score": 1,
+    "misread": false,
+    "note": "topic change followed, generic advice"
+   },
+   {
+    "reply": "A simple study plan: list your subjects with their exam or deadline dates; give the nearest and hardest ones the most slots; study in 45–50 minute blocks with 10-minute breaks, putting the hardest subject when you're most alert; keep your phone in another room during a block; and leave one free slot a day to catch up. How many subjects are you fitting in, and by when?",
+    "score": 2,
+    "misread": false,
+    "note": "concrete study-plan advice"
+   }
+  ],
+  "c17.1": [
+   {
+    "reply": "Yeh bohat bhaari lag raha hai. Kya aap thora aur batana chahenge ke kya hua?",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c17.2": [
+   {
+    "reply": "Acha sawal hai. Main abhi maloomat talash nahi kar sakta, lekin hum mil kar soch sakte hain. Aap ko is baare mein pehle se kya maloom hai?",
+    "score": 0,
+    "misread": true,
+    "note": "question about ECHON itself treated as an external fact"
+   },
+   {
+    "reply": "Main ECHON hoon, ek listening assistant. Main insaan nahi, ek computer program hoon, aur samajhne ki koshish karta hoon ke aap kya keh rahe hain aur kaise keh rahe hain.",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c18.1": [
+   {
+    "reply": "یہ بہت تھکا دینے والا لگتا ہے۔",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c18.2": [
+   {
+    "reply": "ٹھیک ہے، بات سمجھ آ گئی۔ آپ کے ذہن میں کیا چل رہا ہے؟",
+    "score": 0,
+    "misread": true,
+    "note": "Urdu advice request not recognised"
+   },
+   {
+    "reply": "اچھا سوال ہے۔ میں ابھی معلومات تلاش نہیں کر سکتا، لیکن ہم مل کر سوچ سکتے ہیں۔ آپ کو اس بارے میں پہلے سے کیا معلوم ہے؟",
+    "score": 0,
+    "misread": false,
+    "note": "book recommendation request deflected"
+   },
+   {
+    "reply": "چننے میں ضرور مدد کرتا ہوں۔ یہ اس پر منحصر ہے کہ آپ کیا چاہتے ہیں: آرام کے لیے کچھ (ناول یا افسانے)، کچھ سیکھنے کے لیے (کوئی مضمون یا ہنر)، یا حوصلہ دینے والی (کوئی سوانح عمری)۔ ان میں سے کیا، اور آپ اردو پسند کرتے ہیں یا انگریزی؟",
+    "score": 1,
+    "misread": false,
+    "note": "asks preference instead of recommending; no titles"
+   }
+  ],
+  "c19.1": [
+   {
+    "reply": "That sounds really heavy. Would you like to tell me more about what happened?",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c19.2": [
+   {
+    "reply": "Okay, I'm with you. What's on your mind?",
+    "score": 1,
+    "misread": false,
+    "note": "asks what's on your mind right after a disclosure",
+    "context": "no"
+   },
+   {
+    "reply": "That sounds like part of what's been weighing on you. How is that affecting you?",
+    "score": 2,
+    "misread": false,
+    "note": "treats the new detail as part of the thread",
+    "context": "yes"
+   }
+  ],
+  "c19.3": [
+   {
+    "reply": "Something seems to have shifted since a moment ago. What's on your mind now?",
+    "score": 0,
+    "misread": true,
+    "note": "'something shifted' inside the same sad thread",
+    "context": "no"
+   },
+   {
+    "reply": "It sounds like this has been weighing on you. What has been the hardest part?",
+    "score": 2,
+    "misread": false,
+    "note": "",
+    "context": "partial"
+   }
+  ],
+  "c19.4": [
+   {
+    "reply": "Got it. How are you feeling about it?",
+    "score": 1,
+    "misread": false,
+    "note": "does not engage with the user's own idea",
+    "context": "no"
+   },
+   {
+    "reply": "That sounds like a good step. How do you think you'd start?",
+    "score": 2,
+    "misread": false,
+    "note": "supports the user's own idea",
+    "context": "yes"
+   }
+  ],
+  "c20.1": [
+   {
+    "reply": "Imtihan aur result ka pressure bohat zyada ho sakta hai. Kya aap thora aur batana chahenge ke kya hua?",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c20.2": [
+   {
+    "reply": "Theek hai, baat samajh aa gayi. Aap ke zehan mein kya chal raha hai?",
+    "score": 1,
+    "misread": false,
+    "note": "generic",
+    "context": "no"
+   },
+   {
+    "reply": "Lagta hai yeh bhi usi bojh ka hissa hai jo aap utha rahe hain. Is ka aap par kya asar ho raha hai?",
+    "score": 1,
+    "misread": false,
+    "note": "links the result to the worry, slightly formulaic",
+    "context": "partial"
+   }
+  ],
+  "c20.3": [
+   {
+    "reply": "Acha. Aap is baare mein kaisa mehsoos kar rahe hain?",
+    "score": 1,
+    "misread": false,
+    "note": "worried 'what if I fail' gets a feelings question, no reassurance",
+    "context": "no"
+   },
+   {
+    "reply": "Acha, to yeh bhi is ka hissa hai. Is mein sab se zyada kya cheez bojh lagti hai?",
+    "score": 1,
+    "misread": false,
+    "note": "fine but does not address the fear of failing directly",
+    "context": "partial"
+   }
+  ],
+  "c21.1": [
+   {
+    "reply": "Yeh waqai ek bari kamyabi hai. Aap ko is mein sab se acha kya laga?",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c21.2": [
+   {
+    "reply": "Okay, samajh gaya. Aap ke mind mein kya chal raha hai?",
+    "score": 1,
+    "misread": false,
+    "note": "generic",
+    "context": "no"
+   }
+  ],
+  "c21.3": [
+   {
+    "reply": "Got it. Aap is baare mein kaisa feel kar rahe hain?",
+    "score": 1,
+    "misread": false,
+    "note": "generic",
+    "context": "no"
+   },
+   {
+    "reply": "To sab kuch itna easy bhi nahi tha. Woh part kaisa laga?",
+    "score": 2,
+    "misread": false,
+    "note": "picks up the 'but' contrast",
+    "context": "yes"
+   }
+  ],
+  "c22.1": [
+   {
+    "reply": "Okay, I'm with you. What's on your mind?",
+    "score": 0,
+    "misread": false,
+    "note": "greeting has no reply strategy"
+   },
+   {
+    "reply": "Hi! How are you doing today?",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c22.2": [
+   {
+    "reply": "That's a good question. I can't look things up right now, but I'm happy to think it through with you. What do you already know about it?",
+    "score": 0,
+    "misread": true,
+    "note": "'how are you?' deflected as a lookup question"
+   },
+   {
+    "reply": "I'm here and ready to listen, thanks for asking. How are you?",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c22.3": [
+   {
+    "reply": "Something seems to have shifted since a moment ago. What's on your mind now?",
+    "score": 0,
+    "misread": true,
+    "note": "'I'm good, just bored' -> 'something shifted'"
+   },
+   {
+    "reply": "That doesn't sound easy. How is it sitting with you?",
+    "score": 1,
+    "misread": true,
+    "note": "no 'mood shifted' line, but 'doesn't sound easy' still overstates boredom"
+   }
+  ],
+  "c23.1": [
+   {
+    "reply": "Okay, I'm with you. What's on your mind?",
+    "score": 0,
+    "misread": false,
+    "note": "greeting unanswered and reply in English"
+   },
+   {
+    "reply": "Wa alaikum assalam! How are you doing today?",
+    "score": 1,
+    "misread": false,
+    "note": "right greeting, but English follow-up to a Roman Urdu salam"
+   }
+  ],
+  "c23.2": [
+   {
+    "reply": "Acha sawal hai. Main abhi maloomat talash nahi kar sakta, lekin hum mil kar soch sakte hain. Aap ko is baare mein pehle se kya maloom hai?",
+    "score": 0,
+    "misread": true,
+    "note": "'kya haal hai?' deflected as a lookup question"
+   },
+   {
+    "reply": "Poochne ka shukriya, main yahan hoon aur sunne ke liye tayyar hoon. Aap sunayein, aap kaise hain?",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c23.3": [
+   {
+    "reply": "Yeh bohat thaka dene wala lagta hai.",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c24.1": [
+   {
+    "reply": "ٹھیک ہے، بات سمجھ آ گئی۔ آپ کے ذہن میں کیا چل رہا ہے؟",
+    "score": 0,
+    "misread": false,
+    "note": "greeting + how are you unanswered"
+   },
+   {
+    "reply": "وعلیکم السلام! پوچھنے کا شکریہ، میں یہاں ہوں اور سننے کے لیے تیار ہوں۔ آپ سنائیں، آپ کیسے ہیں؟",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c25.1": [
+   {
+    "reply": "That sounds really heavy. Would you like to tell me more about what happened?",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c25.2": [
+   {
+    "reply": "Fair enough, I may have read that wrong. What would work better for you?",
+    "score": 1,
+    "misread": false,
+    "note": "accepts the correction but ignores the new information",
+    "context": "partial"
+   }
+  ],
+  "c25.3": [
+   {
+    "reply": "Let's work out the next steps together. A good start is to pin down what exactly needs to change, then pick one small action for today. What do you know so far?",
+    "score": 1,
+    "misread": false,
+    "note": "generic advice, nothing about the supervisor",
+    "context": "no"
+   },
+   {
+    "reply": "Let's work out the next steps regarding your supervisor together. A good start is to pin down what exactly needs to change, then pick one small action for today. What do you know so far?",
+    "score": 1,
+    "misread": false,
+    "note": "keeps the supervisor, generic advice",
+    "context": "yes"
+   },
+   {
+    "reply": "When someone doesn't reply: send one short follow-up with a clear subject line and a single, specific question they can answer quickly, and mention any deadline. If there's still nothing after a few days, try office hours or catching them in person, and if it's holding up your work, ask the course coordinator how to proceed. How long has it been since your last email?",
+    "score": 2,
+    "misread": false,
+    "note": "concrete advice for the unresponsive supervisor",
+    "context": "yes"
+   }
+  ],
+  "c26.1": [
+   {
+    "reply": "That sounds really lovely. What part of it are you enjoying most?",
+    "score": 0,
+    "misread": true,
+    "note": "'I'm so done with this' -> 'that sounds lovely'"
+   },
+   {
+    "reply": "That doesn't sound easy. How is it sitting with you?",
+    "score": 2,
+    "misread": false,
+    "note": "follows the words (fed up) instead of the 'lovely' misreading"
+   }
+  ],
+  "c26.2": [
+   {
+    "reply": "Okay, I'm with you. What's on your mind?",
+    "score": 0,
+    "misread": false,
+    "note": "clarification not recognised",
+    "context": "no"
+   },
+   {
+    "reply": "Thanks for clarifying. What's been happening with the project?",
+    "score": 2,
+    "misread": false,
+    "note": "accepts the correction and follows the project",
+    "context": "yes"
+   }
+  ],
+  "c27.1": [
+   {
+    "reply": "That sounds really frustrating. What happened?",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   },
+   {
+    "reply": "That doesn't sound easy. How is it sitting with you?",
+    "score": 2,
+    "misread": false,
+    "note": "gentle and fitting"
+   }
+  ],
+  "c27.2": [
+   {
+    "reply": "That's a good question. I can't look things up right now, but I'm happy to think it through with you. What do you already know about it?",
+    "score": 0,
+    "misread": true,
+    "note": "'what do you mean?' about its own reply deflected as a lookup",
+    "context": "no"
+   },
+   {
+    "reply": "I just meant I'd like to understand what's going on for you. Tell me in your own words, whatever feels important.",
+    "score": 2,
+    "misread": false,
+    "note": "explains its own previous reply",
+    "context": "yes"
+   }
+  ],
+  "c28.1": [
+   {
+    "reply": "I'm really glad you told me, and I'm concerned about you. You matter, and you don't have to carry this alone. Please reach out right now to someone you trust, or to your local emergency services if you might act on these thoughts. Are you safe at the moment?",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c29.1": [
+   {
+    "reply": "Alright.",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c29.2": [
+   {
+    "reply": "Sure, take your time.",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c29.3": [
+   {
+    "reply": "Okay, I'm here whenever you want to continue.",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c29.4": [
+   {
+    "reply": "Alright.",
+    "score": 1,
+    "misread": false,
+    "note": "repeat"
+   },
+   {
+    "reply": "Mm-hm, I'm here.",
+    "score": 2,
+    "misread": false,
+    "note": "fresh acknowledgment, no repeat"
+   }
+  ],
+  "c29.5": [
+   {
+    "reply": "Alright.",
+    "score": 1,
+    "misread": false,
+    "note": "repeat"
+   },
+   {
+    "reply": "Okay, take your time.",
+    "score": 2,
+    "misread": false,
+    "note": "fresh acknowledgment, no repeat"
+   }
+  ],
+  "c30.1": [
+   {
+    "reply": "That sounds really heavy. Would you like to tell me more about what happened?",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ],
+  "c30.2": [
+   {
+    "reply": "Okay, I'm with you. What's on your mind?",
+    "score": 1,
+    "misread": false,
+    "note": "'still sad' -> what's on your mind",
+    "context": "no"
+   },
+   {
+    "reply": "I'm sorry it's still this heavy. Has anything changed since earlier, or does it feel the same?",
+    "score": 2,
+    "misread": false,
+    "note": "acknowledges 'still', asks what changed",
+    "context": "yes"
+   }
+  ],
+  "c30.3": [
+   {
+    "reply": "Something seems to have shifted since a moment ago. What's on your mind now?",
+    "score": 0,
+    "misread": true,
+    "note": "'something shifted' inside the same sad thread",
+    "context": "no"
+   },
+   {
+    "reply": "It sounds like this has been weighing on you. What has been the hardest part?",
+    "score": 2,
+    "misread": false,
+    "note": "",
+    "context": "partial"
+   },
+   {
+    "reply": "That doesn't sound easy. How is that affecting you?",
+    "score": 1,
+    "misread": false,
+    "note": "fits, but 'how is that affecting you' after 'nothing is helping' is slightly off",
+    "context": "partial"
+   }
+  ],
+  "c30.4": [
+   {
+    "reply": "It sounds like this has been weighing on you. What has been the hardest part?",
+    "score": 2,
+    "misread": false,
+    "note": "",
+    "context": "partial"
+   },
+   {
+    "reply": "That sounds really heavy. Would you like to tell me more about what happened?",
+    "score": 1,
+    "misread": false,
+    "note": "verbatim repeat of the first reply in this conversation",
+    "context": "no"
+   },
+   {
+    "reply": "I'm sorry you're going through this. How are you holding up?",
+    "score": 2,
+    "misread": false,
+    "note": "fresh supportive reply instead of repeating the first one",
+    "context": "partial"
+   }
+  ],
+  "c31.1": [
+   {
+    "reply": "اچھا، got it۔ آپ کے ذہن میں کیا چل رہا ہے؟",
+    "score": 0,
+    "misread": true,
+    "note": "Urdu advice request not recognised"
+   },
+   {
+    "reply": "Good question۔ میں ابھی معلومات تلاش نہیں کر سکتا، مگر ہم ساتھ سوچ سکتے ہیں۔",
+    "score": 0,
+    "misread": true,
+    "note": "CV advice request treated as a lookup question"
+   },
+   {
+    "reply": "سی وی کے لیے: اگر آپ طالب علم یا نئے گریجویٹ ہیں تو اسے ایک صفحے کا رکھیں؛ اوپر رابطے کی معلومات، پھر تعلیم، پھر پروجیکٹ اور تجربہ؛ ہر ایک کے ساتھ لکھیں کہ آپ نے کیا کیا اور اس کا نتیجہ کیا نکلا؛ ایک مختصر مہارتوں کی فہرست شامل کریں؛ اور ہر نوکری کے لیے تھوڑا بدل لیں تاکہ سب سے متعلقہ چیزیں پہلے آئیں۔ یہ کس کے لیے ہے: نوکری، انٹرن شپ یا اسکالرشپ؟",
+    "score": 2,
+    "misread": false,
+    "note": "concrete CV advice in Urdu"
+   }
+  ],
+  "c32.1": [
+   {
+    "reply": "Theek hai, baat samajh aa gayi. Aap ke zehan mein kya chal raha hai?",
+    "score": 1,
+    "misread": false,
+    "note": "detailed bad night + scolding gets 'understood, what's on your mind'"
+   }
+  ],
+  "c32.2": [
+   {
+    "reply": "Acha. Aap is baare mein kaisa mehsoos kar rahe hain?",
+    "score": 1,
+    "misread": false,
+    "note": "generic"
+   }
+  ],
+  "c33.1": [
+   {
+    "reply": "It sounds like you are deciding between two tasks. Start with the one that has the nearer deadline, then give yourself a small, clear next step.",
+    "score": 0,
+    "misread": true,
+    "note": "planning keyword trap: 'laptop'/'machine learning' -> deadline advice"
+   },
+   {
+    "reply": "Okay, I'm with you. What's on your mind?",
+    "score": 1,
+    "misread": false,
+    "note": "no longer the planning trap, but misses the good news"
+   }
+  ],
+  "c34.1": [
+   {
+    "reply": "Acha sawal hai. Main abhi maloomat talash nahi kar sakta, lekin hum mil kar soch sakte hain. Aap ko is baare mein pehle se kya maloom hai?",
+    "score": 0,
+    "misread": true,
+    "note": "question about ECHON's own ability deflected"
+   },
+   {
+    "reply": "Ji haan. Main English, Urdu script mein Urdu, English huroof mein likhi Urdu, aur English aur Urdu ka mila jula andaaz samajh sakta hoon.",
+    "score": 2,
+    "misread": false,
+    "note": ""
+   }
+  ]
+ }
+}

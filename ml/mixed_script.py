@@ -26,6 +26,13 @@ _FORMS = {
         "ڈس اپائنٹمنٹ", "ڈس اپوائنٹمنٹ", "ڈس ایپائنٹمنٹ", "ڈس اپائنٹ منٹ",
     ),
     "university": ("یونیورسٹی",),
+    # From the project's own mixed recording (ml/samples/englishUrdu.m4a).
+    # Each spelling maps to the English word it sounds like, never a synonym.
+    "script": ("اسکریپٹ", "سکرپٹ", "اسکرپٹ", "سکریپٹ"),
+    "scripts": ("اسکریپٹس", "سکرپٹس"),
+    "transcript": ("ٹرانسکریپٹ", "ترانسکریپٹ"),
+    "transcribe": ("ٹرانسکرائب", "ٹرانسکرائیب"),
+    "mix": ("مکس",),
     "english": ("انگلش", "انگلیش"),
     "urdu": ("اردو",),
 }
@@ -125,6 +132,12 @@ def _supported(
         return has_english_markers and left in _POSSESSIVES | {"میں"} and right in {
             "سے", "میں", "کی", "کو",
         }
+    if word in {"script", "scripts"}:
+        return right in {"کو", "میں", "کی", "کا"} and (previous_candidate == "mix" or has_english_markers)
+    if word in {"transcript", "transcribe"}:
+        return right in {"کرتا", "کرتی", "کرتے", "کر", "کرنا", "کرنے"}
+    if word == "mix":
+        return next_candidate in {"script", "scripts"}
     if word == "english":
         return right == "اور" and starts.get(candidate.end + 1) == "urdu"
     if word == "urdu":

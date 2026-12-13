@@ -1,0 +1,803 @@
+{
+  "note": "Qualitative: no verified reference transcripts.",
+  "records": [
+    {
+      "file": "englishUrdu.m4a",
+      "mode": "auto",
+      "seconds": 7.0,
+      "whisper_top_languages": [
+        [
+          "hi",
+          0.846
+        ],
+        [
+          "en",
+          0.1
+        ],
+        [
+          "ur",
+          0.035
+        ],
+        [
+          "nn",
+          0.002
+        ]
+      ],
+      "application_language": "unsupported",
+      "language_status": "devanagari_output",
+      "speech_status": "unsupported_language",
+      "raw_transcript": null,
+      "final_transcript": "",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 89,
+        "latin": 0
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 0
+      }
+    },
+    {
+      "file": "englishUrdu.m4a",
+      "mode": "ur",
+      "seconds": 3.66,
+      "whisper_top_languages": [
+        [
+          "hi",
+          0.846
+        ],
+        [
+          "en",
+          0.1
+        ],
+        [
+          "ur",
+          0.035
+        ],
+        [
+          "nn",
+          0.002
+        ]
+      ],
+      "application_language": "ur",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "Right now I'm working on my laptop اور اپنے پروڈیٹ کو ٹیست کریوں کہ وہ انگلی شوردوں میں سیسکریپٹ کو کیسے ٹرانسکریپٹ کرتا ہے",
+      "final_transcript": "Right now I'm working on my laptop اور اپنے project کو test کریوں کہ وہ انگلی شوردوں میں سیسکریپٹ کو کیسے transcript کرتا ہے",
+      "raw_script_profile": {
+        "urdu": 72,
+        "devanagari": 0,
+        "latin": 27
+      },
+      "final_script_profile": {
+        "urdu": 52,
+        "devanagari": 0,
+        "latin": 48
+      }
+    },
+    {
+      "file": "englishUrdu.m4a",
+      "mode": "en",
+      "seconds": 2.98,
+      "whisper_top_languages": [
+        [
+          "hi",
+          0.846
+        ],
+        [
+          "en",
+          0.1
+        ],
+        [
+          "ur",
+          0.035
+        ],
+        [
+          "nn",
+          0.002
+        ]
+      ],
+      "application_language": "en",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "Right now I am working on my laptop and testing my project to see how it transcripts English Urdu Mix Scripts",
+      "final_transcript": "Right now I am working on my laptop and testing my project to see how it transcripts English Urdu Mix Scripts",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 89
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 89
+      }
+    },
+    {
+      "file": "happy_voice.m4a",
+      "mode": "auto",
+      "seconds": 5.95,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.815
+        ],
+        [
+          "hi",
+          0.086
+        ],
+        [
+          "la",
+          0.018
+        ],
+        [
+          "ur",
+          0.012
+        ]
+      ],
+      "application_language": "en",
+      "language_status": "supported_detection",
+      "speech_status": "ok",
+      "raw_transcript": "Well, I finally passed my exam and I am really happy",
+      "final_transcript": "Well, I finally passed my exam and I am really happy",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 41
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 41
+      }
+    },
+    {
+      "file": "happy_voice.m4a",
+      "mode": "ur",
+      "seconds": 10.42,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.815
+        ],
+        [
+          "hi",
+          0.086
+        ],
+        [
+          "la",
+          0.018
+        ],
+        [
+          "ur",
+          0.012
+        ]
+      ],
+      "application_language": "ur",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "وہ اپنے ایک سامان پاستاہم اور میں بہت سمجھا ہے",
+      "final_transcript": "وہ اپنے ایک سامان پاستاہم اور میں بہت سمجھا ہے",
+      "raw_script_profile": {
+        "urdu": 37,
+        "devanagari": 0,
+        "latin": 0
+      },
+      "final_script_profile": {
+        "urdu": 37,
+        "devanagari": 0,
+        "latin": 0
+      }
+    },
+    {
+      "file": "happy_voice.m4a",
+      "mode": "en",
+      "seconds": 3.28,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.815
+        ],
+        [
+          "hi",
+          0.086
+        ],
+        [
+          "la",
+          0.018
+        ],
+        [
+          "ur",
+          0.012
+        ]
+      ],
+      "application_language": "en",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "Well, I finally passed my exam and I am really happy",
+      "final_transcript": "Well, I finally passed my exam and I am really happy",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 41
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 41
+      }
+    },
+    {
+      "file": "happy_voice.wav",
+      "mode": "auto",
+      "seconds": 6.07,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.79
+        ],
+        [
+          "hi",
+          0.098
+        ],
+        [
+          "la",
+          0.023
+        ],
+        [
+          "ur",
+          0.012
+        ]
+      ],
+      "application_language": "en",
+      "language_status": "supported_detection",
+      "speech_status": "ok",
+      "raw_transcript": "Well, I finally passed my exam and I am really happy",
+      "final_transcript": "Well, I finally passed my exam and I am really happy",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 41
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 41
+      }
+    },
+    {
+      "file": "happy_voice.wav",
+      "mode": "ur",
+      "seconds": 9.7,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.79
+        ],
+        [
+          "hi",
+          0.098
+        ],
+        [
+          "la",
+          0.023
+        ],
+        [
+          "ur",
+          0.012
+        ]
+      ],
+      "application_language": "ur",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "وہ میں جانتا ہوں اور میں بہت سب سے حیرت ہے",
+      "final_transcript": "وہ میں جانتا ہوں اور میں بہت سب سے حیرت ہے",
+      "raw_script_profile": {
+        "urdu": 32,
+        "devanagari": 0,
+        "latin": 0
+      },
+      "final_script_profile": {
+        "urdu": 32,
+        "devanagari": 0,
+        "latin": 0
+      }
+    },
+    {
+      "file": "happy_voice.wav",
+      "mode": "en",
+      "seconds": 5.89,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.79
+        ],
+        [
+          "hi",
+          0.098
+        ],
+        [
+          "la",
+          0.023
+        ],
+        [
+          "ur",
+          0.012
+        ]
+      ],
+      "application_language": "en",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "Well, I finally passed my exam and I am really happy",
+      "final_transcript": "Well, I finally passed my exam and I am really happy",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 41
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 41
+      }
+    },
+    {
+      "file": "roman_urdu.m4a",
+      "mode": "auto",
+      "seconds": 6.87,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.929
+        ],
+        [
+          "hi",
+          0.023
+        ],
+        [
+          "ur",
+          0.013
+        ],
+        [
+          "ml",
+          0.006
+        ]
+      ],
+      "application_language": "en",
+      "language_status": "supported_detection",
+      "speech_status": "ok",
+      "raw_transcript": "Well, she's an eloquent speaker but this topic is not strong enough. She needs to work on it.",
+      "final_transcript": "Well, she's an eloquent speaker but this topic is not strong enough. She needs to work on it.",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 72
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 72
+      }
+    },
+    {
+      "file": "roman_urdu.m4a",
+      "mode": "ur",
+      "seconds": 15.68,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.929
+        ],
+        [
+          "hi",
+          0.023
+        ],
+        [
+          "ur",
+          0.013
+        ],
+        [
+          "ml",
+          0.006
+        ]
+      ],
+      "application_language": "ur",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "جو انہوں نے ایک بارے میں میکنیت ہے لیکن بہت سے اتنا بھی سبکر ہے انہوں نے اس کو کامل کرنا چاہتا ہے",
+      "final_transcript": "جو انہوں نے ایک بارے میں میکنیت ہے لیکن بہت سے اتنا بھی سبکر ہے انہوں نے اس کو کامل کرنا چاہتا ہے",
+      "raw_script_profile": {
+        "urdu": 75,
+        "devanagari": 0,
+        "latin": 0
+      },
+      "final_script_profile": {
+        "urdu": 75,
+        "devanagari": 0,
+        "latin": 0
+      }
+    },
+    {
+      "file": "roman_urdu.m4a",
+      "mode": "en",
+      "seconds": 3.22,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.929
+        ],
+        [
+          "hi",
+          0.023
+        ],
+        [
+          "ur",
+          0.013
+        ],
+        [
+          "ml",
+          0.006
+        ]
+      ],
+      "application_language": "en",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "Well, she's an eloquent speaker but this topic is not strong enough. She needs to work on it.",
+      "final_transcript": "Well, she's an eloquent speaker but this topic is not strong enough. She needs to work on it.",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 72
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 72
+      }
+    },
+    {
+      "file": "roman_urdu.wav",
+      "mode": "auto",
+      "seconds": 5.81,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.934
+        ],
+        [
+          "hi",
+          0.02
+        ],
+        [
+          "ur",
+          0.011
+        ],
+        [
+          "ml",
+          0.005
+        ]
+      ],
+      "application_language": "en",
+      "language_status": "supported_detection",
+      "speech_status": "ok",
+      "raw_transcript": "Well, she's an eloquent speaker, but this topic is not strong enough. She needs to work on it.",
+      "final_transcript": "Well, she's an eloquent speaker, but this topic is not strong enough. She needs to work on it.",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 72
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 72
+      }
+    },
+    {
+      "file": "roman_urdu.wav",
+      "mode": "ur",
+      "seconds": 11.94,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.934
+        ],
+        [
+          "hi",
+          0.02
+        ],
+        [
+          "ur",
+          0.011
+        ],
+        [
+          "ml",
+          0.005
+        ]
+      ],
+      "application_language": "ur",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "یہ جو کامیٹی سیوڈی ہے لیکن یہ جو بہت بہت سیوڈی ہے یہ جو بہت سیوڈی ہے",
+      "final_transcript": "یہ جو کامیٹی سیوڈی ہے لیکن یہ جو بہت بہت سیوڈی ہے یہ جو بہت سیوڈی ہے",
+      "raw_script_profile": {
+        "urdu": 52,
+        "devanagari": 0,
+        "latin": 0
+      },
+      "final_script_profile": {
+        "urdu": 52,
+        "devanagari": 0,
+        "latin": 0
+      }
+    },
+    {
+      "file": "roman_urdu.wav",
+      "mode": "en",
+      "seconds": 3.11,
+      "whisper_top_languages": [
+        [
+          "en",
+          0.934
+        ],
+        [
+          "hi",
+          0.02
+        ],
+        [
+          "ur",
+          0.011
+        ],
+        [
+          "ml",
+          0.005
+        ]
+      ],
+      "application_language": "en",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "Well, she's an eloquent speaker, but this topic is not strong enough. She needs to work on it.",
+      "final_transcript": "Well, she's an eloquent speaker, but this topic is not strong enough. She needs to work on it.",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 72
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 72
+      }
+    },
+    {
+      "file": "urduNeutral_voice.m4a",
+      "mode": "auto",
+      "seconds": 5.77,
+      "whisper_top_languages": [
+        [
+          "ur",
+          0.772
+        ],
+        [
+          "hi",
+          0.209
+        ],
+        [
+          "en",
+          0.014
+        ],
+        [
+          "de",
+          0.001
+        ]
+      ],
+      "application_language": "ur",
+      "language_status": "supported_detection",
+      "speech_status": "ok",
+      "raw_transcript": "اگر میں جا رہا ہوں پر میں کل آگے سے دیکھتیوں",
+      "final_transcript": "اگر میں جا رہا ہوں پر میں کل آگے سے دیکھتیوں",
+      "raw_script_profile": {
+        "urdu": 34,
+        "devanagari": 0,
+        "latin": 0
+      },
+      "final_script_profile": {
+        "urdu": 34,
+        "devanagari": 0,
+        "latin": 0
+      }
+    },
+    {
+      "file": "urduNeutral_voice.m4a",
+      "mode": "ur",
+      "seconds": 3.74,
+      "whisper_top_languages": [
+        [
+          "ur",
+          0.772
+        ],
+        [
+          "hi",
+          0.209
+        ],
+        [
+          "en",
+          0.014
+        ],
+        [
+          "de",
+          0.001
+        ]
+      ],
+      "application_language": "ur",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "اگر میں جا رہا ہوں پر میں کل آگے سے دیکھتیوں",
+      "final_transcript": "اگر میں جا رہا ہوں پر میں کل آگے سے دیکھتیوں",
+      "raw_script_profile": {
+        "urdu": 34,
+        "devanagari": 0,
+        "latin": 0
+      },
+      "final_script_profile": {
+        "urdu": 34,
+        "devanagari": 0,
+        "latin": 0
+      }
+    },
+    {
+      "file": "urduNeutral_voice.m4a",
+      "mode": "en",
+      "seconds": 4.39,
+      "whisper_top_languages": [
+        [
+          "ur",
+          0.772
+        ],
+        [
+          "hi",
+          0.209
+        ],
+        [
+          "en",
+          0.014
+        ],
+        [
+          "de",
+          0.001
+        ]
+      ],
+      "application_language": "en",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "Okay, I'm going now. I'll see you tomorrow.",
+      "final_transcript": "Okay, I'm going now. I'll see you tomorrow.",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 31
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 31
+      }
+    },
+    {
+      "file": "urduNeutral_voice.wav",
+      "mode": "auto",
+      "seconds": 6.95,
+      "whisper_top_languages": [
+        [
+          "ur",
+          0.82
+        ],
+        [
+          "hi",
+          0.161
+        ],
+        [
+          "en",
+          0.015
+        ],
+        [
+          "de",
+          0.001
+        ]
+      ],
+      "application_language": "ur",
+      "language_status": "supported_detection",
+      "speech_status": "ok",
+      "raw_transcript": "حطی کہ میں ابھی جا رہوں پر میں کل آگے سے دیکھتیوں",
+      "final_transcript": "حطی کہ میں ابھی جا رہوں پر میں کل آگے سے دیکھتیوں",
+      "raw_script_profile": {
+        "urdu": 38,
+        "devanagari": 0,
+        "latin": 0
+      },
+      "final_script_profile": {
+        "urdu": 38,
+        "devanagari": 0,
+        "latin": 0
+      }
+    },
+    {
+      "file": "urduNeutral_voice.wav",
+      "mode": "ur",
+      "seconds": 3.36,
+      "whisper_top_languages": [
+        [
+          "ur",
+          0.82
+        ],
+        [
+          "hi",
+          0.161
+        ],
+        [
+          "en",
+          0.015
+        ],
+        [
+          "de",
+          0.001
+        ]
+      ],
+      "application_language": "ur",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "حطی کہ میں ابھی جا رہوں پر میں کل آگے سے دیکھتیوں",
+      "final_transcript": "حطی کہ میں ابھی جا رہوں پر میں کل آگے سے دیکھتیوں",
+      "raw_script_profile": {
+        "urdu": 38,
+        "devanagari": 0,
+        "latin": 0
+      },
+      "final_script_profile": {
+        "urdu": 38,
+        "devanagari": 0,
+        "latin": 0
+      }
+    },
+    {
+      "file": "urduNeutral_voice.wav",
+      "mode": "en",
+      "seconds": 2.71,
+      "whisper_top_languages": [
+        [
+          "ur",
+          0.82
+        ],
+        [
+          "hi",
+          0.161
+        ],
+        [
+          "en",
+          0.015
+        ],
+        [
+          "de",
+          0.001
+        ]
+      ],
+      "application_language": "en",
+      "language_status": "user_selected",
+      "speech_status": "ok",
+      "raw_transcript": "Okay, I'm going now. I'll see you tomorrow.",
+      "final_transcript": "Okay, I'm going now. I'll see you tomorrow.",
+      "raw_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 31
+      },
+      "final_script_profile": {
+        "urdu": 0,
+        "devanagari": 0,
+        "latin": 31
+      }
+    }
+  ]
+}

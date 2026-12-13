@@ -1,0 +1,97 @@
+{
+  "_about": "Response-quality regression set (HELD-OUT split). Written 2026-12-12 together with response_quality_dev.json and BEFORE any change to the reply engine. Do not use it while tuning; run it only to compare versions. Same labels as the development split (see its need_labels).",
+  "conversations": [
+    {
+      "id": "h01",
+      "turns": [
+        {"text": "Everyone went to a wedding and I'm home by myself. Nothing to eat in the fridge either.",
+         "need": "physical_need", "question_ok": true, "language": "english", "detail_any": ["fridge", "eat", "food", "wedding", "order", "snack"]},
+        {"text": "It's not like they forgot me, I just had an exam tomorrow so I stayed.",
+         "need": "correction", "question_ok": true, "language": "english", "detail_any": ["exam", "stayed", "got it", "makes sense", "ah"]},
+        {"text": "Can you just chat with me for a bit?",
+         "need": "companionship", "question_ok": true, "language": "english"}
+      ]
+    },
+    {
+      "id": "h02",
+      "turns": [
+        {"text": "I'm so bored, there is literally nothing to do today",
+         "need": "boredom", "question_ok": true, "language": "english", "detail_any": ["bored", "boring", "nothing", "today"]}
+      ]
+    },
+    {
+      "id": "h03",
+      "turns": [
+        {"text": "Guess what, I got the internship I applied for!",
+         "need": "good_news", "question_ok": true, "language": "english", "detail_any": ["internship", "congrat", "great", "amazing"]}
+      ]
+    },
+    {
+      "id": "h04",
+      "turns": [
+        {"text": "bhook lagi hai aur khana abhi tak nahi bana",
+         "need": "physical_need", "question_ok": true, "language": "roman_urdu"}
+      ]
+    },
+    {
+      "id": "h05",
+      "turns": [
+        {"text": "مجھ سے کچھ باتیں کرو، میں اکیلا ہوں",
+         "need": "companionship", "question_ok": true, "language": "urdu"}
+      ]
+    },
+    {
+      "id": "h06",
+      "turns": [
+        {"text": "My brother didn't come home for dinner",
+         "need": "casual", "question_ok": true, "language": "english", "detail_any": ["brother", "dinner"]},
+        {"text": "No no, nothing bad happened, he's just staying at a friend's place",
+         "need": "correction", "question_ok": true, "language": "english", "detail_any": ["friend", "got it", "okay", "ah", "fair"]}
+      ]
+    },
+    {
+      "id": "h07",
+      "turns": [
+        {"text": "What should I do to sleep better? I keep waking up at night.",
+         "need": "advice", "question_ok": true, "language": "english", "detail_any": ["sleep", "screen", "routine", "caffeine", "night"]}
+      ]
+    },
+    {
+      "id": "h08",
+      "turns": [
+        {"text": "How many days are there in a leap year?",
+         "need": "question", "question_ok": true, "language": "english"}
+      ]
+    },
+    {
+      "id": "h09",
+      "turns": [
+        {"text": "Aaj mausam bohat acha hai, main walk pe ja rahi hoon",
+         "need": "casual", "question_ok": false, "language": "code_switched_roman", "detail_any": ["walk", "mausam", "enjoy"]}
+      ]
+    },
+    {
+      "id": "h10",
+      "turns": [
+        {"text": "میری بہن کی شادی طے ہو گئی ہے، ہم سب بہت خوش ہیں",
+         "need": "good_news", "question_ok": true, "language": "urdu", "detail_any": ["شادی", "مبارک", "بہن", "خوشی"]}
+      ]
+    },
+    {
+      "id": "h11",
+      "turns": [
+        {"text": "My grandmother is in hospital and I'm really scared",
+         "need": "support", "question_ok": true, "language": "english", "detail_any": ["grandmother", "hospital", "sorry", "scared"]}
+      ]
+    },
+    {
+      "id": "h12",
+      "turns": [
+        {"text": "I'm working on my assignment",
+         "need": "casual", "question_ok": true, "language": "english", "detail_any": ["assignment"]},
+        {"text": "it's about machine learning, kinda interesting actually",
+         "need": "continuation", "question_ok": true, "language": "english", "detail_any": ["machine learning", "assignment", "interesting"]}
+      ]
+    }
+  ]
+}

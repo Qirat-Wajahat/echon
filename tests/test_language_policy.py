@@ -250,5 +250,22 @@ class UnsupportedSpeechPipelineTests(unittest.TestCase):
         self.assertNotIn("hindi", {key.lower() for key in llm_responder.LANGUAGE_GUIDE})
 
 
+class SpeechStatusTests(unittest.TestCase):
+    """The frontend relies on speech_status to tell "no speech" apart from
+    "speech in a language ECHON could not confirm"."""
+
+    def test_transcript_is_ok(self):
+        self.assertEqual(pipeline.speech_status("ur", "kuch nahi", {}, {}), "ok")
+
+    def test_unsupported_language_is_not_no_speech(self):
+        self.assertEqual(pipeline.speech_status("unsupported", "", {}, {}), "unsupported_language")
+
+    def test_uncertain_language_is_not_confirmed(self):
+        self.assertEqual(pipeline.speech_status("uncertain", "", {}, {}), "language_not_confirmed")
+
+    def test_empty_transcript_is_no_speech(self):
+        self.assertEqual(pipeline.speech_status("en", "   ", {}, {}), "no_speech")
+
+
 if __name__ == "__main__":
     unittest.main()

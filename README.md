@@ -2,11 +2,14 @@
 
 ECHON is a browser-based voice and text conversation prototype that estimates emotion from spoken words and vocal characteristics. It combines a locally trained audio classifier, pretrained speech and text models, and a response planner; an optional Groq-hosted language model can phrase replies.
 
+https://echon-gamma.vercel.app
+
 ## Key features
 
 - Accepts microphone recordings or typed messages.
 - Supports English, Urdu script, Roman Urdu, and English–Urdu code-switching.
 - Transcribes speech, estimates text and voice emotion, and combines available signals.
+- Tracks dialogue acts, conversation topics, advice requests, and bounded multi-turn context for more relevant local replies.
 - Uses cautious, multilingual local replies, with optional Groq phrasing.
 
 Emotion outputs are model estimates, not diagnoses.

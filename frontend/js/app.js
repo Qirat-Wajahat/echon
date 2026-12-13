@@ -1,1120 +1,978 @@
-const API_URL = "http://127.0.0.1:8000/analyze";
-const CHAT_API_URL = "http://127.0.0.1:8000/chat";
-const STORAGE_KEY = "echora-chats";
+/* ECHON frontend: conversations, voice and text messages, analysis display. */
+(function () {
+  "use strict";
 
-// ---------- Theme toggle ----------
-const root = document.documentElement;
-const themeToggle = document.getElementById("themeToggle");
-const sunIcon = document.getElementById("sunIcon");
-const moonIcon = document.getElementById("moonIcon");
+  // ---------- Configuration ----------
+  // Locally the API runs on 127.0.0.1:8000; another local backend can be chosen
+  // with ?api=http://127.0.0.1:PORT (only localhost addresses). When the page is
+  // hosted, js/config.js supplies the deployed API's address.
+  const API_BASE = (() => {
+    const LOCAL_HOSTS = ["127.0.0.1", "localhost"];
+    const hosted = ((window.ECHON_CONFIG || {}).apiBase || "").replace(/\/+$/, "");
+    if (hosted && !LOCAL_HOSTS.includes(location.hostname)) return hosted;
+    const fallback = "http://127.0.0.1:8000";
+    try {
+      const requested = new URLSearchParams(location.search).get("api");
+      if (!requested) return fallback;
+      const url = new URL(requested);
+      return LOCAL_HOSTS.includes(url.hostname) ? url.origin : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  })();
+  const API_URL = `${API_BASE}/analyze`;
+  const CHAT_API_URL = `${API_BASE}/chat`;
+  const STATUS_URL = `${API_BASE}/status`;
+  // Storage keys are unchanged so existing conversations keep working.
+  const STORAGE_KEY = "echora-chats";
+  const THEME_KEY = "echora-theme";
+  const SPOKEN_LANGUAGE_KEY = "echora-spoken-language";
+  const HISTORY_TURNS = 10;
+  const EMOTIONS = ["angry", "disgust", "fearful", "happy", "neutral", "sad"];
 
-function applyTheme(theme) {
-  root.setAttribute("data-theme", theme);
-  sunIcon.style.display = theme === "light" ? "block" : "none";
-  moonIcon.style.display = theme === "dark" ? "block" : "none";
-  localStorage.setItem("echora-theme", theme);
-}
-applyTheme(localStorage.getItem("echora-theme") || "light");
+  const $ = (selector, rootNode = document) => rootNode.querySelector(selector);
+  const $$ = (selector, rootNode = document) => [...rootNode.querySelectorAll(selector)];
+  const root = document.documentElement;
 
-themeToggle.onclick = () => {
-  const current = root.getAttribute("data-theme");
-  applyTheme(current === "light" ? "dark" : "light");
-  renderInbox();
-  renderThread();
-};
-
-// ---------- Emotion colors (theme-aware) ----------
-function emotionColors() {
-  const theme = root.getAttribute("data-theme");
-  return theme === "light"
-    ? {
-        happy: "#C4A071",
-        excited: "#A76D5E",
-        calm: "#98A086",
-        sad: "#7C8A99",
-        angry: "#8B4A3D",
-        fearful: "#6B5644",
-        surprised: "#C9A87E",
-        neutral: "#A99A85",
-        disgust: "#8B7355",
-      }
-    : {
-        happy: "#E8D1A7",
-        excited: "#C97B4A",
-        calm: "#A47A3B",
-        sad: "#8CA3B0",
-        angry: "#B04A2A",
-        fearful: "#6E4A2E",
-        surprised: "#D9B87A",
-        neutral: "#B7A87C",
-        disgust: "#8C6B3E",
-      };
-}
-
-function emotionColor(emotion) {
-  return emotionColors()[emotion] || "var(--text-secondary)";
-}
-
-// ---------- Screen navigation ----------
-function showScreen(id) {
-  document
-    .querySelectorAll(".screen")
-    .forEach((s) => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  document.body.classList.toggle("in-chat", id === "chat");
-}
-
-// ---------- Chat storage ----------
-// Chats live only in this browser. Audio is never stored; recordings can be
-// replayed only during the session that captured them.
-let chats = loadChats();
-let currentChatId = null;
-const audioUrls = new Map();
-
-function loadChats() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    // A reload interrupts any request that was still in flight.
-    saved.forEach((chat) =>
-      chat.messages.forEach((msg) => {
-        if (msg.status === "pending") {
-          msg.status = "error";
-          msg.error = "Analysis was interrupted.";
-        }
-      }),
-    );
-    return saved;
-  } catch {
-    return [];
+  function storageGet(key) {
+    try { return localStorage.getItem(key); } catch (_) { return null; }
   }
-}
-
-function saveChats() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
-  } catch {
-    // Storage full or blocked: the conversation still works for this session.
-  }
-}
-
-function newId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-}
-
-function getChat(id) {
-  return chats.find((c) => c.id === id);
-}
-
-function createChat() {
-  const chat = { id: newId(), title: null, createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
-  chats.unshift(chat);
-  saveChats();
-  return chat;
-}
-
-function chatTitle(chat) {
-  if (chat.title) return chat.title;
-  const first = chat.messages.find((m) => m.role === "user" && m.text);
-  if (first) return first.text.length > 42 ? `${first.text.slice(0, 42)}…` : first.text;
-  return "New conversation";
-}
-
-function relativeTime(ts) {
-  const diff = (Date.now() - ts) / 1000;
-  if (diff < 60) return "just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-}
-
-function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-// ---------- Recording ----------
-let mediaRecorder,
-  audioChunks = [];
-let audioContext, analyser, sourceNode, animationId;
-let recordStartTime, timerInterval;
-let isRecording = false;
-let isStarting = false;
-let activeRecorder = null;
-const MAX_RECORDING_SECONDS = 60;
-
-const heroSub = document.getElementById("heroSub");
-
-const landingRecorder = {
-  btn: document.getElementById("micBtn"),
-  wrap: document.getElementById("micWrap"),
-  hint: document.getElementById("micHint"),
-  timer: document.getElementById("micTimer"),
-  wave: document.getElementById("liveWave"),
-  idleHint: "Tap to speak",
-  onComplete: (blob) => {
-    const chat = createChat();
-    openChat(chat.id);
-    sendVoiceMessage(chat.id, blob);
-  },
-};
-
-const composerRecorder = {
-  btn: document.getElementById("composerMicBtn"),
-  wrap: document.getElementById("composerMicWrap"),
-  hint: document.getElementById("composerHint"),
-  timer: document.getElementById("composerTimer"),
-  wave: document.getElementById("composerWave"),
-  idleHint: "Tap the mic to reply",
-  onComplete: (blob) => sendVoiceMessage(currentChatId, blob),
-};
-
-[landingRecorder, composerRecorder].forEach((rec) => {
-  rec.btn.onclick = () => {
-    if (!isRecording && !isStarting) startRecording(rec);
-    else if (activeRecorder === rec) stopRecording();
-  };
-});
-
-async function startRecording(rec) {
-  isStarting = true;
-
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert(
-      "Microphone access isn't available. Check that you're on http://127.0.0.1:5500 (not file://) and using a modern browser.",
-    );
-    isStarting = false;
-    return;
+  function storageSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (_) { /* storage blocked or full */ }
   }
 
-  let stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  } catch (err) {
-    console.error("getUserMedia failed:", err.name, err.message);
-    const microphoneMessages = {
-      NotAllowedError: "Microphone access was denied. Allow microphone access and try again.",
-      NotFoundError: "No microphone was found. Connect a microphone and try again.",
-      NotReadableError: "The microphone is busy or unavailable. Close other recording apps and try again.",
-    };
-    alert(microphoneMessages[err.name] || "Microphone recording failed. Please try again.");
-    isStarting = false;
-    return;
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text == null ? "" : String(text);
+    return div.innerHTML;
   }
 
-  if (!window.MediaRecorder) {
-    stream.getTracks().forEach((track) => track.stop());
-    alert("Audio recording is not supported by this browser.");
-    isStarting = false;
-    return;
+  function titleCase(word) {
+    return word ? word.charAt(0).toUpperCase() + word.slice(1) : "";
   }
 
-  activeRecorder = rec;
-  mediaRecorder = new MediaRecorder(stream);
-  audioChunks = [];
-  mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
-  mediaRecorder.onstop = () => {
-    const blob = new Blob(audioChunks, { type: "audio/webm" });
-    resetRecorderUi(rec);
-    rec.onComplete(blob); // auto-send on stop, no extra click
-  };
-  mediaRecorder.start();
-
-  isRecording = true;
-  isStarting = false;
-  rec.wrap.classList.add("recording");
-  rec.hint.textContent = "Listening... tap to stop";
-  if (rec === landingRecorder) heroSub.style.opacity = "0.4";
-  rec.timer.textContent = "00:00";
-  rec.timer.classList.add("visible");
-  rec.wave.classList.add("visible");
-  setupLiveWaveform(stream, rec.wave);
-
-  recordStartTime = Date.now();
-  timerInterval = setInterval(updateTimer, 200);
-}
-
-function stopRecording() {
-  if (!mediaRecorder || mediaRecorder.state === "inactive") return;
-
-  mediaRecorder.stop();
-  mediaRecorder.stream.getTracks().forEach((t) => t.stop());
-  if (animationId) cancelAnimationFrame(animationId);
-  if (audioContext) {
-    audioContext.close();
-    audioContext = null;
+  // ---------- Toast ----------
+  const toastEl = $("#toast");
+  let toastTimer;
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.hidden = false;
+    requestAnimationFrame(() => toastEl.classList.add("show"));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("show");
+      setTimeout(() => { toastEl.hidden = true; }, 250);
+    }, 3200);
   }
 
-  isRecording = false;
-  activeRecorder.wrap.classList.remove("recording");
-  clearInterval(timerInterval);
-}
-
-function resetRecorderUi(rec) {
-  rec.timer.classList.remove("visible");
-  rec.wave.classList.remove("visible");
-  rec.hint.textContent = rec.idleHint;
-  if (rec === landingRecorder) heroSub.style.opacity = "1";
-  activeRecorder = null;
-}
-
-function updateTimer() {
-  const elapsed = Math.floor((Date.now() - recordStartTime) / 1000);
-  if (elapsed >= MAX_RECORDING_SECONDS && isRecording) {
-    stopRecording();
-    return;
+  // ---------- Theme ----------
+  function applyTheme(theme) {
+    root.setAttribute("data-theme", theme);
+    storageSet(THEME_KEY, theme);
+    $$(".theme-toggle").forEach((button) =>
+      button.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme"));
   }
-  const mins = String(Math.floor(elapsed / 60)).padStart(2, "0");
-  const secs = String(elapsed % 60).padStart(2, "0");
-  activeRecorder.timer.textContent = `${mins}:${secs}`;
-}
+  const prefersDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(storageGet(THEME_KEY) || (prefersDark ? "dark" : "light"));
+  $$(".theme-toggle").forEach((button) => {
+    button.addEventListener("click", () =>
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+  });
 
-function setupLiveWaveform(stream, canvas) {
-  canvas.width = canvas.offsetWidth * 2 || 800;
-  canvas.height = canvas.offsetHeight * 2 || 180;
-  const ctx = canvas.getContext("2d");
+  // ---------- Screens ----------
+  function showScreen(id) {
+    $$(".screen").forEach((screen) => screen.classList.toggle("active", screen.id === id));
+    document.body.classList.toggle("in-chat", id === "chat");
+    if (id === "landing") closeDrawer();
+  }
 
-  audioContext = new (window.AudioContext || window.webkitAudioContext)();
-  analyser = audioContext.createAnalyser();
-  analyser.fftSize = 256;
-  sourceNode = audioContext.createMediaStreamSource(stream);
-  sourceNode.connect(analyser);
+  // ---------- Chat storage ----------
+  // Chats live only in this browser. Audio is never stored; a recording can be
+  // replayed or re-sent only during the session that captured it.
+  let chats = loadChats();
+  let currentChatId = null;
+  const audioStore = new Map(); // message id -> {url, blob, extension}
 
-  const bufferLength = analyser.frequencyBinCount;
-  const dataArray = new Uint8Array(bufferLength);
-  const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
-  const highlight = getComputedStyle(root)
-    .getPropertyValue("--highlight")
-    .trim();
-
-  function draw() {
-    animationId = requestAnimationFrame(draw);
-    analyser.getByteFrequencyData(dataArray);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const barWidth = canvas.width / bufferLength;
-    for (let i = 0; i < bufferLength; i++) {
-      const barHeight = (dataArray[i] / 255) * canvas.height * 0.8;
-      ctx.fillStyle = i % 2 === 0 ? highlight : accent;
-      ctx.fillRect(
-        i * barWidth,
-        (canvas.height - barHeight) / 2,
-        barWidth - 2,
-        barHeight,
-      );
+  function loadChats() {
+    try {
+      const saved = JSON.parse(storageGet(STORAGE_KEY)) || [];
+      saved.forEach((chat) =>
+        chat.messages.forEach((msg) => {
+          if (msg.status === "pending") {
+            msg.status = "error";
+            msg.error = "Analysis was interrupted.";
+          }
+        }));
+      return saved;
+    } catch (_) {
+      return [];
     }
   }
-  draw();
-}
 
-// ---------- Sending a voice message ----------
-const PENDING_STEPS = [
-  "Extracting voice characteristics",
-  "Transcribing speech",
-  "Understanding sentiment",
-  "Combining emotional signals",
-];
-const TEXT_PENDING_STEPS = [
-  "Understanding your message",
-  "Considering the conversation",
-  "Preparing a response",
-];
-
-async function sendVoiceMessage(chatId, blob, existingMsg = null) {
-  const chat = getChat(chatId);
-  if (!chat) return;
-
-  const msg = existingMsg || { id: newId(), role: "user", text: "", createdAt: Date.now() };
-  msg.status = "pending";
-  delete msg.error;
-  if (!existingMsg) {
-    chat.messages.push(msg);
-    audioUrls.set(msg.id, URL.createObjectURL(blob));
+  function saveChats() {
+    storageSet(STORAGE_KEY, JSON.stringify(chats));
   }
-  chat.updatedAt = Date.now();
-  saveChats();
-  renderInbox();
-  renderThread();
 
-  const formData = new FormData();
-  formData.append("file", blob, "recording.webm");
-  formData.append("history", JSON.stringify(conversationHistory(chat, msg)));
-  // "auto" lets the server detect English or Urdu; it never forces Urdu.
-  formData.append("spoken_language", spokenLanguage());
+  function newId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
 
-  try {
-    const response = await fetch(API_URL, { method: "POST", body: formData });
-    const data = await parseApiResponse(response);
-    if (!response.ok) throw new ApiRequestError(data);
+  const getChat = (id) => chats.find((chat) => chat.id === id);
 
-    msg.status = "done";
-    msg.text = data.transcript || "";
-    msg.analysis = data;
-    chat.messages.push({
-      id: newId(),
-      role: "bot",
-      text: data.response || "I’m here to listen.",
-      createdAt: Date.now(),
+  function createChat() {
+    const chat = { id: newId(), title: null, createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
+    chats.unshift(chat);
+    saveChats();
+    return chat;
+  }
+
+  function chatTitle(chat) {
+    if (chat.title) return chat.title;
+    const first = chat.messages.find((m) => m.role === "user" && m.text);
+    if (first) return first.text.length > 60 ? `${first.text.slice(0, 60).trim()}…` : first.text;
+    return "New conversation";
+  }
+
+  function relativeTime(ts) {
+    const diff = (Date.now() - ts) / 1000;
+    if (diff < 60) return "Just now";
+    if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)} h ago`;
+    const date = new Date(ts);
+    const sameYear = date.getFullYear() === new Date().getFullYear();
+    return date.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
+  }
+
+  const hasPending = (chat) => Boolean(chat && chat.messages.some((m) => m.status === "pending"));
+
+  // ---------- Spoken language ----------
+  // "auto" lets the server detect English or Urdu and never forces Urdu.
+  // "ur" is the right choice for mixed English-Urdu speech: Whisper keeps the
+  // English words in English letters. "en" on Urdu speech translates it.
+  let spokenLanguage = ["auto", "en", "ur"].includes(storageGet(SPOKEN_LANGUAGE_KEY))
+    ? storageGet(SPOKEN_LANGUAGE_KEY) : "auto";
+
+  function setSpokenLanguage(value) {
+    spokenLanguage = value;
+    storageSet(SPOKEN_LANGUAGE_KEY, value);
+    $$("[data-lang]").forEach((button) => {
+      const on = button.dataset.lang === value;
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-checked", String(on));
+      button.tabIndex = on ? 0 : -1;
     });
-  } catch (err) {
-    msg.status = "error";
-    msg.error = requestErrorMessage(err);
+    $$("[data-lang-select]").forEach((select) => { select.value = value; });
   }
-  chat.updatedAt = Date.now();
-  saveChats();
-  renderInbox();
-  if (chatId === currentChatId) renderThread();
-}
-
-// Earlier turns before `upTo`, oldest first: each analyzed message's text,
-// emotion, the reply strategy ECHON used, and ECHON's reply. The strategy lets
-// the backend avoid re-raising a voice/text difference the user already
-// answered; the text gives the reply model conversational context.
-const HISTORY_TURNS = 10;
-function conversationHistory(chat, upTo) {
-  const turns = [];
-  const end = chat.messages.indexOf(upTo);
-  chat.messages.slice(0, end).forEach((m, i, list) => {
-    if (m.role !== "user" || m.status !== "done") return;
-    const reply = list[i + 1]?.role === "bot" ? list[i + 1].text : "";
-    turns.push({
-      emotion: m.analysis?.final_emotion || m.analysis?.text_top_emotion || null,
-      response: reply,
-      text: m.text || "",
-      strategy: m.analysis?.response_strategy || null,
-    });
-  });
-  return turns.slice(-HISTORY_TURNS);
-}
-
-function retryMessage(msgId) {
-  const chat = getChat(currentChatId);
-  const msg = chat?.messages.find((m) => m.id === msgId);
-  if (msg?.text && !audioUrls.has(msgId)) {
-    sendTextMessage(chat.id, msg.text, msg);
-    return;
-  }
-  const url = audioUrls.get(msgId);
-  if (!msg || !url) return;
-  fetch(url)
-    .then((r) => r.blob())
-    .then((blob) => sendVoiceMessage(chat.id, blob, msg));
-}
-
-function hasPending(chat) {
-  return chat?.messages.some((m) => m.status === "pending");
-}
-
-class ApiRequestError extends Error {
-  constructor(payload) {
-    super(payload?.error?.message || "The server rejected the request.");
-    this.code = payload?.error?.code || "request_failed";
-    this.requestId = payload?.error?.request_id;
-  }
-}
-
-class MalformedResponseError extends Error {
-  constructor(status) {
-    super(`The server returned an invalid response (${status}).`);
-    this.code = "malformed_response";
-  }
-}
-
-async function parseApiResponse(response) {
-  try {
-    return await response.json();
-  } catch {
-    throw new MalformedResponseError(response.status);
-  }
-}
-
-function requestErrorMessage(error) {
-  const code = error instanceof ApiRequestError || error instanceof MalformedResponseError
-    ? error.code
-    : "network_error";
-  const messages = {
-    missing_file: "No recording was captured.",
-    upload_too_large: "The recording is too large. Keep it under 10 MB.",
-    recording_too_long: "The recording is too long. Keep it under 60 seconds.",
-    unsupported_media_type: "This recording format is not supported.",
-    empty_upload: "The recording was empty.",
-    invalid_history: "The conversation history couldn't be read. Try starting a new conversation.",
-    empty_message: "Type a message before sending it.",
-    chat_failed: "The message could not be analyzed.",
-    invalid_audio: "The audio could not be decoded.",
-    conversion_timeout: "Audio processing took too long. Try a shorter recording.",
-    analysis_failed: "The audio could not be analyzed.",
-    malformed_response: "The server returned an invalid response.",
-    network_error: "The analysis server could not be reached.",
-  };
-  const requestId = error.requestId ? ` (Request ID: ${error.requestId})` : "";
-  return `${messages[code] || error.message || "Something went wrong."}${requestId}`;
-}
-
-// ---------- Inbox ----------
-const inboxList = document.getElementById("inboxList");
-const inbox = document.getElementById("inbox");
-const openInboxBtn = document.getElementById("openInboxBtn");
-const startTextChatBtn = document.getElementById("startTextChatBtn");
-
-function userMoods(chat) {
-  return chat.messages
-    .filter((m) => m.role === "user" && m.status === "done")
-    .map((m) => m.analysis?.final_emotion || m.analysis?.text_top_emotion || null);
-}
-
-function renderInbox() {
-  openInboxBtn.hidden = chats.length === 0;
-  openInboxBtn.textContent = `Your conversations (${chats.length})`;
-
-  inboxList.innerHTML = "";
-  if (!chats.length) {
-    inboxList.innerHTML = `<li class="inbox-empty">No conversations yet.</li>`;
-    return;
-  }
-  [...chats]
-    .sort((a, b) => b.updatedAt - a.updatedAt)
-    .forEach((chat) => {
-      const li = document.createElement("li");
-      li.className = "inbox-item" + (chat.id === currentChatId ? " active" : "");
-      const dots = userMoods(chat)
-        .slice(-8)
-        .map((e) => `<span class="mood-dot" style="background:${emotionColor(e)}"></span>`)
-        .join("");
-      li.innerHTML = `
-        <button class="inbox-open" type="button">
-          <span class="inbox-item-title" dir="auto">${escapeHtml(chatTitle(chat))}</span>
-          <span class="inbox-item-meta">
-            <span class="inbox-dots">${dots}</span>
-            <span>${hasPending(chat) ? "analyzing…" : relativeTime(chat.updatedAt)}</span>
-          </span>
-        </button>
-        <button class="inbox-delete" type="button" aria-label="Delete conversation" title="Delete">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>`;
-      li.querySelector(".inbox-open").onclick = () => openChat(chat.id);
-      li.querySelector(".inbox-delete").onclick = () => deleteChat(chat.id);
-      inboxList.appendChild(li);
-    });
-}
-
-function openChat(id) {
-  currentChatId = id;
-  closePop();
-  inbox.classList.remove("open");
-  showScreen("chat");
-  renderInbox();
-  renderThread();
-}
-
-function deleteChat(id) {
-  const chat = getChat(id);
-  if (!chat || hasPending(chat)) return;
-  if (!confirm(`Delete "${chatTitle(chat)}"? This cannot be undone.`)) return;
-  chat.messages.forEach((m) => {
-    if (audioUrls.has(m.id)) URL.revokeObjectURL(audioUrls.get(m.id));
-    audioUrls.delete(m.id);
-  });
-  chats = chats.filter((c) => c.id !== id);
-  saveChats();
-  if (currentChatId === id) {
-    currentChatId = null;
-    if (chats.length) openChat(chats[0].id);
-    else showScreen("landing");
-  }
-  renderInbox();
-}
-
-document.getElementById("newChatBtn").onclick = () => {
-  if (isRecording) return;
-  currentChatId = null;
-  closePop();
-  showScreen("landing");
-};
-
-startTextChatBtn.onclick = () => {
-  const chat = createChat();
-  openChat(chat.id);
-  chatInput.focus();
-};
-
-openInboxBtn.onclick = () => {
-  const latest = [...chats].sort((a, b) => b.updatedAt - a.updatedAt)[0];
-  if (latest) openChat(latest.id);
-};
-
-document.getElementById("inboxToggle").onclick = () => inbox.classList.toggle("open");
-
-// ---------- Thread ----------
-const thread = document.getElementById("thread");
-const threadTitle = document.getElementById("threadTitle");
-const moodStrip = document.getElementById("moodStrip");
-const chatInput = document.getElementById("chatInput");
-const sendMessageBtn = document.getElementById("sendMessageBtn");
-let pendingStepInterval;
-
-chatInput.addEventListener("input", updateTextComposer);
-chatInput.addEventListener("keydown", (event) => {
-  if (
-    event.key === "Enter" &&
-    !event.shiftKey &&
-    !event.isComposing &&
-    event.keyCode !== 229
-  ) {
+  $$("[data-lang]").forEach((button) => button.addEventListener("click", () => setSpokenLanguage(button.dataset.lang)));
+  $$("[data-lang-group]").forEach((group) => group.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    const buttons = $$("[data-lang]", group);
+    const index = buttons.findIndex((b) => b.dataset.lang === spokenLanguage);
+    const next = buttons[(index + (event.key === "ArrowRight" ? 1 : buttons.length - 1)) % buttons.length];
+    setSpokenLanguage(next.dataset.lang);
+    next.focus();
     event.preventDefault();
-    sendTextMessage(currentChatId, chatInput.value);
-  }
-});
-sendMessageBtn.addEventListener("click", () => {
-  sendTextMessage(currentChatId, chatInput.value);
-});
+  }));
+  $$("[data-lang-select]").forEach((select) => select.addEventListener("change", () => setSpokenLanguage(select.value)));
+  setSpokenLanguage(spokenLanguage);
 
-function updateTextComposer() {
-  sendMessageBtn.disabled = hasPending(getChat(currentChatId)) || !chatInput.value.trim();
-}
+  // ---------- Recording (one shared recorder for both microphones) ----------
+  const { VoiceRecorder, MAX_SECONDS } = window.EchonRecorder;
+  const recorder = new VoiceRecorder();
 
-async function sendTextMessage(chatId, text, existingMsg = null) {
-  const message = (existingMsg ? existingMsg.text : text).trim();
-  if (!message) return;
-
-  let chat = getChat(chatId);
-  if (!chat) {
-    chat = createChat();
-    chatId = chat.id;
-    openChat(chatId);
-  }
-  if (hasPending(chat)) return;
-
-  const msg = existingMsg || {
-    id: newId(),
-    role: "user",
-    text: message,
-    kind: "text",
-    createdAt: Date.now(),
-  };
-  msg.status = "pending";
-  delete msg.error;
-  if (!existingMsg) {
-    chat.messages.push(msg);
-    chatInput.value = "";
-  }
-  chat.updatedAt = Date.now();
-  saveChats();
-  renderInbox();
-  if (chatId === currentChatId) renderThread();
-  updateTextComposer();
-
-  try {
-    const response = await fetch(CHAT_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: msg.text,
-        history: conversationHistory(chat, msg),
-      }),
-    });
-    const data = await parseApiResponse(response);
-    if (!response.ok) throw new ApiRequestError(data);
-
-    msg.status = "done";
-    msg.analysis = data;
-    chat.messages.push({
-      id: newId(),
-      role: "bot",
-      text: data.response || "I’m here to listen.",
-      createdAt: Date.now(),
-    });
-  } catch (err) {
-    msg.status = "error";
-    msg.error = requestErrorMessage(err);
-  }
-  chat.updatedAt = Date.now();
-  saveChats();
-  renderInbox();
-  if (chatId === currentChatId) renderThread();
-  updateTextComposer();
-}
-
-function renderThread() {
-  const chat = getChat(currentChatId);
-  if (!chat) return;
-  closePop();
-
-  threadTitle.textContent = chatTitle(chat);
-  threadTitle.dir = "auto";
-  moodStrip.innerHTML = chat.messages
-    .filter((m) => m.role === "user" && m.status === "done")
-    .map((m) => {
-      const e = m.analysis?.final_emotion || m.analysis?.text_top_emotion;
-      return `<button class="mood-dot" type="button" data-msg="${m.id}" title="${e || "unavailable"}" style="background:${emotionColor(e)}"></button>`;
-    })
-    .join("");
-  moodStrip.querySelectorAll("button").forEach((dot) => {
-    dot.onclick = () => {
-      const bubble = thread.querySelector(`[data-msg-id="${dot.dataset.msg}"] .bubble`);
-      bubble?.scrollIntoView({ behavior: "smooth", block: "center" });
-      bubble?.classList.add("flash");
-      setTimeout(() => bubble?.classList.remove("flash"), 1200);
+  function makeView(container, source, idleText) {
+    const bars = $$(".level-bars i", container);
+    const statusEls = [
+      ...$$("[data-recorder-status]", container),
+      ...(container.id === "composerRecorder" ? [$(".composer-note")] : []),
+    ];
+    const inlineStatus = $("[data-recorder-status-inline]", container);
+    const timer = $("[data-recorder-timer]", container);
+    const view = {
+      source,
+      container,
+      button: $("[data-recorder-btn]", container),
+      idleText,
+      setStatus(text, tone = "") {
+        statusEls.forEach((el) => {
+          el.textContent = text;
+          el.dataset.tone = tone;
+        });
+      },
+      onTick(elapsed, max) {
+        const seconds = Math.floor(elapsed);
+        const label = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        if (timer) timer.textContent = label;
+        if (source === "home") view.setStatus(`Listening… ${label}  ·  tap to stop`);
+        if (max - elapsed <= 10 && max - elapsed > 0 && inlineStatus) inlineStatus.textContent = "Almost at the limit";
+      },
+      onLevel(level) {
+        container.style.setProperty("--level", level.toFixed(3));
+        bars.forEach((bar, i) => {
+          const shape = 0.45 + 0.55 * Math.sin(((i + 1) / (bars.length + 1)) * Math.PI);
+          const jitter = 0.75 + Math.random() * 0.5;
+          bar.style.setProperty("--h", Math.max(0.12, Math.min(1, level * shape * jitter * 1.6)).toFixed(3));
+        });
+      },
     };
+    return view;
+  }
+
+  const homeView = makeView($("#homeRecorder"), "home", "Tap to speak");
+  const composerView = makeView($("#composerRecorder"), "conversation", "");
+
+  recorder.onChange((state, view) => {
+    [homeView, composerView].forEach((v) => {
+      const active = v === view;
+      v.container.dataset.state = active ? state : (state === "requesting" || state === "recording" ? "locked" : "idle");
+      const recording = active && state === "recording";
+      v.button.setAttribute("aria-label",
+        recording ? "Stop recording and send" : v.source === "home" ? "Start recording" : "Record a voice message");
+      v.button.setAttribute("aria-pressed", String(recording));
+    });
+    if (!view) return;
+    if (state === "requesting") view.setStatus("Waiting for microphone permission…");
+    if (state === "recording") {
+      view.setStatus(view.source === "home" ? "Listening… 0:00  ·  tap to stop" : "Listening — tap stop to send, or discard");
+      const inline = $("[data-recorder-status-inline]", view.container);
+      if (inline) inline.textContent = "Listening";
+    }
+    if (state === "idle") view.setStatus(view.idleText);
+    updateComposer();
   });
 
-  thread.innerHTML = "";
-  chat.messages.forEach((msg) => thread.appendChild(renderMessage(msg)));
-  thread.scrollTop = thread.scrollHeight;
-
-  const busy = hasPending(chat);
-  chatInput.disabled = busy;
-  composerRecorder.btn.disabled = busy && !isRecording;
-  sendMessageBtn.disabled = busy || !chatInput.value.trim();
-  if (!isRecording) {
-    composerRecorder.hint.textContent = busy ? "Analyzing your last message…" : composerRecorder.idleHint;
-  }
-
-  clearInterval(pendingStepInterval);
-  if (busy) {
-    const pending = chat.messages.find((msg) => msg.status === "pending");
-    const steps = pending?.kind === "text" ? TEXT_PENDING_STEPS : PENDING_STEPS;
-    let step = 0;
-    pendingStepInterval = setInterval(() => {
-      const label = thread.querySelector(".pending-step");
-      if (!label) return clearInterval(pendingStepInterval);
-      step = Math.min(step + 1, steps.length - 1);
-      label.textContent = steps[step];
-    }, 1400);
-  }
-}
-
-function renderMessage(msg) {
-  const row = document.createElement("div");
-  row.className = `msg msg-${msg.role}`;
-  row.dataset.msgId = msg.id;
-
-  if (msg.role === "bot") {
-    row.innerHTML = `<div class="bubble" dir="auto">${escapeHtml(msg.text)}</div>`;
-    return row;
-  }
-
-  if (msg.status === "pending") {
-    const steps = msg.kind === "text" ? TEXT_PENDING_STEPS : PENDING_STEPS;
-    row.innerHTML = `
-      <div class="bubble bubble-pending">
-        ${msg.text ? `<div class="bubble-text" dir="auto">${escapeHtml(msg.text)}</div>` : ""}
-        <span class="typing"><i></i><i></i><i></i></span>
-        <span class="pending-step">${steps[0]}</span>
-      </div>`;
-    return row;
-  }
-
-  if (msg.status === "error") {
-    const canRetry = audioUrls.has(msg.id) || Boolean(msg.text);
-    row.innerHTML = `
-      <div class="bubble bubble-error">
-        ${msg.text ? `<div class="bubble-text" dir="auto">${escapeHtml(msg.text)}</div>` : ""}
-        <div>${escapeHtml(msg.error || "Something went wrong.")}</div>
-        ${canRetry ? `<button class="retry-btn" type="button">Try again</button>` : ""}
-      </div>`;
-    row.querySelector(".retry-btn")?.addEventListener("click", () => retryMessage(msg.id));
-    return row;
-  }
-
-  const emotion = msg.analysis?.final_emotion || msg.analysis?.text_top_emotion;
-  const score = msg.analysis?.final_confidence ?? msg.analysis?.text_confidence;
-  const audioUrl = audioUrls.get(msg.id);
-  row.innerHTML = `
-    <div class="bubble" tabindex="0" aria-haspopup="dialog">
-      <div class="bubble-text ${msg.text ? "" : "muted"}" dir="auto">${msg.text ? escapeHtml(msg.text) : "No speech detected"}</div>
-      ${audioUrl ? `<button class="play-btn" type="button" aria-label="Play recording"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>` : ""}
-      <span class="msg-tag" style="--tag:${emotionColor(emotion)}">
-        <span class="tag-dot"></span>${emotion || "unclear"}${score == null ? "" : ` · ${Math.round(score * 100)}%`}
-      </span>
-    </div>`;
-
-  const bubble = row.querySelector(".bubble");
-  attachPopover(bubble, msg);
-  row.querySelector(".play-btn")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    playRecording(audioUrl, e.currentTarget);
-  });
-  return row;
-}
-
-let currentAudio = null;
-function playRecording(url, button) {
-  if (currentAudio) {
-    currentAudio.pause();
-    document.querySelectorAll(".play-btn.playing").forEach((b) => b.classList.remove("playing"));
-    if (currentAudio.src === url) {
-      currentAudio = null;
+  async function toggleRecording(view) {
+    if (recorder.state === "recording" && recorder.view === view) {
+      recorder.stop();
       return;
     }
+    if (recorder.busy) return;
+    if (view === composerView && hasPending(getChat(currentChatId))) return;
+
+    let result;
+    try {
+      result = await recorder.start(view);
+    } catch (error) {
+      if (error.code === "cancelled") {
+        recorder.done();
+        view.setStatus(view.idleText);
+        return;
+      }
+      recorder.fail(view);
+      view.setStatus(error.message, "error");
+      return;
+    }
+    recorder.done();
+    view.setStatus(view.idleText);
+
+    if (view === homeView) {
+      const chat = createChat();
+      openChat(chat.id);
+      sendVoiceMessage(chat.id, result, { source: "home" });
+    } else {
+      sendVoiceMessage(currentChatId, result, { source: "conversation" });
+    }
   }
-  currentAudio = new Audio(url);
-  button.classList.add("playing");
-  currentAudio.onended = () => {
-    button.classList.remove("playing");
-    currentAudio = null;
-  };
-  currentAudio.play();
-}
 
-// ---------- Hover summary ----------
-const pop = document.getElementById("msgPop");
-const popMore = document.getElementById("popMore");
-let popMsg = null;
-let popAnchor = null;
-let showTimer, hideTimer;
+  [homeView, composerView].forEach((view) => view.button.addEventListener("click", () => toggleRecording(view)));
+  $("[data-recorder-cancel]").addEventListener("click", () => recorder.cancel());
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && recorder.state === "recording") recorder.cancel();
+  });
 
-function attachPopover(bubble, msg) {
-  bubble.addEventListener("mouseenter", () => {
-    clearTimeout(hideTimer);
-    clearTimeout(showTimer);
-    showTimer = setTimeout(() => openPop(msg, bubble), 280);
-  });
-  bubble.addEventListener("mouseleave", () => {
-    clearTimeout(showTimer);
-    hideTimer = setTimeout(closePop, 220);
-  });
-  // Click / tap / keyboard open it immediately (no hover on touch screens).
-  bubble.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (popAnchor === bubble) closePop();
-    else openPop(msg, bubble);
-  });
-  bubble.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openPop(msg, bubble);
+  // ---------- Sending a voice message ----------
+  const VOICE_STEPS = ["Uploading your recording", "Transcribing speech", "Reading the words and the voice", "Writing a reply"];
+  const TEXT_STEPS = ["Reading your message", "Considering the conversation", "Writing a reply"];
+
+  function blobRecord(result) {
+    return { url: URL.createObjectURL(result.blob), blob: result.blob, extension: result.extension || "webm" };
+  }
+
+  async function sendVoiceMessage(chatId, result, options = {}) {
+    const chat = getChat(chatId);
+    if (!chat) return;
+    const { existingMsg = null, languageOverride = null, source = "conversation" } = options;
+
+    const msg = existingMsg || { id: newId(), role: "user", text: "", kind: "voice", createdAt: Date.now() };
+    msg.status = "pending";
+    msg.kind = "voice";
+    delete msg.error;
+    if (!existingMsg) {
+      chat.messages.push(msg);
+      audioStore.set(msg.id, blobRecord(result));
+    }
+    const audio = audioStore.get(msg.id);
+    chat.updatedAt = Date.now();
+    saveChats();
+    renderInbox();
+    renderThread();
+    recorder.processing(composerView);
+    composerView.setStatus("Analyzing your recording…");
+
+    const language = languageOverride || spokenLanguage;
+    const formData = new FormData();
+    formData.append("file", audio.blob, `recording.${audio.extension}`);
+    formData.append("history", JSON.stringify(conversationHistory(chat, msg)));
+    formData.append("spoken_language", language);
+    formData.append("client_source", source);
+
+    const diagnostic = { source, endpoint: API_URL, bytes: audio.blob.size, type: audio.blob.type, language };
+    try {
+      const response = await fetch(API_URL, { method: "POST", body: formData });
+      diagnostic.status = response.status;
+      const data = await parseApiResponse(response);
+      if (!response.ok) throw new ApiRequestError(data);
+      diagnostic.speechStatus = data.speech_status;
+      msg.status = "done";
+      msg.text = data.transcript || "";
+      msg.analysis = data;
+      msg.speechStatus = data.speech_status || (data.transcript ? "ok" : legacySpeechStatus(data));
+      removeReplyFor(chat, msg);
+      if (msg.speechStatus === "ok") insertReply(chat, msg, data.response);
+    } catch (error) {
+      diagnostic.error = error.code || "network_error";
+      msg.status = "error";
+      msg.error = requestErrorMessage(error);
+    }
+    console.debug("[echon-audio] upload finished", diagnostic);
+    recorder.done();
+    composerView.setStatus("");
+    chat.updatedAt = Date.now();
+    saveChats();
+    renderInbox();
+    if (chatId === currentChatId) renderThread();
+  }
+
+  function legacySpeechStatus(data) {
+    if (data.language === "uncertain") return "language_not_confirmed";
+    if (data.language === "unsupported") return "unsupported_language";
+    return "no_speech";
+  }
+
+  // Replies sit directly after the message they answer, also after a retry.
+  function insertReply(chat, msg, text) {
+    const index = chat.messages.indexOf(msg);
+    chat.messages.splice(index + 1, 0, {
+      id: newId(), role: "bot", replyTo: msg.id, text: text || "I'm here and listening.", createdAt: Date.now(),
+    });
+  }
+
+  function removeReplyFor(chat, msg) {
+    const index = chat.messages.indexOf(msg);
+    const next = chat.messages[index + 1];
+    if (next && next.role === "bot" && next.replyTo === msg.id) chat.messages.splice(index + 1, 1);
+  }
+
+  // Earlier turns before `upTo`, oldest first: each analysed message's text,
+  // emotion, the reply strategy ECHON used, and ECHON's reply.
+  function conversationHistory(chat, upTo) {
+    const turns = [];
+    const end = chat.messages.indexOf(upTo);
+    chat.messages.slice(0, end < 0 ? undefined : end).forEach((m, i, list) => {
+      if (m.role !== "user" || m.status !== "done" || !m.text) return;
+      const reply = list[i + 1] && list[i + 1].role === "bot" ? list[i + 1].text : "";
+      turns.push({
+        // The emotion ECHON's reply acted on (a reading the words did not back is not carried forward).
+        emotion: (m.analysis && (m.analysis.reply_emotion || m.analysis.final_emotion || m.analysis.text_top_emotion)) || null,
+        response: reply,
+        text: m.text,
+        strategy: (m.analysis && m.analysis.response_strategy) || null,
+      });
+    });
+    return turns.slice(-HISTORY_TURNS);
+  }
+
+  function retryMessage(msgId, languageOverride = null) {
+    const chat = getChat(currentChatId);
+    const msg = chat && chat.messages.find((m) => m.id === msgId);
+    if (!msg || hasPending(chat)) return;
+    const audio = audioStore.get(msgId);
+    if (audio) {
+      sendVoiceMessage(chat.id, null, { existingMsg: msg, languageOverride, source: "conversation" });
+    } else if (msg.text) {
+      sendTextMessage(chat.id, msg.text, msg);
+    }
+  }
+
+  // ---------- API errors ----------
+  class ApiRequestError extends Error {
+    constructor(payload) {
+      super((payload && payload.error && payload.error.message) || "The server rejected the request.");
+      this.code = (payload && payload.error && payload.error.code) || "request_failed";
+      this.requestId = payload && payload.error && payload.error.request_id;
+    }
+  }
+  class MalformedResponseError extends Error {
+    constructor(status) {
+      super(`The server returned an invalid response (${status}).`);
+      this.code = "malformed_response";
+    }
+  }
+  async function parseApiResponse(response) {
+    try { return await response.json(); } catch (_) { throw new MalformedResponseError(response.status); }
+  }
+  function requestErrorMessage(error) {
+    const code = error instanceof ApiRequestError || error instanceof MalformedResponseError ? error.code : "network_error";
+    const messages = {
+      missing_file: "No recording was captured.",
+      upload_too_large: "The recording is too large. Keep it under 10 MB.",
+      recording_too_long: "The recording is too long. Keep it under 60 seconds.",
+      unsupported_media_type: "This recording format is not supported by the server.",
+      empty_upload: "The recording was empty.",
+      invalid_history: "The conversation history couldn't be read. Try starting a new conversation.",
+      empty_message: "Type a message before sending it.",
+      chat_failed: "The message could not be analysed.",
+      invalid_audio: "The audio could not be decoded.",
+      conversion_timeout: "Audio processing took too long. Try a shorter recording.",
+      analysis_failed: "The audio could not be analysed.",
+      malformed_response: "The server returned an invalid response.",
+      network_error: "The ECHON server could not be reached. Check that the backend is running, then try again.",
+    };
+    const requestId = error.requestId ? ` (request ${error.requestId.slice(0, 8)})` : "";
+    return `${messages[code] || error.message || "Something went wrong."}${requestId}`;
+  }
+
+  // ---------- Text messages ----------
+  const chatInput = $("#chatInput");
+  const sendButton = $("#sendMessageBtn");
+
+  function autoGrow() {
+    chatInput.style.height = "auto";
+    chatInput.style.height = `${Math.min(chatInput.scrollHeight, 168)}px`;
+  }
+  chatInput.addEventListener("input", () => { autoGrow(); updateComposer(); });
+  chatInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+      event.preventDefault();
+      sendTextMessage(currentChatId, chatInput.value);
     }
   });
-}
+  sendButton.addEventListener("click", () => sendTextMessage(currentChatId, chatInput.value));
 
-pop.addEventListener("mouseenter", () => clearTimeout(hideTimer));
-pop.addEventListener("mouseleave", () => {
-  hideTimer = setTimeout(closePop, 220);
-});
-pop.addEventListener("click", (e) => e.stopPropagation());
-document.addEventListener("click", closePop);
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closePop();
-});
-thread.addEventListener("scroll", closePop);
-window.addEventListener("resize", closePop);
-
-function openPop(msg, bubble) {
-  const data = msg.analysis;
-  if (!data) return;
-  popAnchor?.classList.remove("pop-open");
-  popMsg = msg;
-  popAnchor = bubble;
-  bubble.classList.add("pop-open");
-
-  const emotion = data.final_emotion;
-  document.getElementById("popDot").style.background = emotionColor(emotion);
-  document.getElementById("popEmotion").textContent = emotion || "Unclear";
-  document.getElementById("popScore").textContent =
-    data.final_confidence == null ? "" : `${Math.round(data.final_confidence * 100)}%`;
-  document.getElementById("popSummary").textContent = toneSummary(data);
-  popMore.hidden = !data.final_emotion && !data.fused_emotions;
-
-  const voice = data.audio_top_emotion || "unavailable";
-  const words = data.text_top_emotion || "unavailable";
-  document.getElementById("popSignals").innerHTML = `
-    <span><b>Voice</b> ${escapeHtml(voice)}</span>
-    <span><b>Words</b> ${escapeHtml(words)}</span>`;
-
-  const top = Object.entries(data.fused_emotions || data.text_emotions || {})
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3);
-  document.getElementById("popBars").innerHTML = top
-    .map(([label, value]) => {
-      const pct = Math.round(value * 100);
-      return `
-        <div class="pop-bar">
-          <span>${label}</span>
-          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${emotionColor(label)}"></div></div>
-          <span>${pct}%</span>
-        </div>`;
-    })
-    .join("");
-
-  pop.hidden = false;
-  positionPop(bubble);
-}
-
-function positionPop(bubble) {
-  const rect = bubble.getBoundingClientRect();
-  const margin = 12;
-  const popRect = pop.getBoundingClientRect();
-  let top = rect.bottom + 16; // clear the emotion tag hanging off the bubble
-  if (top + popRect.height > window.innerHeight - margin) {
-    top = Math.max(margin, rect.top - popRect.height - 8);
-  }
-  const left = Math.min(
-    Math.max(margin, rect.right - popRect.width),
-    window.innerWidth - popRect.width - margin,
-  );
-  pop.style.top = `${top}px`;
-  pop.style.left = `${left}px`;
-}
-
-function closePop() {
-  clearTimeout(showTimer);
-  pop.hidden = true;
-  popAnchor?.classList.remove("pop-open");
-  popAnchor = null;
-  popMsg = null;
-}
-
-document.getElementById("popMore").onclick = () => {
-  const msg = popMsg;
-  closePop();
-  if (msg?.analysis) openDetails(msg.analysis);
-};
-
-// Plain-language read of one message's tone, built from the analysis fields.
-function toneSummary(data) {
-  const parts = [];
-  const emotion = data.final_emotion || data.text_top_emotion;
-  const voice = data.audio_top_emotion;
-  const words = data.text_top_emotion;
-
-  if (!emotion) {
-    parts.push("There wasn't a clear enough signal to read the emotion here.");
-  } else if (data.conflict_type === "voice_text_disagreement" && voice && words) {
-    parts.push(`Your words read as ${words}, but your voice sounded ${voice}. Overall this leans ${emotion}.`);
-  } else if (data.conflict_type === "none" && voice && words) {
-    parts.push(`This came across as ${emotion} — your voice and your words agree.`);
-  } else {
-    parts.push(`This came across mostly as ${emotion}.`);
+  function updateComposer() {
+    const busy = hasPending(getChat(currentChatId));
+    const recordingHere = recorder.view === composerView && recorder.busy;
+    chatInput.disabled = busy || recordingHere;
+    sendButton.disabled = busy || recordingHere || !chatInput.value.trim();
+    composerView.button.disabled = (busy && !recordingHere) || (recorder.busy && recorder.view !== composerView);
+    $("#composerRecorder").classList.toggle("has-text", Boolean(chatInput.value.trim()));
   }
 
-  const profile = data.vocal_profile || {};
-  const level = (key) => {
-    const p = profile[key]?.percent;
-    if (p == null) return null;
-    return p >= 66 ? "high" : p <= 33 ? "low" : "mid";
-  };
-  const cues = [];
-  const rate = level("speech_rate");
-  if (rate === "high") cues.push("spoke quickly");
-  if (rate === "low") cues.push("spoke slowly");
-  const energy = level("energy");
-  if (energy === "high") cues.push("with lots of energy");
-  if (energy === "low") cues.push("softly");
-  const variation = level("voice_variation");
-  if (variation === "high") cues.push("with an expressive, varied pitch");
-  if (variation === "low") cues.push("in a fairly flat tone");
-  if (level("pauses") === "high") cues.push("pausing often");
-  if (cues.length) parts.push(`You ${cues.join(", ")}.`);
+  async function sendTextMessage(chatId, text, existingMsg = null) {
+    const message = (existingMsg ? existingMsg.text : text || "").trim();
+    if (!message) return;
+    let chat = getChat(chatId);
+    if (!chat) {
+      chat = createChat();
+      chatId = chat.id;
+      openChat(chatId);
+    }
+    if (hasPending(chat)) return;
 
-  if ((data.audio_quality?.quality_flags || []).length) {
-    parts.push("Audio quality was limited, so the voice signal counted for less.");
+    const msg = existingMsg || { id: newId(), role: "user", text: message, kind: "text", createdAt: Date.now() };
+    msg.status = "pending";
+    delete msg.error;
+    if (!existingMsg) {
+      chat.messages.push(msg);
+      chatInput.value = "";
+      autoGrow();
+    }
+    chat.updatedAt = Date.now();
+    saveChats();
+    renderInbox();
+    if (chatId === currentChatId) renderThread();
+
+    try {
+      const response = await fetch(CHAT_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: msg.text, history: conversationHistory(chat, msg) }),
+      });
+      const data = await parseApiResponse(response);
+      if (!response.ok) throw new ApiRequestError(data);
+      msg.status = "done";
+      msg.analysis = data;
+      removeReplyFor(chat, msg);
+      insertReply(chat, msg, data.response);
+    } catch (error) {
+      msg.status = "error";
+      msg.error = requestErrorMessage(error);
+    }
+    chat.updatedAt = Date.now();
+    saveChats();
+    renderInbox();
+    if (chatId === currentChatId) renderThread();
+    if (chatId === currentChatId && !chatInput.disabled) chatInput.focus();
   }
-  return parts.join(" ");
-}
 
-// ---------- Full analysis modal ----------
-const detailsModal = document.getElementById("detailsModal");
-document.getElementById("modalClose").onclick = () => detailsModal.close();
-detailsModal.addEventListener("click", (e) => {
-  if (e.target === detailsModal) detailsModal.close();
-});
+  // ---------- Sidebar ----------
+  const inboxList = $("#inboxList");
+  const inbox = $("#inbox");
+  const scrim = $("#scrim");
+  const inboxToggle = $("#inboxToggle");
 
-function topEntry(obj) {
-  return Object.entries(obj || {}).sort((a, b) => b[1] - a[1])[0];
-}
+  function openDrawer() {
+    inbox.classList.add("open");
+    scrim.hidden = false;
+    requestAnimationFrame(() => scrim.classList.add("show"));
+    inboxToggle.setAttribute("aria-expanded", "true");
+    const active = $(".inbox-item.active .inbox-open", inbox) || $(".inbox-open", inbox);
+    active && active.focus();
+  }
+  function closeDrawer() {
+    inbox.classList.remove("open");
+    scrim.classList.remove("show");
+    scrim.hidden = true;
+    inboxToggle.setAttribute("aria-expanded", "false");
+  }
+  inboxToggle.addEventListener("click", () => (inbox.classList.contains("open") ? closeDrawer() : openDrawer()));
+  scrim.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && inbox.classList.contains("open")) closeDrawer();
+  });
 
-function languageName(code) {
-  const names = {
-    en: "English",
-    ur: "Urdu",
-    english: "English",
-    urdu: "Urdu",
-    roman_urdu: "Urdu (English letters)",
-    code_switched: "English–Urdu",
-    unsupported: "Unsupported language",
-    uncertain: "Language not confirmed",
-    unknown: "Unknown",
-  };
-  return names[code] || "Unknown";
-}
+  function renderInbox() {
+    const openInbox = $("#openInboxBtn");
+    openInbox.hidden = chats.length === 0;
+    $("#openInboxLabel").textContent = `Conversations (${chats.length})`;
 
-// Spoken-language choice: "auto" (detect English or Urdu), "en", or "ur".
-// Hindi is not an option: it is not a supported ECHON language.
-const SPOKEN_LANGUAGE_KEY = "echora-spoken-language";
-const spokenLanguageSelects = document.querySelectorAll(".spoken-language-select");
-
-function spokenLanguage() {
-  const value = spokenLanguageSelects[0]?.value;
-  return ["en", "ur"].includes(value) ? value : "auto";
-}
-
-(function initSpokenLanguage() {
-  let saved = "auto";
-  try { saved = localStorage.getItem(SPOKEN_LANGUAGE_KEY) || "auto"; } catch (_) { /* storage blocked */ }
-  if (!["auto", "en", "ur"].includes(saved)) saved = "auto";
-  spokenLanguageSelects.forEach((select) => {
-    select.value = saved;
-    select.addEventListener("change", () => {
-      spokenLanguageSelects.forEach((other) => { other.value = select.value; });
-      try { localStorage.setItem(SPOKEN_LANGUAGE_KEY, select.value); } catch (_) { /* storage blocked */ }
+    inboxList.innerHTML = "";
+    if (!chats.length) {
+      inboxList.innerHTML = `<li class="inbox-empty">No conversations yet.</li>`;
+      return;
+    }
+    [...chats].sort((a, b) => b.updatedAt - a.updatedAt).forEach((chat) => {
+      const li = document.createElement("li");
+      li.className = "inbox-item" + (chat.id === currentChatId ? " active" : "");
+      const pending = hasPending(chat);
+      li.innerHTML = `
+        <button class="inbox-open" type="button" ${chat.id === currentChatId ? 'aria-current="true"' : ""}>
+          <span class="inbox-item-title" dir="auto">${escapeHtml(chatTitle(chat))}</span>
+          <span class="inbox-item-meta">${pending ? '<span class="dot-pulse" aria-hidden="true"></span>Analysing' : escapeHtml(relativeTime(chat.updatedAt))}</span>
+        </button>
+        <button class="inbox-delete icon-btn" type="button" aria-label="Delete conversation" title="Delete">
+          <svg aria-hidden="true"><use href="#i-trash"/></svg>
+        </button>`;
+      $(".inbox-open", li).addEventListener("click", () => openChat(chat.id));
+      $(".inbox-delete", li).addEventListener("click", () => deleteChat(chat.id));
+      inboxList.appendChild(li);
     });
-  });
-})();
+  }
 
-function renderVocalProfile(profile) {
-  const labels = {
-    pitch: "Pitch",
-    energy: "Energy",
-    speech_rate: "Speech Rate",
-    voice_variation: "Voice Variation",
-    pauses: "Pauses",
+  function openChat(id) {
+    currentChatId = id;
+    showScreen("chat");
+    closeDrawer();
+    renderInbox();
+    renderThread(true);
+  }
+
+  function deleteChat(id) {
+    const chat = getChat(id);
+    if (!chat || hasPending(chat)) return;
+    if (!confirm(`Delete "${chatTitle(chat)}"? This cannot be undone.`)) return;
+    chat.messages.forEach((m) => {
+      const audio = audioStore.get(m.id);
+      if (audio) URL.revokeObjectURL(audio.url);
+      audioStore.delete(m.id);
+    });
+    chats = chats.filter((c) => c.id !== id);
+    saveChats();
+    if (currentChatId === id) {
+      currentChatId = null;
+      if (chats.length) openChat([...chats].sort((a, b) => b.updatedAt - a.updatedAt)[0].id);
+      else showScreen("landing");
+    }
+    renderInbox();
+    toast("Conversation deleted");
+  }
+
+  function goHome() {
+    if (recorder.busy) return;
+    currentChatId = null;
+    showScreen("landing");
+    renderInbox();
+  }
+  $("#newChatBtn").addEventListener("click", goHome);
+  $("#sidebarHome").addEventListener("click", goHome);
+  $("#brandHome").addEventListener("click", (event) => { event.preventDefault(); goHome(); });
+
+  $("#startTextChatBtn").addEventListener("click", () => {
+    const chat = createChat();
+    openChat(chat.id);
+    chatInput.focus();
+  });
+  $("#openInboxBtn").addEventListener("click", () => {
+    const latest = [...chats].sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    if (latest) openChat(latest.id);
+  });
+
+  // ---------- Thread ----------
+  const thread = $("#thread");
+  const threadTitle = $("#threadTitle");
+  const renderedIds = new Set();
+  const expanded = new Set();
+  let pendingStepInterval;
+
+  function renderThread(jump = false) {
+    const chat = getChat(currentChatId);
+    if (!chat) return;
+    threadTitle.textContent = chatTitle(chat);
+
+    const nearBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 120;
+    thread.innerHTML = "";
+    if (!chat.messages.length) {
+      thread.innerHTML = `
+        <div class="thread-empty">
+          <p class="display">Start wherever you like.</p>
+          <p class="muted">Type a message or tap the microphone. English, Urdu, or a mix of both.</p>
+        </div>`;
+    }
+    const column = document.createElement("div");
+    column.className = "thread-column";
+    chat.messages.forEach((msg) => {
+      const node = renderMessage(msg);
+      if (!renderedIds.has(msg.id) && !jump) node.classList.add("enter");
+      renderedIds.add(msg.id);
+      column.appendChild(node);
+    });
+    thread.appendChild(column);
+    if (jump || nearBottom || hasPending(chat)) thread.scrollTop = thread.scrollHeight;
+
+    updateComposer();
+    clearInterval(pendingStepInterval);
+    const pending = chat.messages.find((m) => m.status === "pending");
+    if (pending) {
+      const steps = pending.kind === "text" ? TEXT_STEPS : VOICE_STEPS;
+      let step = 0;
+      pendingStepInterval = setInterval(() => {
+        const label = $(".pending-step", thread);
+        if (!label) return clearInterval(pendingStepInterval);
+        step = Math.min(step + 1, steps.length - 1);
+        label.textContent = steps[step];
+      }, 1800);
+    }
+  }
+
+  function renderMessage(msg) {
+    const row = document.createElement("div");
+    row.className = `msg msg-${msg.role}`;
+    row.dataset.msgId = msg.id;
+
+    if (msg.role === "bot") {
+      row.innerHTML = `<div class="bubble bubble-bot" dir="auto">${escapeHtml(msg.text)}</div>`;
+      return row;
+    }
+
+    const audio = audioStore.get(msg.id);
+    const play = audio
+      ? `<button class="play-btn" type="button" aria-label="Play your recording"><svg class="ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico-pause" aria-hidden="true"><use href="#i-pause"/></svg></button>`
+      : "";
+
+    if (msg.status === "pending") {
+      const steps = msg.kind === "text" ? TEXT_STEPS : VOICE_STEPS;
+      row.innerHTML = `
+        <div class="bubble bubble-user bubble-pending">
+          ${msg.text ? `<div class="bubble-text" dir="auto">${escapeHtml(msg.text)}</div>` : `<div class="bubble-text voice-label">${play}Voice message</div>`}
+        </div>
+        <div class="msg-meta"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><span class="pending-step">${steps[0]}</span></div>`;
+      bindPlay(row, audio);
+      return row;
+    }
+
+    if (msg.status === "error") {
+      const canRetry = Boolean(audio) || Boolean(msg.text);
+      row.innerHTML = `
+        <div class="bubble bubble-user bubble-muted">
+          ${msg.text ? `<div class="bubble-text" dir="auto">${escapeHtml(msg.text)}</div>` : `<div class="bubble-text voice-label">${play}Voice message</div>`}
+        </div>
+        <div class="notice notice-error" role="alert">
+          <svg aria-hidden="true"><use href="#i-alert"/></svg>
+          <div><p>${escapeHtml(msg.error || "Something went wrong.")}</p>
+          ${canRetry ? `<div class="notice-actions"><button class="text-btn" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>Try again</button></div>` : ""}</div>
+        </div>`;
+      const retry = $("[data-retry]", row);
+      retry && retry.addEventListener("click", () => retryMessage(msg.id));
+      bindPlay(row, audio);
+      return row;
+    }
+
+    const status = msg.kind === "voice" || msg.analysis?.transcript !== undefined
+      ? (msg.speechStatus || (msg.text ? "ok" : legacySpeechStatus(msg.analysis || {})))
+      : "ok";
+    if (status !== "ok") {
+      row.innerHTML = `
+        <div class="bubble bubble-user bubble-muted"><div class="bubble-text voice-label">${play}Voice message</div></div>
+        ${speechNotice(status, Boolean(audio))}`;
+      $$("[data-retry-lang]", row).forEach((button) =>
+        button.addEventListener("click", () => retryMessage(msg.id, button.dataset.retryLang)));
+      bindPlay(row, audio);
+      return row;
+    }
+
+    row.innerHTML = `
+      <div class="bubble bubble-user">
+        <div class="bubble-text" dir="auto">${escapeHtml(msg.text)}</div>${play}
+      </div>
+      ${analysisRow(msg)}`;
+    bindPlay(row, audio);
+    bindAnalysis(row, msg);
+    return row;
+  }
+
+  function speechNotice(status, canRetry) {
+    const copy = {
+      no_speech: {
+        title: "No speech was detected",
+        body: "The recording reached ECHON but sounded silent. Check that the right microphone is selected and speak a little closer.",
+      },
+      language_not_confirmed: {
+        title: "I couldn't confirm English or Urdu",
+        body: "Detection wasn't sure which language this was, so nothing was guessed. Tell me which language you spoke and I'll transcribe the same recording again.",
+      },
+      unsupported_language: {
+        title: "I couldn't confirm English or Urdu",
+        body: "Automatic detection heard this as Hindi, which ECHON doesn't support, so nothing was shown. Spoken Urdu, and English mixed with Urdu, are often misheard this way — if that's what you spoke, choose it below.",
+      },
+    }[status] || { title: "This recording couldn't be used", body: "Please try again." };
+    const actions = status !== "no_speech" && canRetry
+      ? `<div class="notice-actions">
+           <button class="text-btn" type="button" data-retry-lang="ur">It was Urdu or mixed</button>
+           <button class="text-btn" type="button" data-retry-lang="en">It was English</button>
+         </div>
+         <p class="notice-fine">Tip: for mixed English–Urdu, set the spoken language to “Urdu / mixed”. Choosing English for Urdu speech translates it.</p>`
+      : status !== "no_speech" ? `<p class="notice-fine">Recordings aren't kept after a reload, so please record again with the spoken language set.</p>` : "";
+    return `
+      <div class="notice" role="status">
+        <svg aria-hidden="true"><use href="#i-info"/></svg>
+        <div><p class="notice-title">${copy.title}</p><p>${copy.body}</p>${actions}</div>
+      </div>`;
+  }
+
+  let currentAudio = null;
+  let currentPlayButton = null;
+  function bindPlay(row, audio) {
+    const button = $(".play-btn", row);
+    if (!button || !audio) return;
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (currentAudio) {
+        currentAudio.pause();
+        currentPlayButton && currentPlayButton.classList.remove("playing");
+        const same = currentPlayButton === button;
+        currentAudio = null;
+        currentPlayButton = null;
+        if (same) return;
+      }
+      currentAudio = new Audio(audio.url);
+      currentPlayButton = button;
+      button.classList.add("playing");
+      currentAudio.onended = () => {
+        button.classList.remove("playing");
+        currentAudio = null;
+        currentPlayButton = null;
+      };
+      currentAudio.play().catch(() => button.classList.remove("playing"));
+    });
+  }
+
+  // ---------- Compact analysis ----------
+  const ACT_LABELS = {
+    agreement: "Agreement", disagreement: "Disagreement", acknowledgment: "Acknowledgment", thanks: "Thanks",
+    greeting: "Greeting", advice_request: "Asking for advice", question: "Question", clarification: "Clarification",
+    emotional_disclosure: "Sharing feelings", information: "Sharing information",
   };
-  const container = document.getElementById("vocalProfileContainer");
-  container.innerHTML = "";
-  Object.entries(profile || {}).forEach(([key, data]) => {
-    const value = data.value === null ? "Unavailable" : `${data.value} ${data.unit}`;
-    const marker = data.percent === null ? "" : `<div class="vocal-marker" style="left:${data.percent}%"></div>`;
-    container.innerHTML += `
-      <div class="vocal-row">
-        <div class="vocal-label"><span>${labels[key] || key}</span><span>${value}</span></div>
-        <div class="vocal-track">${marker}</div>
+  const STATE_LABELS = { tired: "tired", sleep: "sleepy", hungry: "hungry", unwell: "unwell", busy: "busy" };
+
+  function analysisOf(msg) {
+    const data = msg.analysis || {};
+    const emotion = data.final_emotion || data.text_top_emotion || null;
+    const textInfo = data.text_analysis || {};
+    return { data, emotion, textInfo, conversation: data.conversation || null };
+  }
+
+  function analysisRow(msg) {
+    const { data, emotion, textInfo, conversation } = analysisOf(msg);
+    const uncertain = textInfo.uncertain === true && !data.audio_top_emotion;
+    const label = emotion ? titleCase(emotion) : "Unclear";
+    const voice = data.audio_top_emotion;
+    const words = data.text_top_emotion;
+    const disagree = data.disagreement && data.disagreement.should_mention && voice && words && voice !== words;
+    const states = (conversation && conversation.physical_states) || [];
+    const isOpen = expanded.has(msg.id);
+    const hint = disagree
+      ? `<span class="meta-note">Voice sounded ${escapeHtml(voice)}, words read ${escapeHtml(words)}</span>`
+      : states.length
+        ? `<span class="meta-note">Sounds ${states.map((s) => STATE_LABELS[s] || s).join(", ")}</span>`
+        : "";
+    return `
+      <div class="msg-meta">
+        <button class="emo-chip emo-${emotion || "none"}${uncertain ? " is-uncertain" : ""}" type="button"
+                aria-expanded="${isOpen}" aria-controls="details-${msg.id}" data-toggle-details>
+          <span class="emo-dot" aria-hidden="true"></span>
+          <span>${label}${uncertain ? '<span class="chip-sub"> · low signal</span>' : ""}</span>
+          <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+        </button>
+        ${hint}
+      </div>
+      <div class="details${isOpen ? " open" : ""}" id="details-${msg.id}">
+        <div class="details-inner">${detailsBody(msg)}</div>
       </div>`;
-  });
-}
+  }
 
-function openDetails(data) {
-  document.getElementById("finalEmotion").textContent =
-    data.final_emotion || "Unavailable";
-  document.getElementById("finalConfidence").textContent =
-    data.final_confidence === null
-      ? "No reliable signal"
-      : `${Math.round(data.final_confidence * 100)}% estimated model score`;
-  const conflictLabel = data.conflict_type === "none"
-    ? "Voice and text signals agree"
-    : data.conflict_type === "voice_text_disagreement"
-      ? `Voice/text disagreement (strength ${Math.round((data.conflict_strength || 0) * 100)}%)`
-      : data.conflict_type
-        ? `Signal status: ${data.conflict_type.replaceAll("_", " ")}`
-        : "Signal agreement unavailable";
-  document.getElementById("conflictSummary").textContent = conflictLabel;
+  function detailsBody(msg) {
+    const { data, textInfo, conversation } = analysisOf(msg);
+    const scores = data.fused_emotions && Object.keys(data.fused_emotions).length ? data.fused_emotions : data.text_emotions || {};
+    const bars = EMOTIONS.map((emotion) => [emotion, scores[emotion] || 0])
+      .sort((a, b) => b[1] - a[1])
+      .map(([emotion, value]) => `
+        <div class="mini-bar">
+          <span>${titleCase(emotion)}</span>
+          <div class="bar-track"><div class="bar-fill emo-bg-${emotion}" style="--w:${Math.round(value * 100)}%"></div></div>
+          <span class="num">${Math.round(value * 100)}</span>
+        </div>`).join("");
+    const facts = [];
+    if (conversation && conversation.act) facts.push(["Message", ACT_LABELS[conversation.act] || conversation.act]);
+    facts.push(["Language", languageName(data.text_language || data.language)]);
+    if (data.audio_top_emotion) facts.push(["Voice", titleCase(data.audio_top_emotion)]);
+    if (data.text_top_emotion) facts.push(["Words", titleCase(data.text_top_emotion)]);
+    const notes = [];
+    if (textInfo.evidence === "conversational_tone") notes.push("A short conversational reply — its tone isn't read as an emotion.");
+    if (textInfo.evidence === "physical_state") notes.push("Describes a physical state, which isn't treated as an emotion on its own.");
+    if (textInfo.evidence === "weak") notes.push("The words carry only a weak emotional signal.");
+    if (data.disagreement && data.disagreement.should_mention) notes.push("Voice and words point in different directions.");
+    return `
+      <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join("")}</dl>
+      <div class="mini-bars">${bars}</div>
+      ${notes.map((n) => `<p class="details-note">${escapeHtml(n)}</p>`).join("")}
+      <div class="details-foot">
+        <span>Relative model scores, not certainties.</span>
+        <button class="text-btn" type="button" data-full-analysis>Full analysis</button>
+      </div>`;
+  }
 
-  const voiceEntry = topEntry(data.audio_emotions);
-  const textEntry = topEntry(data.text_emotions);
-  document.getElementById("voiceTop").textContent =
-    voiceEntry ? `${voiceEntry[0]} — ${Math.round(voiceEntry[1] * 100)}%` : "Unavailable";
-  document.getElementById("textTop").textContent =
-    textEntry ? `${textEntry[0]} — ${Math.round(textEntry[1] * 100)}%` : "Unavailable";
-  document.getElementById("languageValue").textContent =
-    languageName(data.text_language || data.language);
+  function bindAnalysis(row, msg) {
+    const toggle = $("[data-toggle-details]", row);
+    const panel = $(".details", row);
+    if (!toggle || !panel) return;
+    toggle.addEventListener("click", () => {
+      const open = !panel.classList.contains("open");
+      panel.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      if (open) expanded.add(msg.id); else expanded.delete(msg.id);
+    });
+    const full = $("[data-full-analysis]", row);
+    full && full.addEventListener("click", () => openDetails(msg.analysis));
+  }
 
-  document.getElementById("transcriptBox").textContent =
-    data.transcript ? `"${data.transcript}"` : "No speech detected";
+  function languageName(code) {
+    return {
+      en: "English", ur: "Urdu", english: "English", urdu: "Urdu (Urdu script)",
+      roman_urdu: "Urdu (English letters)", code_switched: "English–Urdu mixed",
+      unsupported: "Unsupported language", uncertain: "Not confirmed", unknown: "Unknown",
+    }[code] || "Unknown";
+  }
 
-  renderVocalProfile(data.vocal_profile);
-  const quality = data.audio_quality || {};
-  const flags = quality.quality_flags || [];
-  const qualityText = flags.length
-    ? `Flags: ${flags.join(", ")} · Reliability: ${Math.round((quality.reliability || 0) * 100)}%`
-    : `Reliable recording · ${quality.window_count || 0} analysis window(s)`;
-  document.getElementById("audioQualityBox").textContent = qualityText;
+  // ---------- Full analysis modal ----------
+  const detailsModal = $("#detailsModal");
+  $("#modalClose").addEventListener("click", () => detailsModal.close());
+  detailsModal.addEventListener("click", (event) => { if (event.target === detailsModal) detailsModal.close(); });
 
-  const bars = Object.entries(data.fused_emotions || {}).sort((a, b) => b[1] - a[1]);
-  const container = document.getElementById("barsContainer");
-  container.innerHTML = "";
-  bars.forEach(([label, score]) => {
-    const pct = Math.round(score * 100);
-    container.innerHTML += `
+  const topEntry = (obj) => Object.entries(obj || {}).sort((a, b) => b[1] - a[1])[0];
+  const pct = (value) => (value == null ? "—" : `${(value * 100).toFixed(1)}%`);
+
+  function openDetails(data) {
+    if (!data) return;
+    $("#finalEmotion").textContent = titleCase(data.final_emotion || data.text_top_emotion) || "Unclear";
+    const score = data.final_confidence ?? data.text_confidence;
+    $("#finalConfidence").textContent = score == null ? "No reliable signal" : `Relative score ${Math.round(score * 100)}% (uncalibrated)`;
+    $("#conflictSummary").textContent = data.conflict_type === "none"
+      ? "Voice and words agree."
+      : data.conflict_type === "voice_text_disagreement"
+        ? `Voice and words disagree (strength ${Math.round((data.conflict_strength || 0) * 100)}%).`
+        : data.conflict_type === "audio_unavailable" || !data.audio_emotions || !Object.keys(data.audio_emotions).length
+          ? "Text only — no voice signal for this message."
+          : `Signal status: ${String(data.conflict_type || "unavailable").replaceAll("_", " ")}.`;
+
+    const voice = topEntry(data.audio_emotions);
+    const text = topEntry(data.text_emotions);
+    $("#voiceTop").textContent = voice ? `${titleCase(voice[0])} · ${Math.round(voice[1] * 100)}%` : "—";
+    $("#textTop").textContent = text ? `${titleCase(text[0])} · ${Math.round(text[1] * 100)}%` : "—";
+    $("#languageValue").textContent = languageName(data.text_language || data.language);
+    $("#actValue").textContent = data.conversation ? (ACT_LABELS[data.conversation.act] || data.conversation.act) : "—";
+    $("#transcriptBox").textContent = data.transcript || data.message || "No transcript";
+
+    const scores = data.fused_emotions && Object.keys(data.fused_emotions).length ? data.fused_emotions : data.text_emotions || {};
+    $("#barsContainer").innerHTML = EMOTIONS.map((e) => [e, scores[e] || 0]).sort((a, b) => b[1] - a[1]).map(([label, value]) => `
       <div class="bar-row">
-        <div class="bar-label"><span>${label}</span><span>${pct}%</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${emotionColor(label)}"></div></div>
-      </div>`;
-  });
+        <div class="bar-label"><span>${titleCase(label)}</span><span>${Math.round(value * 100)}%</span></div>
+        <div class="bar-track"><div class="bar-fill emo-bg-${label}" style="--w:${Math.round(value * 100)}%"></div></div>
+      </div>`).join("");
 
-  const diagnostic = data.fusion_diagnostic;
-  const breakdownContainer = document.getElementById("fusionBreakdownContainer");
-  breakdownContainer.innerHTML = "";
+    const labels = (data.text_analysis && data.text_analysis.model_labels) || [];
+    $("#modelLabels").innerHTML = labels.length
+      ? labels.map((l) => `<span class="chip">${escapeHtml(l.label)} <b>${l.score.toFixed(2)}</b></span>`).join("")
+      : '<span class="muted">Not available for this message.</span>';
 
-  if (!diagnostic) {
-    breakdownContainer.innerHTML =
-      '<div class="fusion-explanation">Fusion breakdown is unavailable for this saved result.</div>';
-  } else {
-    const pct = (value) =>
-      value == null ? "Unavailable" : `${(value * 100).toFixed(2)}%`;
+    renderFusion(data.fusion_diagnostic);
+    renderVocalProfile(data.vocal_profile);
+    const quality = data.audio_quality;
+    $("#audioQualityBox").textContent = !quality
+      ? "Text message — no audio."
+      : (quality.quality_flags || []).length
+        ? `Flags: ${quality.quality_flags.join(", ").replaceAll("_", " ")} · reliability ${Math.round((quality.reliability || 0) * 100)}%`
+        : `Clear recording · ${quality.duration_seconds || 0}s · ${quality.window_count || 0} analysis window(s)`;
+    detailsModal.showModal();
+    detailsModal.scrollTop = 0;
+  }
+
+  function renderFusion(diagnostic) {
+    const container = $("#fusionBreakdownContainer");
+    if (!diagnostic) {
+      container.innerHTML = '<p class="muted">Fusion breakdown is unavailable for this saved result.</p>';
+      return;
+    }
     const raw = diagnostic.raw_weights || {};
     const normalized = diagnostic.normalized_weights || {};
-    const audioAvailable = diagnostic.available?.audio === true;
-    const textAvailable = diagnostic.available?.text === true;
-
-    breakdownContainer.innerHTML = `
-      <div class="fusion-summary">
-        <div>Audio weight<strong>${pct(normalized.audio)}${raw.audio != null ? ` (raw ${pct(raw.audio)})` : ""}</strong></div>
-        <div>Text weight<strong>${pct(normalized.text)}${raw.text != null ? ` (raw ${pct(raw.text)})` : ""}</strong></div>
+    const audioOn = diagnostic.available && diagnostic.available.audio === true;
+    const textOn = diagnostic.available && diagnostic.available.text === true;
+    container.innerHTML = `
+      <div class="stat-grid stat-grid-2">
+        <div class="stat"><span class="stat-label">Audio weight</span><span class="stat-value">${pct(normalized.audio)}${raw.audio != null ? ` <small>(raw ${pct(raw.audio)})</small>` : ""}</span></div>
+        <div class="stat"><span class="stat-label">Text weight</span><span class="stat-value">${pct(normalized.text)}${raw.text != null ? ` <small>(raw ${pct(raw.text)})</small>` : ""}</span></div>
       </div>
-      <div class="fusion-table-wrap">
-        <table class="fusion-table">
-          <thead>
-            <tr>
-              <th>Emotion</th>
-              <th>Audio score</th>
-              <th>Text score</th>
-              <th>Audio contribution</th>
-              <th>Text contribution</th>
-              <th>Fused score</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${["angry", "disgust", "fearful", "happy", "neutral", "sad"].map((emotion) => {
-              const audioScore = audioAvailable ? diagnostic.audio_scores?.[emotion] : null;
-              const textScore = textAvailable ? diagnostic.text_scores?.[emotion] : null;
-              const audioContribution =
-                audioAvailable ? diagnostic.audio_contributions?.[emotion] : null;
-              const textContribution =
-                textAvailable ? diagnostic.text_contributions?.[emotion] : null;
-              return `
-                <tr>
-                  <td>${emotion}</td>
-                  <td>${pct(audioScore)}</td>
-                  <td>${pct(textScore)}</td>
-                  <td>${pct(audioContribution)}</td>
-                  <td>${pct(textContribution)}</td>
-                  <td>${pct(diagnostic.fused_scores?.[emotion])}</td>
-                </tr>`;
-            }).join("")}
-          </tbody>
-        </table>
-      </div>`;
-
-    const highest = diagnostic.highest;
-    const second = diagnostic.second_highest;
-    if (highest) {
-      const margin = diagnostic.margin;
-      breakdownContainer.innerHTML += `
-        <div class="fusion-rankings">
-          <div>Highest fused emotion<strong>${escapeHtml(highest.emotion)} — ${pct(highest.score)}</strong></div>
-          <div>Second-highest<strong>${second ? `${escapeHtml(second.emotion)} — ${pct(second.score)}` : "Unavailable"}</strong></div>
-          <div>Score margin<strong>${pct(margin)}</strong></div>
-        </div>
-        <div class="fusion-explanation">
-          <strong>${escapeHtml(highest.emotion)}</strong> received the highest fused score at
-          ${pct(highest.score)}${second ? `, compared with ${escapeHtml(second.emotion)} at ${pct(second.score)} (difference ${pct(margin)}).` : "."}
-        </div>`;
-    } else {
-      breakdownContainer.innerHTML +=
-        '<div class="fusion-explanation">No fused emotion is available because neither modality produced a usable score.</div>';
-    }
+      <div class="table-wrap"><table class="fusion-table">
+        <thead><tr><th>Emotion</th><th>Audio</th><th>Text</th><th>Audio contrib.</th><th>Text contrib.</th><th>Fused</th></tr></thead>
+        <tbody>${EMOTIONS.map((e) => `<tr><td>${titleCase(e)}</td>
+          <td>${pct(audioOn ? diagnostic.audio_scores?.[e] : null)}</td><td>${pct(textOn ? diagnostic.text_scores?.[e] : null)}</td>
+          <td>${pct(audioOn ? diagnostic.audio_contributions?.[e] : null)}</td><td>${pct(textOn ? diagnostic.text_contributions?.[e] : null)}</td>
+          <td>${pct(diagnostic.fused_scores?.[e])}</td></tr>`).join("")}</tbody>
+      </table></div>
+      ${diagnostic.highest ? `<p class="muted fusion-explain"><b>${titleCase(diagnostic.highest.emotion)}</b> ranked highest at ${pct(diagnostic.highest.score)}${diagnostic.second_highest ? `, ahead of ${titleCase(diagnostic.second_highest.emotion)} at ${pct(diagnostic.second_highest.score)} (margin ${pct(diagnostic.margin)})` : ""}.</p>` : ""}`;
   }
 
-  detailsModal.showModal();
-  detailsModal.scrollTop = 0;
-}
+  function renderVocalProfile(profile) {
+    const labels = { pitch: "Pitch", energy: "Energy", speech_rate: "Speech rate", voice_variation: "Voice variation", pauses: "Pauses" };
+    const container = $("#vocalProfileContainer");
+    const entries = Object.entries(profile || {});
+    if (!entries.length) {
+      container.innerHTML = '<p class="muted">Text message — no vocal profile.</p>';
+      return;
+    }
+    container.innerHTML = entries.map(([key, d]) => `
+      <div class="vocal-row">
+        <div class="bar-label"><span>${labels[key] || key}</span><span>${d.value == null ? "—" : `${d.value} ${d.unit}`}</span></div>
+        <div class="vocal-track">${d.percent == null ? "" : `<span class="vocal-marker" style="left:${d.percent}%"></span>`}</div>
+      </div>`).join("");
+  }
 
-// Show the AI-replies privacy notice only when the backend has them switched on.
-const STATUS_URL = API_URL.replace(/\/analyze$/, "/status");
-fetch(STATUS_URL)
-  .then((r) => r.json())
-  .then((status) => {
-    document.getElementById("llmNotice").hidden = !status.llm_replies;
-  })
-  .catch(() => {});
+  // ---------- Startup ----------
+  fetch(STATUS_URL)
+    .then((r) => r.json())
+    .then((status) => { $("#llmNotice").hidden = !status.llm_replies; })
+    .catch(() => {});
 
-renderInbox();
+  renderInbox();
+  updateComposer();
+  homeView.setStatus(homeView.idleText);
+})();

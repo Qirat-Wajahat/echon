@@ -17,6 +17,8 @@ from ml.audio_features import (
     extract_variable_length_features,
 )
 from ml.mixed_script import recover_english_words
+from ml.whisper_codeswitch import CODE_SWITCH_PROMPT, CODE_SWITCH_STRATEGY, DECODE_OPTIONS
+from ml.dialogue import detect_dialogue_act
 from ml.text_emotion import analyze_text, detect_response_intent, generate_response_plan
 from ml.fusion import fuse_predictions
 from ml.disagreement import interpret_disagreement
@@ -59,6 +61,12 @@ SUPPORTED_SPEECH_LANGUAGES = {"en", "ur"}
 # Below this combined P(en) + P(ur), Whisper is not confident the speech is a
 # supported language, so the language is marked uncertain rather than guessed.
 MIN_SUPPORTED_LANGUAGE_PROBABILITY = 0.5
+# The code-switch decode for "Urdu / mixed" (ml/whisper_codeswitch.py). Set
+# ECHON_CODESWITCH_PROMPT=0 to fall back to the plain forced-Urdu decode.
+CODE_SWITCH_ENABLED = os.getenv("ECHON_CODESWITCH_PROMPT", "1") != "0"
+# Whisper's own average log-probability below which a segment is flagged as
+# uncertain (Whisper's internal fallback threshold is -1.0).
+LOW_LOGPROB = -1.0
 
 
 def detect_spoken_language(audio):
@@ -106,24 +114,18 @@ def transcribe_audio(file_path, return_stages=False, spoken_language=None):
     only way a decode language is forced, and its output is still rejected if
     it contains Devanagari.
     """
-    options = {
-        "task": "transcribe",
-        "beam_size": 1,
-        "best_of": 1,
-        # Re-decode at a higher temperature only when the output repeats itself
-        # (compression ratio > 2.4). On held-out UrduSER speech this removed
-        # repetition loops and cut mean CER from 0.81 to 0.27.
-        "temperature": [0.0, 0.2, 0.4, 0.6],
-        "compression_ratio_threshold": 2.4,
-        "condition_on_previous_text": False,
-        "vad_filter": True,
-        "vad_parameters": {"min_silence_duration_ms": 500},
-    }
+    # Shared with ml/scripts/eval_codeswitch_asr.py so the evaluation measures
+    # exactly what runs here (see ml/whisper_codeswitch.py for the reasons).
+    options = dict(DECODE_OPTIONS)
     audio = decode_audio(file_path, sampling_rate=16000)
     spoken_language = normalize_spoken_language(spoken_language)
 
     if spoken_language:
         # The user declared the language; Whisper is not asked to guess it.
+        if spoken_language == "ur" and CODE_SWITCH_ENABLED:
+            # "Urdu / mixed": Urdu decoding with a code-switched style prompt,
+            # so English words are more likely to stay in Latin script.
+            options["initial_prompt"] = CODE_SWITCH_PROMPT
         segments, info = whisper_model.transcribe(audio, language=spoken_language, **options)
         raw_detected_language = None
         decode_strategy = f"user_selected_{spoken_language}"
@@ -316,6 +318,7 @@ def transcribe_branch(file_path, available, spoken_language=None):
     # Unsupported or unconfirmed output is withheld from every transcript
     # field, so Devanagari is never returned or displayed as Urdu.
     withheld = language in {"uncertain", "unsupported"}
+    codeswitch = decode_strategy == "user_selected_ur" and CODE_SWITCH_ENABLED
     stages = {
         "raw_transcript": "" if withheld else raw_transcript,
         "selected_transcript": "" if withheld else selected_transcript,
@@ -327,6 +330,14 @@ def transcribe_branch(file_path, available, spoken_language=None):
         "language_status": language_reason,
         "segments": [] if withheld else segment_details,
         "confidence": transcription_confidence,
+        # Additions (backward compatible): which decode path ran, and the
+        # segments Whisper itself was unsure about, so uncertain words are
+        # reported instead of being presented as certain.
+        "decode_path": CODE_SWITCH_STRATEGY if codeswitch else "standard",
+        "uncertain_segments": [] if withheld else [
+            index for index, segment in enumerate(segment_details)
+            if (segment.get("avg_logprob") is not None and segment["avg_logprob"] < LOW_LOGPROB)
+            or (segment.get("no_speech_prob") is not None and segment["no_speech_prob"] > 0.6)],
     }
     return (
         transcript,
@@ -467,12 +478,14 @@ def analyze(file_path: str, history: list[dict] | None = None,
 
     # --- Text branch ---
     t0 = time.perf_counter()
+    dialogue = None
     if language in {"uncertain", "unsupported"}:
         # Unsupported (Devanagari) or unconfirmed speech never enters the
         # text-emotion pipeline, and is never sent to Groq (see NEVER_LLM).
         text_analysis = rejected_text_analysis(language)
     else:
-        text_analysis = analyze_text(transcript, whisper_language=language)
+        dialogue = detect_dialogue_act(transcript, history) if transcript.strip() else None
+        text_analysis = analyze_text(transcript, whisper_language=language, dialogue=dialogue)
     text_language = text_analysis["language"]
     text_mapped = text_analysis["emotions"]
     text_top = text_analysis["top_emotion"]
@@ -498,12 +511,18 @@ def analyze(file_path: str, history: list[dict] | None = None,
     t0 = time.perf_counter()
     reply, interpretation = build_reply(
         transcript, text_analysis, audio_results, audio_quality, fusion, history,
-        transcription_stages=transcription_stages)
+        transcription_stages=transcription_stages, dialogue=dialogue)
     print(f"  [timing] reply ({reply['source']}): {time.perf_counter() - t0:.2f}s")
 
     print(f"  [timing] TOTAL: {time.perf_counter() - t_start:.2f}s")
+    status = speech_status(language, transcript, audio_quality, transcription_stages)
+    print(f"  [speech] status={status} duration={audio_quality.get('duration_seconds')}s "
+          f"flags={audio_quality.get('quality_flags')} segments={len(transcription_stages['segments'])} "
+          f"transcript_chars={len(transcript)}")
 
     return {
+        "speech_status": status,
+        "conversation": dialogue_summary(dialogue),
         "transcript": transcript,
         "language": language,
         "language_probability": language_probability,
@@ -543,10 +562,38 @@ def analyze(file_path: str, history: list[dict] | None = None,
         "response": reply["response"],
         "response_strategy": reply["strategy"],
         "response_source": reply["source"],
+        "response_generation": reply.get("generation"),
+        "reply_emotion": reply["reply_emotion"],
         "text_analysis": text_analysis_summary(text_analysis),
         "disagreement": interpretation,
         "vocal_profile": vocal_profile,
     }
+
+
+def speech_status(language, transcript, audio_quality, stages) -> str:
+    """Why a recording did or did not produce a transcript, for the frontend.
+
+    ok                      transcript available
+    unsupported_language    detection pointed to an unsupported language
+                            (Whisper "hi" / Devanagari output); the transcript
+                            was withheld because Hindi is not supported
+    language_not_confirmed  English or Urdu could not be confirmed; withheld
+    no_speech               silent, empty, or nothing transcribable
+    """
+    if transcript.strip():
+        return "ok"
+    if language == "unsupported":
+        return "unsupported_language"
+    if language == "uncertain":
+        return "language_not_confirmed"
+    return "no_speech"
+
+
+def dialogue_summary(dialogue: dict | None) -> dict | None:
+    if not dialogue:
+        return None
+    keys = ("act", "intent", "relation", "refers_to_previous", "physical_states", "shared_topic_words")
+    return {key: dialogue.get(key) for key in keys}
 
 
 def rejected_text_analysis(language: str) -> dict:
@@ -560,18 +607,22 @@ def rejected_text_analysis(language: str) -> dict:
         "confidence": None,
         "strength": None,
         "reliable": False,
+        "uncertain": True,
+        "evidence": "none",
         "secondary_emotions": [],
         "signals": [],
+        "model_labels": [],
     }
 
 
 def text_analysis_summary(text_analysis: dict) -> dict:
-    keys = ("response_language", "segments", "strength", "reliable", "secondary_emotions", "signals")
+    keys = ("response_language", "segments", "strength", "reliable", "uncertain", "evidence", "emotion_support",
+            "secondary_emotions", "signals", "model_labels")
     return {key: text_analysis.get(key) for key in keys}
 
 
 def build_reply(text, text_analysis, audio_results, audio_quality, fusion, history=None,
-                transcription_stages=None):
+                transcription_stages=None, dialogue=None):
     """Interpret voice/text disagreement, plan a reply, and let the LLM phrase it
     when configured. Returns (reply, interpretation)."""
     interpretation = interpret_disagreement(
@@ -582,6 +633,10 @@ def build_reply(text, text_analysis, audio_results, audio_quality, fusion, histo
         audio_quality=audio_quality,
         history=history,
     )
+    # The text evidence check applies only when the reply's emotion is the
+    # text reading and the voice does not independently agree with it.
+    audio_top = max(audio_results, key=audio_results.get) if audio_results else None
+    text_led = fusion["final_emotion"] == text_analysis["top_emotion"] and audio_top != fusion["final_emotion"]
     plan = generate_response_plan(
         text,
         fusion["final_emotion"],
@@ -589,21 +644,33 @@ def build_reply(text, text_analysis, audio_results, audio_quality, fusion, histo
         history=history,
         interpretation=interpretation,
         fused_emotions=fusion["fused_emotions"],
+        dialogue=dialogue,
+        text_uncertain=bool(text_analysis.get("uncertain")),
+        emotion_support=text_analysis.get("emotion_support") if text_led else None,
     )
     context = build_llm_context(
         text, text_analysis, audio_results, audio_quality, fusion, interpretation,
-        detect_response_intent(text), plan, transcription=transcription_stages)
-    return generate_reply(context, plan, history), interpretation
+        detect_response_intent(text), plan, transcription=transcription_stages, dialogue=dialogue,
+        history=history)
+    reply = generate_reply(context, plan, history)
+    # The emotion the reply acted on; the frontend keeps it in the history.
+    reply = {**reply, "reply_emotion": plan.get("reply_emotion", fusion["final_emotion"])}
+    return reply, interpretation
 
 
 def analyze_text_message(message: str, history: list[dict] | None = None) -> dict:
     """Analyze typed English, Urdu script, Roman Urdu, or English–Urdu mixed
     text. Devanagari (Hindi) is labelled unsupported and gets a fixed reply."""
-    text_analysis = analyze_text(message)
+    dialogue = detect_dialogue_act(message, history)
+    text_analysis = analyze_text(message, dialogue=dialogue)
+    if text_analysis["language"] not in {"english", "urdu", "roman_urdu", "code_switched"}:
+        dialogue = None
     fusion = fuse_predictions({}, text_analysis["emotions"], audio_reliability=0.0)
-    reply, interpretation = build_reply(message, text_analysis, {}, None, fusion, history)
+    reply, interpretation = build_reply(message, text_analysis, {}, None, fusion, history,
+                                        dialogue=dialogue)
     return {
         "message": message,
+        "conversation": dialogue_summary(dialogue),
         "language": text_analysis["language"],
         "text_emotions": text_analysis["emotions"],
         "text_top_emotion": text_analysis["top_emotion"],
@@ -618,6 +685,8 @@ def analyze_text_message(message: str, history: list[dict] | None = None) -> dic
         "response": reply["response"],
         "response_strategy": reply["strategy"],
         "response_source": reply["source"],
+        "response_generation": reply.get("generation"),
+        "reply_emotion": reply["reply_emotion"],
         "text_analysis": text_analysis_summary(text_analysis),
         "disagreement": interpretation,
     }

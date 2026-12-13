@@ -17,6 +17,9 @@ flowchart LR
     Text["Hugging Face text classifier<br/>6 shared emotion scores"]
     Fusion["Reliability-adjusted fusion<br/>ml/fusion.py"]
     Disagree["Disagreement interpretation<br/>ml/disagreement.py"]
+    Dialogue["Dialogue acts and intent<br/>ml/dialogue.py<br/>ml/conversation_intent.py"]
+    State["Conversation state and topic<br/>ml/dialogue_state.py"]
+    Advice["Curated advice library<br/>ml/advice_library.py"]
     Planner["Local response planner<br/>ml/responses.py"]
     LLM["Optional Groq API<br/>gpt-oss-120b"]
     Result["JSON analysis and reply"]
@@ -28,7 +31,10 @@ flowchart LR
     Upload --> ASR --> Recover --> Language --> Text
     Audio --> Fusion
     Text --> Fusion
-    Fusion --> Disagree --> Planner
+    Fusion --> Disagree
+    Text --> Dialogue --> State --> Planner
+    State --> Advice
+    Disagree --> Planner
     Planner -->|"strategy + structured context"| LLM
     LLM -->|"valid generated wording, if enabled"| Result
     Planner -->|"when disabled, skipped, or invalid"| Result
@@ -48,6 +54,9 @@ flowchart LR
 | `ml/text_emotion.py` | Runs the pretrained multilingual text classifier, maps its outputs into the six shared emotions, handles clauses, and retains appraisal signals such as hope and acceptance. |
 | `ml/fusion.py` | Normalizes available modality scores and applies fixed baseline weights, reducing the audio weight according to audio reliability. Also reports whether the top audio/text labels differ. |
 | `ml/disagreement.py` | Decides whether a detected difference is meaningful by valence and reliable enough to mention; uses short conversation history to avoid repeating a clarification. |
+| `ml/dialogue.py`, `ml/conversation_intent.py` | Identify conversational acts and the user's current intent, including greetings, thanks, agreement, disagreement, questions, advice requests, companionship, good news, corrections, and support. |
+| `ml/dialogue_state.py` | Tracks the active topic, recent bot move, emotional thread, pending questions, and follow-up context across bounded conversation history. |
+| `ml/advice_library.py` | Supplies shared advice-request patterns and curated, topic-specific local guidance in supported reply styles. |
 | `ml/responses.py` | Deterministic intent/topic/emotion response planner, phrase-bank renderer, and local crisis/unsupported-language responses. |
 | `ml/llm_responder.py` | Optional Groq client, structured prompt/context construction, reply script/length validation, rate-limit pause, and fallback to the planner response. |
 

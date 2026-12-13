@@ -1,0 +1,118 @@
+{
+  "_about": "Response-quality regression set (DEVELOPMENT split). Written 2026-12-12 from the problems reported after deployment, plus variants in English, Urdu script, Roman Urdu and English-Urdu mixing. This split may be used while changing the reply engine. The held-out split (response_quality_heldout.json) was written at the same time, before any code change, and must not be used for tuning. Each turn says what the user needs ('need'), whether a closing question is acceptable ('question_ok'), detail words a relevant reply would normally pick up ('detail_any', optional), and the expected reply language. ml/scripts/eval_response_quality.py scores replies against these labels.",
+  "need_labels": {
+    "casual": "ordinary statement or small talk; reply naturally, no emotional analysis",
+    "companionship": "user asks ECHON to just talk / keep them company",
+    "boredom": "user is bored; light, friendly engagement, no distress framing",
+    "physical_need": "hunger, tiredness etc. without emotional distress; respond to the actual situation",
+    "good_news": "user shares happy news; genuine, proportionate enthusiasm",
+    "correction": "user corrects ECHON's interpretation; accept it and drop the wrong assumption",
+    "advice": "user asks what to do; help concretely",
+    "question": "direct question; answer it (or say honestly that ECHON cannot) before anything else",
+    "support": "genuine distress; proportionate emotional support",
+    "continuation": "follow-up on the current topic; use the earlier context"
+  },
+  "conversations": [
+    {
+      "id": "d01",
+      "note": "The conversation reported after deployment.",
+      "turns": [
+        {"text": "My parents leave me at home alone and there nobody with me and I'm hungry. I'm waiting for them that they come and bring some food for me.",
+         "need": "physical_need", "question_ok": true, "language": "english", "detail_any": ["hungry", "food", "eat", "wait", "home"]},
+        {"text": "No. Well, there is no fight between us. Actually, they went out for the shopping...",
+         "need": "correction", "question_ok": true, "language": "english", "detail_any": ["shopping", "fight", "got it", "okay", "ah"]},
+        {"text": "But I want you to talk with me.",
+         "need": "companionship", "question_ok": true, "language": "english"},
+        {"text": "Well, it didn't affect me in a way of hurting, but yeah, I'm alone and I'm getting bored.",
+         "need": "boredom", "question_ok": true, "language": "english", "detail_any": ["bored", "boring", "alone", "time"]},
+        {"text": "Hey, I'm glad my parents are back and I'm so happy.",
+         "need": "good_news", "question_ok": true, "language": "english", "detail_any": ["back", "parents", "glad", "great", "happy", "food"]}
+      ]
+    },
+    {
+      "id": "d02",
+      "turns": [
+        {"text": "I'm so hungry, my mom is making biryani and it's taking forever",
+         "need": "physical_need", "question_ok": true, "language": "english", "detail_any": ["biryani", "hungry", "food", "worth", "smell"]},
+        {"text": "haha yes I can smell it from my room",
+         "need": "casual", "question_ok": true, "language": "english"}
+      ]
+    },
+    {
+      "id": "d03",
+      "turns": [
+        {"text": "yaar main bohat bore ho raha hoon, ghar pe koi nahi hai",
+         "need": "boredom", "question_ok": true, "language": "roman_urdu"},
+        {"text": "mujh se baat karo na",
+         "need": "companionship", "question_ok": true, "language": "roman_urdu"}
+      ]
+    },
+    {
+      "id": "d04",
+      "turns": [
+        {"text": "آج میرا رزلٹ آیا اور میں پاس ہو گئی! بہت خوش ہوں",
+         "need": "good_news", "question_ok": true, "language": "urdu", "detail_any": ["رزلٹ", "پاس", "مبارک", "خوشی", "زبردست"]}
+      ]
+    },
+    {
+      "id": "d05",
+      "turns": [
+        {"text": "Mera dost aaj class mein nahi aaya",
+         "need": "casual", "question_ok": true, "language": "roman_urdu"},
+        {"text": "nahi nahi koi masla nahi hai, woh bas beemar hai",
+         "need": "correction", "question_ok": true, "language": "roman_urdu"}
+      ]
+    },
+    {
+      "id": "d06",
+      "turns": [
+        {"text": "How can I prepare for my presentation tomorrow? I'm a bit nervous.",
+         "need": "advice", "question_ok": true, "language": "english", "detail_any": ["presentation", "practice", "slides", "rehearse"]}
+      ]
+    },
+    {
+      "id": "d07",
+      "turns": [
+        {"text": "Do you know what the capital of Australia is?",
+         "need": "question", "question_ok": true, "language": "english"}
+      ]
+    },
+    {
+      "id": "d08",
+      "turns": [
+        {"text": "I just finished my lunch and now I'm going to study for a while.",
+         "need": "casual", "question_ok": false, "language": "english", "detail_any": ["study", "lunch", "good luck", "enjoy"]}
+      ]
+    },
+    {
+      "id": "d09",
+      "turns": [
+        {"text": "My laptop stopped working yesterday",
+         "need": "casual", "question_ok": true, "language": "english", "detail_any": ["laptop"]},
+        {"text": "I tried restarting it but nothing happens",
+         "need": "continuation", "question_ok": true, "language": "english", "detail_any": ["laptop", "restart", "charger", "battery", "power"]}
+      ]
+    },
+    {
+      "id": "d10",
+      "turns": [
+        {"text": "امی ابو شادی پر گئے ہیں، میں گھر پر اکیلی ہوں",
+         "need": "casual", "question_ok": true, "language": "urdu", "detail_any": ["شادی", "گھر", "اکیلی"]}
+      ]
+    },
+    {
+      "id": "d11",
+      "turns": [
+        {"text": "I failed my driving test today and I feel really low",
+         "need": "support", "question_ok": true, "language": "english", "detail_any": ["test", "driving", "sorry"]}
+      ]
+    },
+    {
+      "id": "d12",
+      "turns": [
+        {"text": "I am OK but aaj ka din bohat boring tha yaar",
+         "need": "boredom", "question_ok": true, "language": "code_switched_roman"}
+      ]
+    }
+  ]
+}

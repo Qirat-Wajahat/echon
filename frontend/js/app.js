@@ -47,6 +47,12 @@
     return div.innerHTML;
   }
 
+  // Message text with per-line direction and isolated English/Urdu runs
+  // (js/bidi.js). The text itself is never changed or reordered.
+  function messageHtml(text) {
+    return window.EchonBidi ? window.EchonBidi.toHtml(text) : escapeHtml(text);
+  }
+
   function titleCase(word) {
     return word ? word.charAt(0).toUpperCase() + word.slice(1) : "";
   }
@@ -660,7 +666,7 @@
     row.dataset.msgId = msg.id;
 
     if (msg.role === "bot") {
-      row.innerHTML = `<div class="bubble bubble-bot" dir="auto">${escapeHtml(msg.text)}</div>`;
+      row.innerHTML = `<div class="bubble bubble-bot" dir="auto">${messageHtml(msg.text)}</div>`;
       return row;
     }
 
@@ -673,7 +679,7 @@
       const steps = msg.kind === "text" ? TEXT_STEPS : VOICE_STEPS;
       row.innerHTML = `
         <div class="bubble bubble-user bubble-pending">
-          ${msg.text ? `<div class="bubble-text" dir="auto">${escapeHtml(msg.text)}</div>` : `<div class="bubble-text voice-label">${play}Voice message</div>`}
+          ${msg.text ? `<div class="bubble-text" dir="auto">${messageHtml(msg.text)}</div>` : `<div class="bubble-text voice-label">${play}Voice message</div>`}
         </div>
         <div class="msg-meta"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><span class="pending-step">${steps[0]}</span></div>`;
       bindPlay(row, audio);
@@ -684,7 +690,7 @@
       const canRetry = Boolean(audio) || Boolean(msg.text);
       row.innerHTML = `
         <div class="bubble bubble-user bubble-muted">
-          ${msg.text ? `<div class="bubble-text" dir="auto">${escapeHtml(msg.text)}</div>` : `<div class="bubble-text voice-label">${play}Voice message</div>`}
+          ${msg.text ? `<div class="bubble-text" dir="auto">${messageHtml(msg.text)}</div>` : `<div class="bubble-text voice-label">${play}Voice message</div>`}
         </div>
         <div class="notice notice-error" role="alert">
           <svg aria-hidden="true"><use href="#i-alert"/></svg>
@@ -712,7 +718,7 @@
 
     row.innerHTML = `
       <div class="bubble bubble-user">
-        <div class="bubble-text" dir="auto">${escapeHtml(msg.text)}</div>${play}
+        <div class="bubble-text" dir="auto">${messageHtml(msg.text)}</div>${play}
       </div>
       ${analysisRow(msg)}`;
     bindPlay(row, audio);

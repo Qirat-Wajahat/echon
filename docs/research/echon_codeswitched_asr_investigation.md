@@ -2,6 +2,15 @@
 
 **Scope:** Read-only investigation of the current speech-to-text path and public ASR research/model documentation. This report recommends an evaluation and architecture; it does not change code, models, data, configuration, or training.
 
+**Status:** This investigation predates integration of the user-selected
+Urdu/mixed code-switch prompt. The current implementation adds that prompt to
+the whole-recording Urdu decode when the user selects Urdu; it is not a
+dedicated code-switch model, automatic switch detector, or per-span decoder.
+See the later
+[`conversation and code-switch implementation report`](../ECHON_conversation_and_codeswitch_report.md)
+for current behavior and evaluation, and
+[`the language policy`](../ECHON_language_policy.md) for automatic-mode rules.
+
 ## Evidence labels and summary
 
 - **Verified in ECHON:** directly visible in the current repository implementation or its checked-in evaluation outputs.

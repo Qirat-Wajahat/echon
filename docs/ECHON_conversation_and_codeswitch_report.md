@@ -123,7 +123,7 @@ The same fields are returned in the `response_generation` field. `fallback_reaso
 - Answer direct questions first.
 - Keep the user's language and script.
 
-**Production configuration (done on 13 Dec 2026).** Revision `echon-api--groq12132159` is healthy and takes 100% of traffic. It runs the same image as before (commit `57720fa`, digest `sha256:4dbcd4fc…`); nothing was rebuilt.
+**Production configuration (checked 13–14 Dec 2026).** Revision `echon-api--groq12132159` is healthy and takes 100% of traffic. Azure reports image `echon-api:latest`; its digest is `sha256:4dbcd4fc0b77131adeff1794cef4fed2932754d24dedfe0541b66c9d4c1453fb`, matching immutable ACR source tag `57720fa1746bea06f2f0b9fb101045ea0a6ac3e7`. This Azure backend build predates local commit `8f8c519`; it does not contain the current local changes. Earlier wording that attributed this production image to `e6606d3` was incorrect.
 
 The owner created the secret `groq-api-key` in the portal; the key was never handled by the assistant or printed. Azure does not allow capitals or underscores in secret names, so the secret is `groq-api-key` and the container variable is `GROQ_API_KEY=secretref:groq-api-key`. `ECHON_LLM_ENABLED=1` was added. `ECHON_ALLOWED_ORIGINS`, ingress (external, port 7860), scaling (0–1 replicas) and resources (2 CPU / 4 GiB) are unchanged.
 

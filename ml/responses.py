@@ -23,6 +23,10 @@ import re
 
 from ml.advice_library import ADVICE, ADVICE_PATTERNS as SHARED_ADVICE_PATTERNS, advice_options, is_technical, match_advice
 from ml.dialogue import physical_states
+from ml.dialogue_state import thread_is_negative
+from ml.conversation_intent import has_good_event
+from ml.small_talk import (SMALL_TALK_PHRASES, awaited_item, detect_activity, detect_symptom,
+                           is_laughing, previous_user_activity, waiting_for)
 from ml.dialogue_state import FOLLOWUP_TOKENS, track_state
 from ml.roman_urdu import latin_tokens
 from ml.urdu_text import normalize_urdu
@@ -858,6 +862,8 @@ def _merge_intent_phrases(target: dict, additions: dict) -> None:
 
 for _language, _additions in INTENT_PHRASES.items():
     _merge_intent_phrases(PHRASES[_language], _additions)
+for _language, _additions in SMALL_TALK_PHRASES.items():
+    _merge_intent_phrases(PHRASES[_language], _additions)
 
 TOPIC_WORDS = {
     "health": {"sick", "ill", "hospital", "doctor", "surgery", "operation", "health", "tabiyat",
@@ -961,7 +967,8 @@ WHAT_HAPPENED = re.compile(r"what happened|what has been|کیا ہوا|kya hua|k
 # reflect-and-ask template, because a question there would be unnecessary.
 CONVERSATIONAL_STRATEGIES = {"acknowledge_agreement", "acknowledge", "acknowledge_thanks",
                              "respond_disagreement", "physical_state", "support_plan",
-                             "accept_correction", "casual_chat", "boredom", "share_joy", "keep_company"}
+                             "accept_correction", "casual_chat", "boredom", "share_joy", "keep_company",
+                             "casual_engage", "joke", "medical_urgent", "clarify_transcript"}
 # Intents whose words describe a situation or a request, not distress: a
 # negative model reading on them is not reflected back (see planned_emotion).
 SITUATIONAL_INTENTS = {"physical_need", "boredom", "companionship", "correction", "alone"}
@@ -970,6 +977,7 @@ SITUATIONAL_INTENTS = {"physical_need", "boredom", "companionship", "correction"
 TOPIC_SCRIPT = {"english": "en", "roman_urdu": "roman", "code_switched_roman": "roman",
                 "urdu": "urdu", "code_switched": "urdu"}
 TOPIC_FALLBACK = {"advice_topic": ("advice",), "answer_topic": ("answer_question",),
+                  "arrival_item": ("arrival_plain",), "waiting_item": ("waiting_plain",),
                   "clarified": ("clarified", "plain")}
 # Greetings, small talk, questions about ECHON, leave-taking, and "what do you
 # mean?" about ECHON's previous reply. Like the strategies above, they never
@@ -1076,14 +1084,63 @@ def _intent_plan(intent: dict, dialogue: dict | None, history: list[dict] | None
     if name == "boredom":
         opening = [("acknowledge_brief",)] if intent.get("corrects_previous") else []
         return "boredom", opening + [("boredom",)]
+    if name == "joke":
+        return "joke", [("joke",)]
+    if name in {"casual", "good_news", "continuation"}:
+        # "it's here finally!" after "I ordered biryani": use the user's own detail.
+        awaited = awaited_item(text, history)
+        if awaited:
+            _, item = awaited
+            return "share_joy", [("arrival_item", {"topic": item})] if item else [("arrival_plain",)]
     if name == "good_news":
+        activity = detect_activity(text)
+        if activity and activity != "chill" and not has_good_event(text) and not STATED_JOY.search(text):
+            # Enjoying a film, a meal or a game ("movie dekhi, maza aa gaya")
+            # gets a friendly comment, not "that's great news!".
+            return "casual_engage", [("casual_followup", activity)
+                                     if activity in {"movie", "food", "game"} else ("casual", activity)]
         return "share_joy", [("good_news", detect_topic(text) or "default")]
     if name == "alone":
         return "keep_company", [("alone_company",)]
+    symptom = detect_symptom(text) if name == "physical_need" else None
+    if symptom and intent.get("state_subject") != "other":
+        return "physical_state", [("symptom", symptom)]
     if name == "physical_need" and states:
         if intent.get("state_subject") == "other":
             return "physical_state", [("state_other", states[0])]
         return "physical_state", [("state", states[0])]
+    return None
+
+
+# The user says they are happy (not just that something was fun): share it.
+STATED_JOY = re.compile(r"\b(?:so |really |very )?(?:happy|excited|thrilled|overjoyed|yay|khush|bohat khushi)\b"
+                        r"|خوش|خوشی", re.IGNORECASE)
+
+
+def _casual_engage(text, response_intent, intent_detail, emotion, history, dialogue):
+    """Join in ordinary small talk ("I watched Inception last night") instead
+    of asking how the user feels about it. Only for casual statements with no
+    distress, no negative reading, no open sad thread, and no question/advice."""
+    if intent_detail.get("intent") not in {"casual", "continuation"} or intent_detail.get("distress"):
+        return None
+    if response_intent != "general" or (dialogue or {}).get("act") in {"question", "advice_request", "clarification"}:
+        return None
+    if emotion in NEGATIVE_EMOTIONS or thread_is_negative(history or []):
+        return None
+    waiting = waiting_for(text)
+    if waiting:
+        # "I ordered biryani, waiting for it": it has not arrived yet.
+        _, item = waiting
+        return "casual_engage", [("waiting_item", {"topic": item})] if item else [("waiting_plain",)]
+    activity = detect_activity(text)
+    if activity:
+        return "casual_engage", [("casual", activity)]
+    earlier = previous_user_activity(history)
+    if earlier and (is_laughing(text) or intent_detail.get("intent") == "continuation"):
+        key = earlier if earlier in PHRASES["english"]["casual_followup"] else "generic"
+        return "casual_engage", [("casual_followup", key)]
+    if is_laughing(text):
+        return "casual_engage", [("casual_followup", "generic")]
     return None
 
 
@@ -1096,6 +1153,7 @@ def plan_response(
     dialogue: dict | None = None,
     text_uncertain: bool = False,
     emotion_support: str | None = None,
+    transcript_uncertain: bool = False,
 ) -> tuple[str, list[tuple]]:
     """Choose a strategy and the phrase slots that realize it.
 
@@ -1114,6 +1172,12 @@ def plan_response(
         return "empty", [("empty",)]
     if detect_crisis(text):
         return "crisis", [("crisis",)]
+    intent_detail = (dialogue or {}).get("intent_detail") or {}
+    if intent_detail.get("medical_urgent"):
+        return "medical_urgent", [("medical_urgent",)]
+    if transcript_uncertain:
+        # Misheard words must not be answered as if they were certain.
+        return "clarify_transcript", [("clarify_transcript",)]
     social = _social_plan(dialogue, history)
     if social:
         return social
@@ -1193,6 +1257,9 @@ def plan_response(
     if state["own_plan"] and emotion not in NEGATIVE_EMOTIONS:
         # The user proposes their own next step: support it, don't re-advise.
         return "support_plan", [("own_plan", state["own_plan"])]
+    casual = _casual_engage(text, intent, intent_detail, emotion, history, dialogue)
+    if casual:
+        return casual
     if strategy == "respond_cautiously" or emotion is None or _uncertain(fused_emotions):
         return "respond_cautiously", [("clarify_uncertain",)]
 
@@ -1299,6 +1366,7 @@ def generate_response_plan(
     dialogue: dict | None = None,
     text_uncertain: bool = False,
     emotion_support: str | None = None,
+    transcript_uncertain: bool = False,
 ) -> dict:
     """Return {"response", "strategy", "reply_emotion"} in the user's language
     and script. reply_emotion is the emotion the reply acted on (see
@@ -1318,7 +1386,8 @@ def generate_response_plan(
         return {"response": UNSUPPORTED_LANGUAGE_REPLY, "strategy": "unsupported_language"}
     strategy, parts = plan_response(text, emotion, history, interpretation, fused_emotions,
                                     dialogue=dialogue, text_uncertain=text_uncertain,
-                                    emotion_support=emotion_support)
+                                    emotion_support=emotion_support,
+                                    transcript_uncertain=transcript_uncertain)
 
     responses = [turn.get("response") or "" for turn in (history or [])]
     recent = responses[-RECENT_RESPONSE_WINDOW:]

@@ -46,6 +46,32 @@ An uncertain detection is never resolved to Urdu.
 5. The audio-emotion branch is acoustic and language-independent, so it still
    runs; the reply for withheld input is the fixed local reply.
 
+### Speech-language uncertainty versus transcript uncertainty
+
+Language uncertainty and recognition uncertainty are separate checks. The
+language policy above decides whether the transcript may be used at all. For a
+non-empty, accepted **voice** transcript, `backend/pipeline.py::transcript_is_uncertain()`
+also asks whether its words may have been misheard:
+
+- The transcription-confidence estimate is the mean of `1 - no_speech_prob`
+  over Whisper segments that provide that value. A value below `0.5` marks the
+  transcript as unclear.
+- A segment is flagged when `avg_logprob < -1.0` or `no_speech_prob > 0.6`.
+  The transcript is unclear when at least half its segments are flagged.
+- The local planner then asks the user to repeat the message or type it,
+  rather than answering from potentially misheard words. This check is not
+  applied to typed `/chat` input.
+- Fixed crisis and urgent-medical routes take priority over transcript
+  clarification. `medical_urgent` is a limited keyword/pattern route; its
+  fixed guidance references 1122 in Pakistan or local emergency services
+  elsewhere, and is not diagnosis or comprehensive triage.
+
+These confidence and segment rules are heuristics, not calibrated estimates of
+word accuracy. They were tested with constructed transcription-stage data;
+the current threshold has not been tuned or validated on a representative set
+of real noisy recordings. See the [conversation-quality and bidi report](ECHON_conversation_quality_and_bidi_report.md)
+for the implementation and test details.
+
 ### Trade-off (measured, not new)
 
 `ml/reports/whisper_language_eval.json` (Whisper small, 70 real UrduSER Urdu

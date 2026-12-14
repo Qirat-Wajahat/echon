@@ -14,10 +14,14 @@ detect_intent() returns one of
   correction      the user corrects ECHON's reading ("there is no fight between
                   us", "it didn't affect me in a way of hurting", "nahi nahi koi
                   masla nahi", "ایسا نہیں ہے")
+  medical_urgent  symptoms that need urgent help (chest pain, cannot breathe,
+                  fainting, heavy bleeding, stroke or seizure signs); checked
+                  first and never treated as a correction
   companionship   the user asks ECHON to just talk / keep them company
                   ("I want you to talk with me", "mujh se baat karo")
   good_news       the user shares something good ("I'm glad my parents are
                   back", "I got the internship", "میں پاس ہو گئی")
+  joke            "tell me a joke", "koi lateefa sunao", "لطیفہ سناؤ"
   boredom         "I'm bored", "bore ho raha hoon", "nothing to do"
   advice          a request for help or what to do
   question        a direct question
@@ -53,7 +57,7 @@ import re
 from ml.roman_urdu import transliterate_to_urdu
 from ml.urdu_text import normalize_urdu
 
-INTENTS = ("correction", "companionship", "good_news", "boredom", "advice", "question",
+INTENTS = ("medical_urgent", "correction", "companionship", "joke", "good_news", "boredom", "advice", "question",
            "physical_need", "alone", "support", "continuation", "casual")
 
 # --- cue patterns ----------------------------------------------------------
@@ -118,9 +122,45 @@ GOOD_WORDS = {
 GOOD_EVENTS = re.compile(
     r"\b(?:passed|won|win|got (?:the|a|an|my|into) (?:\w+ ){0,2}?(?:job|offer|internship|scholarship|admission|university|grade|award)"
     r"|promoted|promotion|got married|getting married|got engaged|admitted|selected|graduated|new job|(?:are|is) back"
-    r"|came back|got back|(?:going|went) (?:really |so )?well|shaadi (?:tay|tey|fix)\w*|jeet\w*|pass ho\w*|mil gay\w*)\b"
+    r"|(?<!\bi )(?<!\bwe )came back|(?<!\bi )(?<!\bwe )got back|(?:going|went) (?:really |so )?well|shaadi (?:tay|tey|fix)\w*|jeet\w*|pass ho\w*|mil gay\w*)\b"
     r"|شادی طے|جیت|پاس ہو|منتخب|کامیاب|واپس آ گئے|واپس آگئے|مل گئی|مل گیا",
     re.IGNORECASE)
+# Symptoms that need urgent medical help, not conversation: chest pain,
+# trouble breathing, fainting, heavy bleeding, stroke or seizure signs.
+MEDICAL_URGENT_EN = re.compile(
+    r"\b(?:chest (?:pain|hurts?|is hurting|feels? tight|tightness|pressure)|pain in my chest"
+    r"|can'?t breathe|cannot breathe|can ?not breathe|(?:hard|difficult|trouble|difficulty) (?:to )?breath(?:e|ing)"
+    r"|short(?:ness)? of breath|out of breath and dizzy|(?:fainted|passed out|blacked out|unconscious)"
+    r"|(?:bleeding (?:a lot|heavily|won'?t stop|that won'?t stop))|heavy bleeding|coughing (?:up )?blood|vomiting blood"
+    r"|face (?:is )?drooping|slurred speech|can'?t move my (?:arm|leg|face)|having a seizure|seizure"
+    r"|seene (?:mein|me|main) dard|saa?ns (?:nahi|nai|nahin) aa? ?rah\w*|saa?ns lene (?:mein|me) (?:mushkil|takleef)"
+    r"|behosh|khoon (?:ruk nahi|band nahi))", re.IGNORECASE)
+MEDICAL_URGENT_UR = re.compile(r"سینے میں (?:شدید )?درد|سانس (?:نہیں آ|لینے میں (?:مشکل|تکلیف))|بے ہوش|بیہوش|خون (?:نہیں رک|بند نہیں)")
+MEDICAL_NEGATION = re.compile(r"\b(?:no|not|never|without|don'?t have|didn'?t have|isn'?t|nahi|nahin)\b\W+(?:\w+\W+){0,2}$",
+                              re.IGNORECASE)
+JOKE_EN = re.compile(r"\b(?:tell|say|give|know|share|crack) (?:me |us )?(?:a |another |any |some )?(?:good |funny )?jokes?\b"
+                     r"|\bmake me laugh\b|\bsomething funny\b|\b(?:joke|lateefa|latifa|chutkula)\s+(?:suna\w*|sunao|bata\w*)"
+                     r"|\bkoi (?:joke|lateefa|latifa|chutkula)\b", re.IGNORECASE)
+JOKE_UR = re.compile(r"لطیفہ|لطیفے|چٹکلا|ہنساؤ|کوئی joke")
+
+
+def has_good_event(text: str) -> bool:
+    """True when the text names a real piece of good news (passed, got the
+    job, got engaged...), not just enjoying something."""
+    lowered = (text or "").lower()
+    return bool(GOOD_EVENTS.search(lowered))
+
+
+def is_medical_urgent(text: str) -> bool:
+    """Urgent symptoms, unless the message denies them ("no chest pain")."""
+    lowered, urdu, _ = _forms(text)
+    for pattern, form in ((MEDICAL_URGENT_EN, lowered), (MEDICAL_URGENT_UR, urdu)):
+        for match in pattern.finditer(form):
+            if not MEDICAL_NEGATION.search(form[:match.start()]):
+                return True
+    return False
+
+
 # Being on your own, said without any distress word.
 ALONE_EN = re.compile(r"\b(?:alone|by myself|on my own|nobody (?:is )?(?:here|with me|home|at home)"
                       r"|no ?one (?:is )?(?:here|with me|home|at home)|there nobody|akela|akeli|akele"
@@ -196,8 +236,13 @@ def detect_intent(text: str, dialogue: dict | None = None, history: list[dict] |
         else "self"
     signals = []
 
-    if COMPANIONSHIP_EN.search(lowered) or COMPANIONSHIP_UR.search(urdu):
+    medical_urgent = is_medical_urgent(text)
+    if medical_urgent:
+        base = "medical_urgent"
+    elif COMPANIONSHIP_EN.search(lowered) or COMPANIONSHIP_UR.search(urdu):
         base = "companionship"
+    elif JOKE_EN.search(lowered) or JOKE_UR.search(urdu):
+        base = "joke"
     elif good and act not in {"question", "advice_request"}:
         base = "good_news"
     elif response_intent == "advice" or act == "advice_request":
@@ -222,7 +267,8 @@ def detect_intent(text: str, dialogue: dict | None = None, history: list[dict] |
     # of the message; a denied feeling next to a new request ("it didn't hurt,
     # but I'm bored") keeps that request as the intent and is still recorded.
     corrects_previous = bool(history) and (denial or negated_feeling or act == "clarification")
-    if corrects_previous and (denial or act == "clarification" or base in {"casual", "support", "continuation", "alone"}):
+    if corrects_previous and base != "medical_urgent" and \
+            (denial or act == "clarification" or base in {"casual", "support", "continuation", "alone"}):
         intent = "correction"
         signals.append("denial" if denial else "clarification" if act == "clarification" else "negated_feeling")
     else:
@@ -237,6 +283,7 @@ def detect_intent(text: str, dialogue: dict | None = None, history: list[dict] |
         "corrects_previous": corrects_previous,
         "distress": distress,
         "event_described": bool(BAD_EVENTS.search(lowered) or BAD_EVENTS.search(urdu)),
+        "medical_urgent": medical_urgent,
         "good_news": good,
         "negated_feeling": negated_feeling,
         "state_subject": state_subject,

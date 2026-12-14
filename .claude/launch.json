@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "echon-backend-test",
+      "runtimeExecutable": "W:\\uni projects\\Text Mining Project\\venv\\Scripts\\python.exe",
+      "runtimeArgs": ["C:/Users/Hp/AppData/Local/Temp/claude/f5b1622d0491e512/ef7818c1-144e-4211-8fdc-b0781cc7dd7b/scratchpad/run_test_server.py"],
+      "port": 8010,
+      "autoPort": false
+    },
+    {
+      "name": "echon-frontend-test",
+      "runtimeExecutable": "W:\\uni projects\\Text Mining Project\\venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "http.server", "5510", "--bind", "127.0.0.1", "--directory", "frontend"],
+      "port": 5510,
+      "autoPort": false
+    }
+  ]
+}

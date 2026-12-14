@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
@@ -47,6 +47,9 @@
       <div class="topbar-actions">
         <button class="pill-btn" id="openInboxBtn" type="button" hidden>
           <svg aria-hidden="true"><use href="#i-chat"/></svg><span id="openInboxLabel">Conversations</span>
+        </button>
+        <button class="model-badge" type="button" data-model-badge hidden aria-haspopup="dialog">
+          <span class="model-dot" aria-hidden="true"></span><span class="model-badge-text"></span>
         </button>
         <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme">
           <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -114,6 +117,9 @@
           <svg aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
         <h2 class="thread-title" id="threadTitle" dir="auto">New conversation</h2>
+        <button class="model-badge" type="button" data-model-badge hidden aria-haspopup="dialog">
+          <span class="model-dot" aria-hidden="true"></span><span class="model-badge-text"></span>
+        </button>
         <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme">
           <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
           <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
@@ -158,6 +164,29 @@
     </div>
   </section>
 </div>
+
+<!-- REPLY MODEL -->
+<dialog class="details-modal" id="modelModal" aria-labelledby="modelModalTitle">
+  <div class="modal-head">
+    <div>
+      <p class="eyebrow">Reply model</p>
+      <h3 class="display modal-title" id="modelModalTitle">—</h3>
+      <p class="muted" id="modelModalSub">—</p>
+    </div>
+    <button class="icon-btn" id="modelModalClose" type="button" aria-label="Close">
+      <svg aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+  </div>
+  <p class="modal-note" id="modelModalNote" hidden></p>
+  <dl class="facts model-facts" id="modelFacts"></dl>
+  <h4 class="section-title">Models</h4>
+  <div id="modelCards"></div>
+  <p class="modal-foot" id="modelCountsNote"></p>
+  <div class="details-foot">
+    <span id="modelUpdated"></span>
+    <button class="text-btn" type="button" id="modelRefresh">Refresh</button>
+  </div>
+</dialog>
 
 <!-- FULL ANALYSIS -->
 <dialog class="details-modal" id="detailsModal" aria-labelledby="finalEmotion">
@@ -205,6 +234,6 @@
 <script src="js/config.js?v=4"></script>
 <script src="js/recorder.js?v=4"></script>
 <script src="js/bidi.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

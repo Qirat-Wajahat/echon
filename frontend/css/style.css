@@ -518,6 +518,33 @@ bdi { unicode-bidi: isolate; }
   box-shadow: var(--shadow-lg);
   overflow-y: auto;
 }
+/* Reply model badge and panel (GET /llm/status). */
+.model-badge {
+  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; flex: none;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-2); font: 500 12.5px/1 var(--font-ui); white-space: nowrap; cursor: pointer;
+}
+.model-badge[hidden] { display: none; }
+.model-badge:hover { border-color: var(--border-strong); color: var(--text); }
+.model-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: none; }
+.model-badge[data-kind="primary"] .model-dot { background: #3F8F5A; }
+.model-badge[data-kind="backup"] .model-dot { background: #C98A1B; }
+.model-card { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; }
+.model-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.model-card-name { font-weight: 600; }
+.model-role { margin-left: 8px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.model-card p { margin: 5px 0 0; font-size: 13px; color: var(--text-2); }
+.model-card .model-id { margin-top: 2px; font-size: 12px; color: var(--text-3); }
+.status-pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
+.status-pill[data-status="available"] { color: #2F7A48; background: rgba(63, 143, 90, .14); }
+.status-pill[data-status="rate_limited"] { color: #8F5D0C; background: rgba(201, 138, 27, .17); }
+.status-pill[data-status="unavailable"] { color: var(--danger); background: var(--danger-soft); }
+[data-theme="dark"] .status-pill[data-status="available"] { color: #86D09E; }
+[data-theme="dark"] .status-pill[data-status="rate_limited"] { color: #E7B862; }
+.model-facts { margin-top: 16px; }
+@media (max-width: 520px) {
+  .model-badge { padding: 0 10px; font-size: 12px; }
+}
 .details-modal::backdrop { background: rgba(25, 14, 6, .45); backdrop-filter: blur(3px); }
 .details-modal[open] { animation: pop .25s var(--ease); }
 @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }

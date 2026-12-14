@@ -26,7 +26,7 @@ if load_dotenv is not None:
     load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
 from pipeline import analyze, analyze_text_message  # noqa: E402  (after .env)
-from ml.llm_responder import llm_status  # noqa: E402
+from ml.llm_responder import llm_status, model_diagnostics  # noqa: E402
 
 app = FastAPI(title="Emotion Intelligence API")
 
@@ -198,6 +198,14 @@ def status():
     """Public feature flags for the frontend (never credentials)."""
     llm = llm_status()
     return {"llm_replies": llm["enabled"], "llm_model": llm["model"] if llm["enabled"] else None}
+
+
+@app.get("/llm/status")
+def llm_model_status():
+    """Which Groq model (or the local planner) wrote the latest reply, each
+    model's state, Groq's last reported limits, and application-observed
+    request counts. Never includes credentials or message text."""
+    return model_diagnostics()
 
 
 @app.post("/analyze")

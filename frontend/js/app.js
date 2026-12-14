@@ -361,6 +361,7 @@
     chat.messages.splice(index + 1, 0, {
       id: newId(), role: "bot", replyTo: msg.id, text: text || "I'm here and listening.", createdAt: Date.now(),
     });
+    refreshModelStatus();
   }
 
   function removeReplyFor(chat, msg) {
@@ -842,6 +843,8 @@
     facts.push(["Language", languageName(data.text_language || data.language)]);
     if (data.audio_top_emotion) facts.push(["Voice", titleCase(data.audio_top_emotion)]);
     if (data.text_top_emotion) facts.push(["Words", titleCase(data.text_top_emotion)]);
+    const generation = data.response_generation;
+    if (generation) facts.push(["Reply by", generation.model ? modelLabel(generation.model) : "Local replies"]);
     const notes = [];
     if (textInfo.evidence === "conversational_tone") notes.push("A short conversational reply — its tone isn't read as an emotion.");
     if (textInfo.evidence === "physical_state") notes.push("Describes a physical state, which isn't treated as an emotion on its own.");
@@ -972,7 +975,148 @@
       </div>`).join("");
   }
 
+  // ---------- Reply model (GET /llm/status) ----------
+  // Which Groq model, or the local response system, wrote the latest reply.
+  const LLM_STATUS_URL = `${API_BASE}/llm/status`;
+  const modelModal = $("#modelModal");
+  let modelState = null;
+  const MODEL_STATUS_TEXT = { available: "Available", rate_limited: "Rate-limited", unavailable: "Unavailable", unknown: "Unknown" };
+
+  function modelLabel(id) {
+    if (!id) return "—";
+    if (id === "local") return "Local replies";
+    const name = id.split("/").pop();
+    const size = name.match(/^gpt-oss-(\d+)b$/i);
+    return size ? `GPT-OSS ${size[1]}B` : name;
+  }
+
+  function whenText(iso) {
+    return iso ? new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—";
+  }
+
+  function durationText(seconds) {
+    if (seconds == null) return "—";
+    const s = Math.round(seconds);
+    if (s < 60) return `${s} s`;
+    const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+    return h ? `${h} h ${m} min` : `${m} min`;
+  }
+
+  // The model that wrote the latest reply; before any reply since the server
+  // started, the one that would answer next.
+  function currentModel(state) {
+    if (state.active_model) return { id: state.active_model, measured: true };
+    if (!state.provider_enabled) return { id: "local", measured: false };
+    const next = state.models.find((m) => m.status !== "rate_limited" && m.status !== "unavailable");
+    return { id: next ? next.model : "local", measured: false };
+  }
+
+  const modelKind = (state, id) => (id === "local" ? "local" : id === state.primary_model ? "primary" : "backup");
+
+  function renderModelBadge(state) {
+    const { id, measured } = currentModel(state);
+    const kind = modelKind(state, id);
+    const text = modelLabel(id) + (kind === "backup" ? " · backup" : "");
+    $$("[data-model-badge]").forEach((badge) => {
+      badge.hidden = false;
+      badge.dataset.kind = kind;
+      $(".model-badge-text", badge).textContent = text;
+      badge.title = measured ? "Wrote the latest reply. Click for details." : "No reply yet since the server started; this would answer next.";
+      badge.setAttribute("aria-label", `Replies by ${text}. Open reply model details`);
+    });
+  }
+
+  function countsText(counts) {
+    return `${counts.sent_to_groq} sent · ${counts.success} answered · ${counts.rejected} rejected · ` +
+      `${counts.rate_limited} rate-limited · ${counts.error} failed`;
+  }
+
+  function modelCard(model) {
+    const reported = model.groq_reported;
+    const limit = model.last_rate_limit;
+    const lines = [model.status_detail];
+    if (reported && reported.requests_per_day_limit != null) {
+      const tokens = reported.tokens_per_minute_limit != null ? ` · ${reported.tokens_per_minute_limit} tokens/min` : "";
+      lines.push(`Groq reported ${reported.requests_per_day_remaining} of ${reported.requests_per_day_limit} daily requests left` +
+        ` (full refill in ${durationText(reported.requests_full_reset_seconds)})${tokens} · as of ${whenText(reported.observed_at)}`);
+    } else {
+      lines.push("Groq has not reported this model's limits since the server started.");
+    }
+    if (limit) {
+      lines.push(`Last rate limit: ${whenText(limit.at)}${limit.limit_name ? ` (${limit.limit_name})` : ""}` +
+        (model.paused_seconds ? ` · paused ${durationText(model.paused_seconds)} more` : ""));
+    }
+    lines.push(`This server today (UTC): ${countsText(model.app_observed.today_utc)}`);
+    lines.push(`Last 24 hours: ${countsText(model.app_observed.last_24h)}`);
+    return `
+      <div class="model-card">
+        <div class="model-card-head">
+          <span><span class="model-card-name">${escapeHtml(modelLabel(model.model))}</span><span class="model-role">${model.role}</span></span>
+          <span class="status-pill" data-status="${model.status}">${MODEL_STATUS_TEXT[model.status] || model.status}</span>
+        </div>
+        <p class="model-id">${escapeHtml(model.model)}</p>
+        ${lines.map((line) => `<p>${escapeHtml(line)}</p>`).join("")}
+      </div>`;
+  }
+
+  function renderModelPanel(state) {
+    const { id, measured } = currentModel(state);
+    const kind = modelKind(state, id);
+    const active = state.models.find((m) => m.model === state.active_model);
+    $("#modelModalTitle").textContent = modelLabel(id) + (kind === "backup" ? " (backup)" : "");
+    $("#modelModalSub").textContent = (kind === "local" ? "Local response system" : "Groq") + " · " +
+      (measured ? `wrote the latest reply (${whenText(state.last_reply && state.last_reply.at)})` : "no reply since the server started; would answer next");
+    const note = $("#modelModalNote");
+    note.hidden = !state.fallback_active;
+    note.textContent = kind === "local"
+      ? `Using local replies: ${state.fallback_reason || "Groq is not available"}.`
+      : `Using the backup model: ${state.fallback_reason || "the primary model was bypassed"}.`;
+    const fallbackStatus = !state.active_model ? "—" : kind === "primary" ? "Not in use — primary model answering"
+      : kind === "backup" ? "Backup model in use" : "Local replies in use";
+    const sw = state.last_switch;
+    const facts = [
+      ["Active model", state.active_model ? modelLabel(state.active_model) : "No reply yet"],
+      ["Provider", state.active_provider === "groq" ? "Groq" : state.active_provider === "local" ? "Local" : "—"],
+      ["Primary model", modelLabel(state.primary_model)],
+      ["Backup model", state.backup_models.length ? state.backup_models.map(modelLabel).join(", ") : "None configured"],
+      ["Model status", active ? MODEL_STATUS_TEXT[active.status] : state.active_model === "local" ? "Not a Groq model" : "—"],
+      ["Fallback status", fallbackStatus],
+      ["Fallback reason", state.fallback_reason || "—"],
+      ["Last successful model", state.last_successful_model ? `${modelLabel(state.last_successful_model)} · ${whenText(state.last_successful_at)}` : "None yet"],
+      ["Last switch", sw ? `${whenText(sw.at)} · ${modelLabel(sw.from)} → ${modelLabel(sw.to)}` : "None yet"],
+      ["Local replies today (UTC)", String(state.local_replies_today_utc)],
+    ];
+    $("#modelFacts").innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join("");
+    $("#modelCards").innerHTML = state.models.map(modelCard).join("");
+    $("#modelCountsNote").textContent = "Request counts are application-observed: requests this ECHON server sent since it " +
+      "last started. They are not your Groq account's usage, which can include other apps. \"Groq reported\" values come " +
+      "from Groq's own response headers and cover the whole account at that moment.";
+    $("#modelUpdated").textContent = `Updated ${whenText(state.generated_at)}`;
+  }
+
+  function refreshModelStatus() {
+    return fetch(LLM_STATUS_URL)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((state) => {
+        modelState = state;
+        renderModelBadge(state);
+        if (modelModal.open) renderModelPanel(state);
+      })
+      .catch(() => {});
+  }
+
+  $$("[data-model-badge]").forEach((badge) => badge.addEventListener("click", () => {
+    if (modelState) renderModelPanel(modelState);
+    modelModal.showModal();
+    modelModal.scrollTop = 0;
+    refreshModelStatus();
+  }));
+  $("#modelModalClose").addEventListener("click", () => modelModal.close());
+  $("#modelRefresh").addEventListener("click", refreshModelStatus);
+  modelModal.addEventListener("click", (event) => { if (event.target === modelModal) modelModal.close(); });
+
   // ---------- Startup ----------
+  refreshModelStatus();
   fetch(STATUS_URL)
     .then((r) => r.json())
     .then((status) => { $("#llmNotice").hidden = !status.llm_replies; })

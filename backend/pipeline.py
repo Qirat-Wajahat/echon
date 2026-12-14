@@ -67,6 +67,9 @@ CODE_SWITCH_ENABLED = os.getenv("ECHON_CODESWITCH_PROMPT", "1") != "0"
 # Whisper's own average log-probability below which a segment is flagged as
 # uncertain (Whisper's internal fallback threshold is -1.0).
 LOW_LOGPROB = -1.0
+# Mean (1 - no_speech_prob) below which a transcript is treated as unreliable
+# (the same threshold the Groq context has always used).
+MIN_TRANSCRIPT_CONFIDENCE = 0.5
 
 
 def detect_spoken_language(audio):
@@ -621,6 +624,21 @@ def text_analysis_summary(text_analysis: dict) -> dict:
     return {key: text_analysis.get(key) for key in keys}
 
 
+def transcript_is_uncertain(text, transcription_stages):
+    """True when a voice transcript should not be answered as if it were
+    certain: Whisper's speech confidence is low, or at least half of the
+    segments are flagged uncertain (low avg_logprob or high no_speech_prob).
+    Typed messages (no transcription stages) are never uncertain."""
+    if not transcription_stages or not (text or "").strip():
+        return False
+    confidence = transcription_stages.get("confidence")
+    if confidence is not None and confidence < MIN_TRANSCRIPT_CONFIDENCE:
+        return True
+    segments = transcription_stages.get("segments") or []
+    uncertain = transcription_stages.get("uncertain_segments") or []
+    return bool(segments) and len(uncertain) * 2 >= len(segments)
+
+
 def build_reply(text, text_analysis, audio_results, audio_quality, fusion, history=None,
                 transcription_stages=None, dialogue=None):
     """Interpret voice/text disagreement, plan a reply, and let the LLM phrase it
@@ -647,6 +665,8 @@ def build_reply(text, text_analysis, audio_results, audio_quality, fusion, histo
         dialogue=dialogue,
         text_uncertain=bool(text_analysis.get("uncertain")),
         emotion_support=text_analysis.get("emotion_support") if text_led else None,
+        # Unclear speech: ask the user to repeat instead of guessing.
+        transcript_uncertain=transcript_is_uncertain(text, transcription_stages),
     )
     context = build_llm_context(
         text, text_analysis, audio_results, audio_quality, fusion, interpretation,

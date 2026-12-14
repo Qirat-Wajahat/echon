@@ -96,6 +96,11 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   font-family: var(--font-ui), var(--font-urdu);
 }
 .bubble-text:lang(ur), .bubble-text[dir="rtl"] { font-family: var(--font-urdu); }
+/* One block per line of a message (js/bidi.js): each line takes its own
+   direction and alignment; opposite-direction runs are isolated in <bdi>. */
+.bidi-line { display: block; unicode-bidi: plaintext; text-align: start; }
+.bidi-line:empty::before { content: "\200B"; }
+bdi { unicode-bidi: isolate; }
 
 .app { min-height: 100%; }
 .screen { display: none; }

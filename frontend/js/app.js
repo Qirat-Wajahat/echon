@@ -168,13 +168,35 @@
       button.tabIndex = on ? 0 : -1;
     });
     $$("[data-lang-select]").forEach((select) => { select.value = value; });
+    placeLanguageThumbs();
   }
+
+  // The sliding highlight behind the chosen language (vertical rail or row).
+  function placeLanguageThumbs() {
+    $$("[data-lang-group]").forEach((group) => {
+      const thumb = $(".seg-thumb", group);
+      const active = $("[data-lang].on", group);
+      if (!thumb || !active || !active.offsetWidth) return;
+      group.style.setProperty("--tx", `${active.offsetLeft}px`);
+      group.style.setProperty("--ty", `${active.offsetTop}px`);
+      group.style.setProperty("--tw", `${active.offsetWidth}px`);
+      group.style.setProperty("--th", `${active.offsetHeight}px`);
+      // Appear in place first; animate only later changes.
+      if (!group.dataset.ready) requestAnimationFrame(() => { group.dataset.ready = "1"; });
+    });
+  }
+  if ("ResizeObserver" in window) {
+    const watcher = new ResizeObserver(() => placeLanguageThumbs());
+    $$("[data-lang-group]").forEach((group) => watcher.observe(group));
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeLanguageThumbs);
   $$("[data-lang]").forEach((button) => button.addEventListener("click", () => setSpokenLanguage(button.dataset.lang)));
   $$("[data-lang-group]").forEach((group) => group.addEventListener("keydown", (event) => {
-    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
     const buttons = $$("[data-lang]", group);
     const index = buttons.findIndex((b) => b.dataset.lang === spokenLanguage);
-    const next = buttons[(index + (event.key === "ArrowRight" ? 1 : buttons.length - 1)) % buttons.length];
+    const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
+    const next = buttons[(index + (forward ? 1 : buttons.length - 1)) % buttons.length];
     setSpokenLanguage(next.dataset.lang);
     next.focus();
     event.preventDefault();
@@ -557,13 +579,59 @@
           <span class="inbox-item-title" dir="auto">${escapeHtml(chatTitle(chat))}</span>
           <span class="inbox-item-meta">${pending ? '<span class="dot-pulse" aria-hidden="true"></span>Analysing' : escapeHtml(relativeTime(chat.updatedAt))}</span>
         </button>
-        <button class="inbox-delete icon-btn" type="button" aria-label="Delete conversation" title="Delete">
+        <button class="inbox-delete icon-btn" type="button" aria-label="Delete conversation" title="Delete"
+                aria-expanded="false" ${pending ? "disabled" : ""}>
           <svg aria-hidden="true"><use href="#i-trash"/></svg>
-        </button>`;
+        </button>
+        <div class="inbox-confirm" role="group" aria-label="Confirm delete">
+          <div class="inbox-confirm-inner">
+            <p>Delete this conversation for good?</p>
+            <div class="inbox-confirm-actions">
+              <button class="confirm-cancel" type="button" tabindex="-1">Keep it</button>
+              <button class="confirm-delete" type="button" tabindex="-1"><svg aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
+            </div>
+          </div>
+        </div>`;
+      li.style.setProperty("--i", inboxList.children.length);
       $(".inbox-open", li).addEventListener("click", () => openChat(chat.id));
-      $(".inbox-delete", li).addEventListener("click", () => deleteChat(chat.id));
+      $(".inbox-delete", li).addEventListener("click", (event) => {
+        event.stopPropagation();
+        toggleDeleteConfirm(li, !li.classList.contains("confirming"));
+      });
+      $(".confirm-cancel", li).addEventListener("click", () => toggleDeleteConfirm(li, false));
+      $(".confirm-delete", li).addEventListener("click", () => removeChatAnimated(li, chat.id));
       inboxList.appendChild(li);
     });
+  }
+
+  // One confirmation open at a time; it closes on Escape or a click elsewhere.
+  function toggleDeleteConfirm(li, open) {
+    $$(".inbox-item.confirming", inboxList).forEach((other) => {
+      if (other !== li) toggleDeleteConfirm(other, false);
+    });
+    li.classList.toggle("confirming", open);
+    $(".inbox-delete", li).setAttribute("aria-expanded", String(open));
+    $$(".inbox-confirm button", li).forEach((button) => { button.tabIndex = open ? 0 : -1; });
+    if (open) $(".confirm-cancel", li).focus({ preventScroll: true });
+  }
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".inbox-item.confirming")) {
+      $$(".inbox-item.confirming", inboxList).forEach((li) => toggleDeleteConfirm(li, false));
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    const open = event.key === "Escape" && $(".inbox-item.confirming", inboxList);
+    if (!open) return;
+    toggleDeleteConfirm(open, false);
+    $(".inbox-delete", open).focus();
+  });
+
+  function removeChatAnimated(li, id) {
+    li.classList.add("leaving");
+    let done = false;
+    const finish = () => { if (!done) { done = true; deleteChat(id); } };
+    li.addEventListener("animationend", finish, { once: true });
+    setTimeout(finish, 600);  // in case the animation never runs
   }
 
   function openChat(id) {
@@ -577,7 +645,6 @@
   function deleteChat(id) {
     const chat = getChat(id);
     if (!chat || hasPending(chat)) return;
-    if (!confirm(`Delete "${chatTitle(chat)}"? This cannot be undone.`)) return;
     chat.messages.forEach((m) => {
       const audio = audioStore.get(m.id);
       if (audio) URL.revokeObjectURL(audio.url);

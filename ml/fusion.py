@@ -6,6 +6,18 @@ import math
 SHARED_LABELS = ("angry", "disgust", "fearful", "happy", "neutral", "sad")
 BASE_AUDIO_WEIGHT = 0.60
 BASE_TEXT_WEIGHT = 0.40
+# The two models score on very different scales: the text model is sharp (its
+# top emotion averages ~0.66) while the voice model is flat (~0.30). Averaged
+# as-is, the sharper text reading won 80% of voice/text disagreements on the
+# 3,000 paired UrduSER clips despite the 60% voice weight. When both are present
+# each distribution is first rescaled with a temperature (p ** (1 / T),
+# renormalised) so their typical confidence is comparable; the weights then
+# decide, and the result is always one of the two models' own top readings.
+# Measured with ml/scripts/eval_fusion_paired.py: disagreements split text 52% /
+# voice 48% (was 80% / 16%), accuracy 0.300 -> 0.329, macro-F1 0.238 -> 0.283.
+# A temperature never changes a model's own top emotion or ranking.
+AUDIO_TEMPERATURE = 0.6
+TEXT_TEMPERATURE = 2.0
 
 
 def _distribution(scores: dict[str, float] | None) -> dict[str, float]:
@@ -15,6 +27,15 @@ def _distribution(scores: dict[str, float] | None) -> dict[str, float]:
     values = {label: max(0.0, float((scores or {}).get(label, 0.0))) for label in SHARED_LABELS}
     total = sum(values.values())
     return {label: value / total for label, value in values.items()} if total else {}
+
+
+def _balanced(distribution: dict[str, float], temperature: float) -> dict[str, float]:
+    """`distribution` rescaled as p ** (1 / temperature), renormalised."""
+    if not distribution:
+        return {}
+    scaled = {label: value ** (1.0 / temperature) for label, value in distribution.items()}
+    total = sum(scaled.values())
+    return {label: value / total for label, value in scaled.items()}
 
 
 def _top(scores: dict[str, float] | None) -> tuple[str | None, float | None]:
@@ -108,13 +129,21 @@ def fuse_predictions(
     if total_weight:
         audio_weight /= total_weight
         text_weight /= total_weight
+    # Put both on a comparable scale only when both are combined; a single
+    # modality (e.g. a typed message) keeps its own scores unchanged.
+    balanced = bool(audio_weight and text_weight)
+    if balanced:
+        audio_in = _balanced(audio, AUDIO_TEMPERATURE)
+        text_in = _balanced(text, TEXT_TEMPERATURE)
+    else:
+        audio_in, text_in = audio, text
 
     audio_contributions = {
-        label: (audio_weight * audio.get(label, 0.0)) if audio else None
+        label: (audio_weight * audio_in.get(label, 0.0)) if audio else None
         for label in SHARED_LABELS
     }
     text_contributions = {
-        label: (text_weight * text.get(label, 0.0)) if text else None
+        label: (text_weight * text_in.get(label, 0.0)) if text else None
         for label in SHARED_LABELS
     }
     fused = {
@@ -125,6 +154,13 @@ def fuse_predictions(
         for label in SHARED_LABELS
     }
     top_emotion = max(fused, key=fused.get) if total_weight else None
+    # When the two disagree, the result is one of their own readings, never a
+    # third label that merely came second in both (a calm voice + critical
+    # words must not come out as "happy"). When they agree it is that label.
+    candidates = None
+    if balanced:
+        candidates = sorted({_top(audio_in)[0], _top(text_in)[0]}, key=SHARED_LABELS.index)
+        top_emotion = max(candidates, key=lambda label: (fused[label], -SHARED_LABELS.index(label)))
     ranking = (
         sorted(
             fused.items(),
@@ -141,7 +177,8 @@ def fuse_predictions(
         "final_score": fused[top_emotion] if top_emotion else None,
         "score_type": "uncalibrated_model_score",
         "calibration_status": "not_validated_for_paired_multimodal_probability",
-        "fusion_method": "reliability_adjusted_fixed_baseline",
+        "fusion_method": ("confidence_balanced_reliability_adjusted" if balanced
+                          else "reliability_adjusted_fixed_baseline"),
         "fusion_weights": {"audio": round(audio_weight, 3), "text": round(text_weight, 3)},
         "fusion_diagnostic": {
             "available": {"audio": bool(audio), "text": bool(text)},
@@ -155,6 +192,13 @@ def fuse_predictions(
             },
             "audio_scores": dict(audio) if audio else None,
             "text_scores": dict(text) if text else None,
+            # The scores the weights were applied to (see AUDIO_TEMPERATURE).
+            "balanced": balanced,
+            "temperatures": {"audio": AUDIO_TEMPERATURE, "text": TEXT_TEMPERATURE} if balanced else None,
+            "balanced_audio_scores": dict(audio_in) if balanced else None,
+            "balanced_text_scores": dict(text_in) if balanced else None,
+            # The labels the result was chosen from (each model's own top).
+            "candidates": candidates,
             "audio_contributions": audio_contributions,
             "text_contributions": text_contributions,
             "fused_scores": dict(fused),

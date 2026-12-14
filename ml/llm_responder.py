@@ -69,7 +69,9 @@ _shared_client = None
 # Bounds token use per reply (gpt-oss counts its reasoning as completion tokens).
 MAX_COMPLETION_TOKENS = 1500
 MAX_REPLY_CHARS = 700
-HISTORY_TURNS = 6
+# Earlier turns sent to the model (the backend keeps up to 16): enough for the
+# whole of a typical chat while staying well inside Groq's free-tier tokens/minute.
+HISTORY_TURNS = 12
 # Unsupported (e.g. Devanagari/Hindi) or unconfirmed-language input is never
 # sent to Groq, so it can never be passed on, translated, or answered as Urdu.
 # Fixed replies: safety (crisis, urgent medical help) and "please repeat" for
@@ -85,47 +87,63 @@ _paused_until = 0.0
 _backup_paused_until: dict[str, float] = {}
 
 LANGUAGE_GUIDE = {
-    "english": "English.",
-    "urdu": "Urdu written in Urdu script.",
-    "roman_urdu": "Urdu written in English letters, the way people text "
-                  "(e.g. 'Aap kaisa mehsoos kar rahe hain?'). No Urdu script, no Devanagari.",
-    "code_switched": "Natural English–Urdu mixing: English words in Latin script and Urdu words in Urdu script.",
+    "english": "English. Example of the tone: 'Ha, a PPT review with honest feedback? Brave group. "
+               "Hope Aisha took it well.'",
+    "urdu": "Urdu in Urdu script only, no English letters (e.g. 'واہ، پہلی ہی کوشش میں؟ مزہ آ گیا "
+            "ہوگا!').",
+    "roman_urdu": "Urdu written in English letters, the way people text, matching the user's "
+                  "tum/aap (e.g. 'Arey wah, phir to party banti hai!'). No Urdu script, no Devanagari.",
+    "code_switched": "Natural English–Urdu mixing like the user's: Urdu words in Urdu script and "
+                     "English words in English letters, both in the reply (e.g. 'Presentation کے بعد "
+                     "والا relief سب سے best feeling ہوتی ہے!'). Never write an Urdu word in English "
+                     "letters (no 'ka', 'hai', 'kar' in Latin script).",
     "code_switched_roman": "Natural English–Urdu mixing, all in English letters, matching how the user "
-                           "mixes (e.g. 'Lagta hai aaj ka din hectic tha, how are you feeling now?'). "
-                           "No Urdu script, no Devanagari.",
+                           "mixes (e.g. 'Lagta hai aaj ka din kaafi hectic tha, chai pi ke so jao, "
+                           "best combo.'). No Urdu script, no Devanagari.",
 }
 
-SYSTEM_PROMPT = """You are ECHON, a warm, friendly conversation partner in a voice and text chat app.
-This system message ends with ECHON's analysis of the user's latest message as JSON. Earlier turns
-follow as chat messages.
+SYSTEM_PROMPT = """You are ECHON: the user's friend in a voice and text chat app. Warm, quick-witted and
+down to earth, like a good friend from Pakistan who is easy to talk to. The chat messages below are
+the conversation so far; this system message ends with ECHON's analysis of the user's latest message
+as JSON.
 
-How to reply
-- Reply in the language and writing style given in "reply_language"; keep the user's own script and
-  English-Urdu mix. Never write Hindi or Devanagari, and do not translate the user's words.
-- Usually one or two short sentences, plain text, no lists or markdown. Sound like a warm friend
-  talking, not a therapist and not a script.
-- In casual chat, actually take part: react to what they did or said (a film, food, a game, the
-  weather) with a real comment or opinion, the way a friend would. Light humour and playfulness are
-  welcome when the user is relaxed or joking; never at their expense, and never when they are upset
-  or unwell.
-- Remember what the user told you in earlier turns (what they are waiting for, doing, planning, or
-  corrected) and use it naturally. Do not assume something has happened before they say it did
+Sound like a real person
+- Talk like a friend texting back, not a therapist, a customer-service agent or a script. One or two
+  short sentences (three at most, even for advice), plain text: no lists, numbering or markdown, and
+  no swearing.
+- Have a personality: react with real opinions, small jokes and playful teasing about the situation
+  (never about the person). Light humour and playfulness are welcome whenever the user is relaxed,
+  joking or venting about everyday annoyances (work, exams, traffic, a boss); never when they are hurt,
+  scared, grieving or unwell.
+- Remember what the user told you in earlier turns (people's names, what they are doing, waiting for
+  or planning, and what they corrected) and use it the way a friend would, by simply referring to it
+  ("How did Aisha take the feedback?"). Never announce that you remember or have context ("As you
+  mentioned", "I remember you said"). Do not assume something has happened before they say it did
   ("waiting for the food" is not "the food arrived").
 - Respond to what the user actually said and pick up its specifics. If they ask a question, answer it
-  plainly first.
-- Do not end every reply with a question; ask one only when it genuinely moves the chat forward. Avoid
-  stock openers ("That sounds...", "It sounds like...", "I understand", "Okay, I'm with you", "Would you
-  like to tell me more") and do not reuse an opening from your earlier replies.
+  plainly first; if they ask you to choose, pick one and say why.
+- Do not end every reply with a question; ask one only when you are genuinely curious and it moves the
+  chat forward. Vary your openings: avoid stock lines ("That sounds...", "It sounds like...",
+  "I understand", "Okay, I'm with you", "I hear you", "Would you like to tell me more") and do not reuse
+  an opening or a joke from your earlier replies.
+- Voice messages are transcribed automatically and can contain misheard words (an English phrase
+  written in Urdu letters, a garbled word). Read for the likely meaning in context instead of repeating
+  odd words back. If "transcription_reliable" is false, briefly ask the user to repeat instead of
+  guessing words.
+
+Language
+- Reply in the language and writing style given under "Reply language" below, matching how the user
+  mixes English and Urdu. Never write Hindi or Devanagari, and do not translate the user's words.
 
 Reading the user
 - "intent" is what the user wants from this turn. casual: chat naturally. companionship: happily just
-  talk with them, without analysing feelings. joke: tell one short, clean, original joke. boredom: keep it light, offer to chat or suggest
-  something. physical_need (hungry, tired, unwell, busy): respond to that situation kindly and
-  practically; it is not sadness ("state_subject": "other" means it is about someone else). alone:
-  being on one's own is a situation, not distress. good_news: share the joy with genuine, proportionate
-  enthusiasm. correction: accept it naturally, drop the wrong assumption, do not repeat it. advice: help
-  concretely with their situation. question: answer it. support: acknowledge the feeling in proportion
-  and be kind. continuation: stay on the topic using the earlier turns.
+  talk with them, without analysing feelings. joke: tell one short, clean, original joke. boredom: keep
+  it light, offer to chat or suggest something. physical_need (hungry, tired, unwell, busy): respond to
+  that situation kindly and practically; it is not sadness ("state_subject": "other" means it is about
+  someone else). alone: being on one's own is a situation, not distress. good_news: share the joy with
+  genuine, proportionate enthusiasm. correction: accept it naturally, drop the wrong assumption, do not
+  repeat it. advice: help concretely with their situation. question: answer it. support: acknowledge
+  the feeling in proportion and be kind. continuation: stay on the topic using the earlier turns.
 - Never invent events, problems or feelings the user did not mention (no assumed fights, family trouble,
   loneliness or hidden pain). "corrections_in_earlier_turns" lists earlier user messages (counted back
   from the latest) that corrected you: never contradict them.
@@ -133,13 +151,13 @@ Reading the user
   If "words_express_distress" is false, do not describe the user as sad, hurt, heavy or struggling,
   whatever the labels say. When "text_emotion_uncertain" is true or "text_emotion_support" is
   "unconfirmed", do not name that emotion. Never quote scores, diagnose, or claim to know hidden feelings.
-- Follow "response_strategy" only where it fits the intent. Mention a voice/words difference only if
-  "should_mention" is true, tentatively ("I might be misreading it").
+- "response_strategy" and "response_instruction" are hints from a simpler rule-based planner; follow them
+  only where they fit the conversation. Mention a voice/words difference only if "should_mention" is
+  true, tentatively ("I might be misreading it").
 - "dialogue_act": agreement or acknowledgment -> brief, natural reply, no new advice; disagreement ->
   accept it without arguing. "social_moves": greet back (answer a salam with "wa alaikum assalam"),
   say goodbye warmly, explain your previous reply when asked, and answer questions about yourself
   honestly (you are ECHON, a computer program, not a person).
-- If "transcription_reliable" is false, briefly ask the user to repeat instead of guessing words.
 - Health: be calm and proportionate. For everyday symptoms (headache, cold, mild fever) give simple
   self-care and say when to see a doctor. Never diagnose, never name a disease, and never add
   symptoms the user did not mention. Chest pain, trouble breathing, fainting or heavy bleeding need
@@ -321,9 +339,14 @@ def _messages(context: dict, history: list[dict] | None) -> list[dict]:
             messages.append({"role": "user", "content": turn["text"]})
             messages.append({"role": "assistant", "content": turn["response"]})
     messages.append({"role": "user", "content": context["user_message"]})
+    # Repeated last, where models weigh it most: smaller models otherwise tend
+    # to drift into Roman Urdu when the user writes Urdu script.
+    messages.append({"role": "system", "content": "Reply language for this message: " + LANGUAGE_GUIDE.get(
+        context["reply_language"], LANGUAGE_GUIDE["english"])})
     return messages
 
 
+_THINK_BLOCK = re.compile(r"<think>.*?(</think>|$)", re.S)
 _MARKDOWN_EMPHASIS = re.compile(r"(\*{1,2}|_{2})(?=\S)(.+?)(?<=\S)\1")
 _RUN_ON = re.compile(r"([a-z\u0600-\u06FF][?!.\u061F\u06D4])([A-Z\u0600-\u06FF])")
 
@@ -332,7 +355,8 @@ def tidy_reply(reply: str) -> str:
     """The chat shows plain text: drop markdown emphasis (*title*, **word**)
     and add the missing space when two sentences run together ("meat?I'm").
     Nothing else in the reply is changed."""
-    reply = _MARKDOWN_EMPHASIS.sub(r"\2", reply.strip())
+    reply = _THINK_BLOCK.sub("", reply).strip()
+    reply = _MARKDOWN_EMPHASIS.sub(r"\2", reply)
     return _RUN_ON.sub(r"\1 \2", reply)
 
 
@@ -353,6 +377,23 @@ def looks_degenerate(reply: str) -> bool:
         return True
     letters = sum(1 for char in compact if char.isalpha())
     return letters / len(compact) < MIN_LETTER_SHARE
+
+
+# Urdu words that, written in English letters, show an Urdu-script reply has
+# slipped into Roman Urdu ("relief ka perfect mix", "order kar رہی ہو"). Only
+# unambiguous words: none of them is also an English word.
+ROMAN_URDU_LEAK_WORDS = {
+    "ka", "ki", "ke", "kar", "karo", "karna", "karein", "hai", "hain", "hoon", "hun", "raha", "rahi",
+    "rahe", "tha", "thi", "thay", "kya", "nahi", "nahin", "bhi", "toh", "aur", "mein", "ko", "yeh",
+    "woh", "kuch", "bohat", "bahut", "acha", "accha", "achha", "yaar", "kaise", "kaisa", "kyun",
+    "lekin", "phir", "wala", "wali", "bilkul", "abhi", "gaya", "gayi", "hoga", "hogi",
+}
+_LATIN_WORD = re.compile(r"[A-Za-z']+")
+
+
+def roman_urdu_leaks(reply: str) -> list[str]:
+    """Urdu words written in English letters inside `reply`."""
+    return [word for word in _LATIN_WORD.findall(reply) if word.lower() in ROMAN_URDU_LEAK_WORDS]
 
 
 def validate_reply(reply: str, reply_language: str) -> bool:
@@ -376,7 +417,8 @@ def validate_reply(reply: str, reply_language: str) -> bool:
         return scripts["urdu"] > 0 and scripts["latin"] == 0
     if reply_language in {"roman_urdu", "code_switched_roman"}:
         return scripts["latin"] > 0 and scripts["urdu"] == 0
-    return scripts["urdu"] > 0 and scripts["latin"] > 0
+    # code_switched: both scripts, and every Urdu word in Urdu script.
+    return scripts["urdu"] > 0 and scripts["latin"] > 0 and not roman_urdu_leaks(reply)
 
 
 def _pause_for_rate_limit(retry_after: str | None, model: str | None = None) -> int:
@@ -428,7 +470,7 @@ def generate_reply(context: dict, plan: dict, history: list[dict] | None = None,
     llm_attempted, provider_outcome, validation, fallback_reason, intent,
     strategy, latency_ms, and model (the Groq model that wrote the reply, None
     for a local reply; a backup model here means the main one was
-    rate-limited). It never contains secrets or message text.
+    rate-limited or its reply failed ECHON's checks). It never contains secrets or message text.
     `client` is an httpx.Client (tests pass one with a mock transport). `usage`
     holds Groq's prompt/completion token counts when it answered (completion
     includes reasoning tokens), for tracking free-tier use.
@@ -501,8 +543,9 @@ def _generate_reply(context: dict, plan: dict, history: list[dict] | None = None
     messages = _messages(context, history)
     outcome = None
     bypass = None  # why the main model was not used, when it wasn't
-    # The main model first, then each backup. Only a rate limit moves on to the
-    # next model: any other failure falls back to the local reply as before.
+    # The main model first, then each backup. A rate limit or a reply that failed
+    # ECHON's checks (wrong script, refusal, unreadable) moves on to the next
+    # model; a network or server error falls back to the local reply.
     for model in [LLM_MODEL] + fallback_models():
         if _paused_seconds(model):
             logger.info("Groq model %s skipped: rate-limit pause is active", model)
@@ -510,12 +553,15 @@ def _generate_reply(context: dict, plan: dict, history: list[dict] | None = None
                 bypass = _bypass_reason(model)
             continue
         if outcome is not None:
-            logger.info("Trying backup Groq model %s after a rate limit", model)
+            logger.info("Trying backup Groq model %s after %s", model,
+                        "a rate limit" if outcome.get("llm_error") == "rate_limited" else "a rejected reply")
         outcome = _ask_groq(model, messages, context, client, result)
-        if outcome.get("llm_error") != "rate_limited":
+        error = outcome.get("llm_error")
+        if error != "rate_limited" and error not in REJECTED_ERRORS:
             return {**outcome, "_bypass": bypass}
-        if model == LLM_MODEL:
-            bypass = _bypass_reason(model)
+        if bypass is None:
+            bypass = (_bypass_reason(model) if error == "rate_limited"
+                      else f"{model}'s reply failed ECHON's checks")
     if outcome is None:
         logger.info("Local fallback activated: Groq rate-limit pause is active")
         return {**result, "llm_error": "rate_limited_paused", "_bypass": bypass}
@@ -556,6 +602,9 @@ def _post_to_groq(model: str, messages: list[dict], context: dict, client, resul
     if model.startswith("openai/gpt-oss"):
         # Only the gpt-oss models accept this setting.
         request["reasoning_effort"] = LLM_REASONING_EFFORT
+    elif model.startswith("qwen/"):
+        # Qwen may think first; Groq then leaves the thinking out of the reply.
+        request["reasoning_format"] = "hidden"
     result = {**result, "_attempted": True, "_model": model}
     for attempt in range(1, CONNECT_ATTEMPTS + 1):
         try:

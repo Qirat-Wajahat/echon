@@ -77,6 +77,7 @@ def main():
 
     labels = [r["label"] for r in rows]
     results = {"n": len(rows), "by_audio_weight": {}}
+    deployed = (fusion.BASE_AUDIO_WEIGHT, fusion.BASE_TEXT_WEIGHT)
     for audio_weight in (0.0, 0.2, 0.4, 0.5, 0.6, 0.8, 1.0):
         fusion.BASE_AUDIO_WEIGHT, fusion.BASE_TEXT_WEIGHT = audio_weight, 1 - audio_weight
         predicted = [fusion.fuse_predictions(r["audio"], r["text"])["final_emotion"] for r in rows]
@@ -84,6 +85,8 @@ def main():
             "accuracy": round(float(accuracy_score(labels, predicted)), 3),
             "macro_f1": round(float(f1_score(labels, predicted, average="macro")), 3),
         }
+
+    fusion.BASE_AUDIO_WEIGHT, fusion.BASE_TEXT_WEIGHT = deployed
 
     audio_top = [max(r["audio"], key=r["audio"].get) for r in rows]
     text_top = [max(r["text"], key=r["text"].get) if r["text"] else None for r in rows]
@@ -95,6 +98,40 @@ def main():
         float(np.mean([text_top[i] == labels[i] for i in disagree])), 3)
     results["when_text_is_not_neutral_text_accuracy"] = round(float(np.mean(
         [text_top[i] == labels[i] for i in range(len(rows)) if text_top[i] not in (None, "neutral")])), 3)
+
+    # Which model the deployed fusion follows when the two disagree; with
+    # balanced confidence neither should dominate (see ml/fusion.py).
+    def follows(temperatures):
+        saved = (fusion.AUDIO_TEMPERATURE, fusion.TEXT_TEMPERATURE)
+        fusion.AUDIO_TEMPERATURE, fusion.TEXT_TEMPERATURE = temperatures
+        fused = [fusion.fuse_predictions(rows[i]["audio"], rows[i]["text"])["final_emotion"] for i in disagree]
+        everything = [fusion.fuse_predictions(r["audio"], r["text"])["final_emotion"] for r in rows]
+        fusion.AUDIO_TEMPERATURE, fusion.TEXT_TEMPERATURE = saved
+        return {
+            "accuracy": round(float(accuracy_score(labels, everything)), 3),
+            "macro_f1": round(float(f1_score(labels, everything, average="macro")), 3),
+            "when_disagreeing_follows_text": round(float(np.mean(
+                [f == text_top[i] for f, i in zip(fused, disagree)])), 3),
+            "when_disagreeing_follows_audio": round(float(np.mean(
+                [f == audio_top[i] for f, i in zip(fused, disagree)])), 3),
+        }
+    results["deployed_weights"] = {"audio": deployed[0], "text": deployed[1]}
+    # The previous fusion: a plain weighted average of the raw scores.
+    def plain(r):
+        audio, text = fusion._distribution(r["audio"]), fusion._distribution(r["text"])
+        mixed = {label: deployed[0] * audio[label] + deployed[1] * text[label] for label in fusion.SHARED_LABELS}
+        return max(mixed, key=mixed.get)
+    previous = [plain(r) for r in rows]
+    results["previous_plain_weighted_average"] = {
+        "accuracy": round(float(accuracy_score(labels, previous)), 3),
+        "macro_f1": round(float(f1_score(labels, previous, average="macro")), 3),
+        "when_disagreeing_follows_text": round(float(np.mean([previous[i] == text_top[i] for i in disagree])), 3),
+        "when_disagreeing_follows_audio": round(float(np.mean([previous[i] == audio_top[i] for i in disagree])), 3),
+    }
+    results["deployed_confidence_balanced"] = {
+        "temperatures": {"audio": fusion.AUDIO_TEMPERATURE, "text": fusion.TEXT_TEMPERATURE},
+        **follows((fusion.AUDIO_TEMPERATURE, fusion.TEXT_TEMPERATURE)),
+    }
 
     out = os.path.join(PROJECT_ROOT, "ml", "reports", "fusion_paired_eval.json")
     with open(out, "w", encoding="utf-8") as handle:

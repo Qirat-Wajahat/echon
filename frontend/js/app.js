@@ -27,7 +27,7 @@
   const STORAGE_KEY = "echora-chats";
   const THEME_KEY = "echora-theme";
   const SPOKEN_LANGUAGE_KEY = "echora-spoken-language";
-  const HISTORY_TURNS = 10;
+  const HISTORY_TURNS = 16;
   const EMOTIONS = ["angry", "disgust", "fearful", "happy", "neutral", "sad"];
 
   const $ = (selector, rootNode = document) => rootNode.querySelector(selector);

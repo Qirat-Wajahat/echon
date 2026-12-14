@@ -108,9 +108,23 @@ class FallbackModelTests(unittest.TestCase):
         client = httpx.Client(transport=httpx.MockTransport(handler))
         result = generate_reply(CONTEXT, PLAN, client=client)
         self.assertEqual(result["generation"]["fallback_reason"], "groq_http_401")
-        invalid = groq(reply="आज का दिन कैसा था?")  # wrong script: rejected, not retried elsewhere
+
+    def test_a_rejected_reply_moves_on_to_the_backup(self):
+        # A reply in the wrong script used to drop straight to the local
+        # template; the backup now gets the turn instead.
+        def handler(request):
+            model = json.loads(request.content)["model"]
+            content = "आज का दिन कैसा था?" if model == MAIN else "Boredom ka ilaaj: ek ghanta chai aur gappein?"
+            return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+        result = generate_reply(CONTEXT, PLAN, client=httpx.Client(transport=httpx.MockTransport(handler)))
+        self.assertEqual(result["generation"]["model"], BACKUP)
+        self.assertEqual(result["response"], "Boredom ka ilaaj: ek ghanta chai aur gappein?")
+
+    def test_every_model_rejected_falls_back_to_the_local_reply(self):
+        invalid = groq(reply="आज का दिन कैसा था?")
         result = generate_reply(CONTEXT, PLAN, client=invalid)
-        self.assertEqual(invalid.models, [MAIN])
+        self.assertEqual(invalid.models, [MAIN, BACKUP])
+        self.assertEqual(result["response"], PLAN["response"])
         self.assertEqual(result["generation"]["fallback_reason"], "groq_reply_failed_validation")
 
     def test_backup_reply_is_validated_like_the_main_one(self):

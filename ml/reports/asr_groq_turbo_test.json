@@ -1,0 +1,206 @@
+{
+ "split": "test",
+ "clips": {
+  "mixed": 32,
+  "urdu": 14,
+  "english": 12
+ },
+ "how": "Same clips and scoring as ml/scripts/eval_codeswitch_asr.py. Groq: language forced to the clip's category (en for English, ur with the code-switch prompt for mixed and Urdu), temperature 0. Latency is the Groq request round trip from this machine; local latency is CPU decode time on this machine.",
+ "groq_whisper_large_v3_turbo_selected": {
+  "english": {
+   "clips": 12,
+   "wer": 0.0,
+   "cer": 0.0,
+   "english_preserved": 1.0,
+   "urdu_preserved": null,
+   "script_correct_rate": 1.0,
+   "switch_recognition": null,
+   "missing_words": 0,
+   "extra_words": 0,
+   "duplicated_words": 0,
+   "withheld_rate": 0.0,
+   "mean_latency_s": 1.376
+  },
+  "mixed": {
+   "clips": 32,
+   "wer": 0.123,
+   "cer": 0.114,
+   "english_preserved": 0.622,
+   "urdu_preserved": 0.962,
+   "script_correct_rate": 0.719,
+   "switch_recognition": 0.658,
+   "missing_words": 4,
+   "extra_words": 1,
+   "duplicated_words": 0,
+   "withheld_rate": 0.0,
+   "mean_latency_s": 0.707
+  },
+  "urdu": {
+   "clips": 14,
+   "wer": 0.421,
+   "cer": 0.246,
+   "english_preserved": null,
+   "urdu_preserved": 0.628,
+   "script_correct_rate": 0.857,
+   "switch_recognition": null,
+   "missing_words": 21,
+   "extra_words": 16,
+   "duplicated_words": 0,
+   "withheld_rate": 0.0,
+   "mean_latency_s": 1.908
+  }
+ },
+ "local_whisper_small_S2_selected": {
+  "english": {
+   "clips": 12,
+   "wer": 1.069,
+   "cer": 0.949,
+   "english_preserved": 0.0,
+   "urdu_preserved": null,
+   "switch_recognition": null,
+   "script_correct_rate": 0.0,
+   "withheld_rate": 0.0,
+   "mean_latency_s": 7.602
+  },
+  "mixed": {
+   "clips": 32,
+   "wer": 0.24,
+   "cer": 0.218,
+   "english_preserved": 0.401,
+   "urdu_preserved": 0.892,
+   "switch_recognition": 0.333,
+   "script_correct_rate": 0.531,
+   "withheld_rate": 0.0,
+   "mean_latency_s": 2.914
+  },
+  "urdu": {
+   "clips": 14,
+   "wer": 0.543,
+   "cer": 0.3,
+   "english_preserved": null,
+   "urdu_preserved": 0.511,
+   "switch_recognition": null,
+   "script_correct_rate": 1.0,
+   "withheld_rate": 0.0,
+   "mean_latency_s": 3.373
+  }
+ },
+ "local_whisper_small_S0_auto": {
+  "english": {
+   "clips": 12,
+   "wer": 0.0,
+   "cer": 0.0,
+   "english_preserved": 1.0,
+   "urdu_preserved": null,
+   "switch_recognition": null,
+   "script_correct_rate": 1.0,
+   "withheld_rate": 0.0,
+   "mean_latency_s": 4.8
+  },
+  "mixed": {
+   "clips": 32,
+   "wer": 1.0,
+   "cer": 1.0,
+   "english_preserved": 0.0,
+   "urdu_preserved": 0.0,
+   "switch_recognition": 0.0,
+   "script_correct_rate": 0.0,
+   "withheld_rate": 1.0,
+   "mean_latency_s": 5.675
+  },
+  "urdu": {
+   "clips": 14,
+   "wer": 0.641,
+   "cer": 0.453,
+   "english_preserved": null,
+   "urdu_preserved": 0.417,
+   "switch_recognition": null,
+   "script_correct_rate": 0.786,
+   "withheld_rate": 0.214,
+   "mean_latency_s": 5.853
+  }
+ },
+ "local_whisper_medium_S2_selected": {
+  "english": {
+   "clips": 12,
+   "wer": 1.0,
+   "cer": 0.827,
+   "english_preserved": 0.0,
+   "urdu_preserved": null,
+   "switch_recognition": null,
+   "script_correct_rate": 0.0,
+   "withheld_rate": 0.0,
+   "mean_latency_s": 9.657
+  },
+  "mixed": {
+   "clips": 32,
+   "wer": 0.134,
+   "cer": 0.107,
+   "english_preserved": 0.682,
+   "urdu_preserved": 0.928,
+   "switch_recognition": 0.658,
+   "script_correct_rate": 0.812,
+   "withheld_rate": 0.0,
+   "mean_latency_s": 9.774
+  },
+  "urdu": {
+   "clips": 14,
+   "wer": 0.398,
+   "cer": 0.222,
+   "english_preserved": null,
+   "urdu_preserved": 0.636,
+   "switch_recognition": null,
+   "script_correct_rate": 1.0,
+   "withheld_rate": 0.0,
+   "mean_latency_s": 10.202
+  }
+ },
+ "groq_free_tier_limits_observed": {
+  "whisper-large-v3-turbo": {
+   "x-ratelimit-limit-requests": "100",
+   "note": "per day; requests refill gradually (one about every 14.4 minutes); short 429s with retry-after 6 s also seen when sending about one request every 4 s"
+  },
+  "whisper-large-v3": {
+   "x-ratelimit-limit-requests": "100",
+   "note": "per day; exhausted by an earlier run of this evaluation whose results were lost, so it has no scores here"
+  }
+ },
+ "not_measured": [
+  "whisper-large-v3 accuracy",
+  "Groq automatic language detection on mixed speech (Detect mode stays on local Whisper small)"
+ ],
+ "examples_mixed": [
+  {
+   "reference": "میں ابھی office سے گھر پہنچا ہوں۔",
+   "groq_turbo": "میں ابھی آفیس سے گھر پہنچا ہوں۔"
+  },
+  {
+   "reference": "میں ابھی office سے گھر پہنچا ہوں۔",
+   "groq_turbo": "میں ابھی آفیس سے گھر پہنچاؤں۔"
+  },
+  {
+   "reference": "آج university میں ہمارا quiz تھا۔",
+   "groq_turbo": "آج university میں ہمارا quiz تھا۔"
+  },
+  {
+   "reference": "آج university میں ہمارا quiz تھا۔",
+   "groq_turbo": "آج university میں ہمارا quiz تھا۔"
+  },
+  {
+   "reference": "اس نے مجھے message کیا لیکن میں نے reply نہیں کیا۔",
+   "groq_turbo": "اس نے مجھے message کیا لیکن میں نے reply نہیں کیا۔"
+  },
+  {
+   "reference": "اس نے مجھے message کیا لیکن میں نے reply نہیں کیا۔",
+   "groq_turbo": "اس نے مجھے message کیا لیکن میں نے reply نہیں کیا۔"
+  },
+  {
+   "reference": "میرا internet connection بہت slow ہے۔",
+   "groq_turbo": "میرا internet connection بہت سلو ہے۔"
+  },
+  {
+   "reference": "میرا internet connection بہت slow ہے۔",
+   "groq_turbo": "میرا internet connection بہت سلو ہے۔"
+  }
+ ]
+}

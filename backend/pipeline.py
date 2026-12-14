@@ -22,7 +22,8 @@ from ml.dialogue import detect_dialogue_act
 from ml.text_emotion import analyze_text, detect_response_intent, generate_response_plan
 from ml.fusion import fuse_predictions
 from ml.disagreement import interpret_disagreement
-from ml.llm_responder import build_llm_context, generate_reply
+from ml.llm_responder import build_llm_context, generate_reply, llm_status
+from ml import groq_asr
 
 print("Loading models... (this happens once, when the server starts)")
 
@@ -58,12 +59,18 @@ print("All models loaded. Ready.")
 # unsupported label) is never reinterpreted as Urdu and never triggers an
 # automatic Urdu re-decode; the transcript is withheld and flagged instead.
 SUPPORTED_SPEECH_LANGUAGES = {"en", "ur"}
+# What the user can say they spoke: English, Urdu, or Urdu mixed with English
+# ("mixed" is decoded as Urdu with the code-switch prompt).
+USER_SPOKEN_LANGUAGES = {"en", "ur", "mixed"}
 # Below this combined P(en) + P(ur), Whisper is not confident the speech is a
 # supported language, so the language is marked uncertain rather than guessed.
 MIN_SUPPORTED_LANGUAGE_PROBABILITY = 0.5
-# The code-switch decode for "Urdu / mixed" (ml/whisper_codeswitch.py). Set
+# The code-switch decode for "Urdu + English" (ml/whisper_codeswitch.py). Set
 # ECHON_CODESWITCH_PROMPT=0 to fall back to the plain forced-Urdu decode.
 CODE_SWITCH_ENABLED = os.getenv("ECHON_CODESWITCH_PROMPT", "1") != "0"
+# The on-device model (loaded above): always used for automatic detection,
+# and for a chosen language whenever Groq speech-to-text is off or unavailable.
+LOCAL_ASR_ENGINE = "local_whisper_small"
 # Whisper's own average log-probability below which a segment is flagged as
 # uncertain (Whisper's internal fallback threshold is -1.0).
 LOW_LOGPROB = -1.0
@@ -86,9 +93,9 @@ def has_devanagari(text):
 
 
 def normalize_spoken_language(value):
-    """User-declared spoken language: "en", "ur", or None for automatic."""
+    """User-declared spoken language: "en", "ur", "mixed", or None for automatic."""
     value = (value or "").strip().lower()
-    return value if value in SUPPORTED_SPEECH_LANGUAGES else None
+    return value if value in USER_SPOKEN_LANGUAGES else None
 
 
 def assess_speech_language(detected, all_probabilities=None):
@@ -112,27 +119,43 @@ def assess_speech_language(detected, all_probabilities=None):
 def transcribe_audio(file_path, return_stages=False, spoken_language=None):
     """Transcribe speech under ECHON's English/Urdu language policy.
 
-    spoken_language is "en" or "ur" when the user explicitly chose the
-    language they spoke, or None for automatic detection. A user choice is the
-    only way a decode language is forced, and its output is still rejected if
-    it contains Devanagari.
+    spoken_language is "en", "ur" (Urdu only) or "mixed" (Urdu with English
+    words) when the user explicitly chose the language they spoke, or None for
+    automatic detection. A user choice is the only way a decode language is
+    forced, and its output is still rejected if it contains Devanagari.
     """
     # Shared with ml/scripts/eval_codeswitch_asr.py so the evaluation measures
     # exactly what runs here (see ml/whisper_codeswitch.py for the reasons).
     options = dict(DECODE_OPTIONS)
-    audio = decode_audio(file_path, sampling_rate=16000)
     spoken_language = normalize_spoken_language(spoken_language)
+    # Which speech-to-text model produced the transcript, and why Groq was not
+    # used when it is configured (see ml/groq_asr.py).
+    asr = {"engine": LOCAL_ASR_ENGINE, "groq_unavailable": None}
 
     if spoken_language:
         # The user declared the language; Whisper is not asked to guess it.
-        if spoken_language == "ur" and CODE_SWITCH_ENABLED:
-            # "Urdu / mixed": Urdu decoding with a code-switched style prompt,
-            # so English words are more likely to stay in Latin script.
+        forced = "ur" if spoken_language == "mixed" else spoken_language
+        if spoken_language == "mixed" and CODE_SWITCH_ENABLED:
+            # "Urdu + English": Urdu decoding with a code-switched style prompt,
+            # so English words are more likely to stay in Latin script. "Urdu"
+            # alone is a plain Urdu decode.
             options["initial_prompt"] = CODE_SWITCH_PROMPT
-        segments, info = whisper_model.transcribe(audio, language=spoken_language, **options)
+        segments = None
+        if groq_asr.groq_asr_status()["enabled"]:
+            # Groq's larger Whisper is used only for a language the user chose;
+            # any failure or rate limit falls back to the local decode below.
+            try:
+                segments, info = groq_asr.transcribe(file_path, forced, options.get("initial_prompt"))
+                asr["engine"] = f"groq_{groq_asr.asr_model()}"
+            except groq_asr.GroqASRUnavailable as reason:
+                asr["groq_unavailable"] = str(reason)
+                print(f"[transcription] Groq speech-to-text unavailable ({reason}); using local Whisper small")
+        if segments is None:
+            audio = decode_audio(file_path, sampling_rate=16000)
+            segments, info = whisper_model.transcribe(audio, language=forced, **options)
         raw_detected_language = None
         decode_strategy = f"user_selected_{spoken_language}"
-        application_language = spoken_language
+        application_language = forced
         language_reason = "user_selected"
     else:
         # Whisper's multilingual automatic decoding. Passing a whole recording
@@ -140,6 +163,7 @@ def transcribe_audio(file_path, return_stages=False, spoken_language=None):
         # and can transliterate them as Urdu script. There is deliberately no
         # automatic Urdu re-decode when Whisper detects "hi" or another
         # unsupported language.
+        audio = decode_audio(file_path, sampling_rate=16000)
         segments, info = whisper_model.transcribe(audio, **options)
         raw_detected_language = info.language
         decode_strategy = "automatic"
@@ -200,6 +224,7 @@ def transcribe_audio(file_path, return_stages=False, spoken_language=None):
             selected_transcript,
             raw_detected_language,
             language_reason,
+            asr,
         )
     return transcript, application_language, language_probability
 
@@ -305,6 +330,7 @@ def transcribe_branch(file_path, available, spoken_language=None):
             selected_transcript,
             raw_detected_language,
             language_reason,
+            asr,
         ) = transcribe_audio(file_path, return_stages=True, spoken_language=spoken_language)
     else:
         transcript = ""
@@ -318,10 +344,11 @@ def transcribe_branch(file_path, available, spoken_language=None):
         selected_transcript = ""
         raw_detected_language = None
         language_reason = "audio_unavailable"
+        asr = {"engine": None, "groq_unavailable": None}
     # Unsupported or unconfirmed output is withheld from every transcript
     # field, so Devanagari is never returned or displayed as Urdu.
     withheld = language in {"uncertain", "unsupported"}
-    codeswitch = decode_strategy == "user_selected_ur" and CODE_SWITCH_ENABLED
+    codeswitch = decode_strategy == "user_selected_mixed" and CODE_SWITCH_ENABLED
     stages = {
         "raw_transcript": "" if withheld else raw_transcript,
         "selected_transcript": "" if withheld else selected_transcript,
@@ -337,6 +364,8 @@ def transcribe_branch(file_path, available, spoken_language=None):
         # segments Whisper itself was unsure about, so uncertain words are
         # reported instead of being presented as certain.
         "decode_path": CODE_SWITCH_STRATEGY if codeswitch else "standard",
+        "asr_engine": asr["engine"],
+        "asr_groq_unavailable": asr["groq_unavailable"],
         "uncertain_segments": [] if withheld else [
             index for index, segment in enumerate(segment_details)
             if (segment.get("avg_logprob") is not None and segment["avg_logprob"] < LOW_LOGPROB)
@@ -448,7 +477,7 @@ def analyze(file_path: str, history: list[dict] | None = None,
 
     `history` holds earlier chat turns, oldest first, as {"emotion", "response"}
     so the reply can react to how the conversation has been going.
-    `spoken_language` is the user's explicit choice ("en" or "ur"), or None.
+    `spoken_language` is the user's explicit choice ("en", "ur" or "mixed"), or None.
     """
     t_start = time.perf_counter()
 
@@ -544,6 +573,7 @@ def analyze(file_path: str, history: list[dict] | None = None,
         "spoken_language_selected": normalize_spoken_language(spoken_language),
         "whisper_segments": transcription_stages["segments"],
         "transcription_confidence": transcription_stages["confidence"],
+        "transcription_engine": transcription_stages.get("asr_engine"),
         "text_language": text_language,
         "audio_emotions": audio_results,
         "audio_top_emotion": audio_top,
@@ -659,24 +689,37 @@ def build_reply(text, text_analysis, audio_results, audio_quality, fusion, histo
     # text reading and the voice does not independently agree with it.
     audio_top = max(audio_results, key=audio_results.get) if audio_results else None
     text_led = fusion["final_emotion"] == text_analysis["top_emotion"] and audio_top != fusion["final_emotion"]
-    plan = generate_response_plan(
-        text,
-        fusion["final_emotion"],
-        text_analysis["response_language"],
-        history=history,
-        interpretation=interpretation,
-        fused_emotions=fusion["fused_emotions"],
-        dialogue=dialogue,
-        text_uncertain=bool(text_analysis.get("uncertain")),
-        emotion_support=text_analysis.get("emotion_support") if text_led else None,
-        # Unclear speech: ask the user to repeat instead of guessing.
-        transcript_uncertain=transcript_is_uncertain(text, transcription_stages),
-    )
+    # Unclear speech. Mixed Urdu-English speech is often partly misheard
+    # (English words written in Urdu letters), so when Groq is on it first
+    # tries to make sense of the words from the conversation, told that the
+    # transcript is unreliable. The fixed "please say that again" reply is the
+    # fallback when no model answers, or the only option with Groq off.
+    uncertain = transcript_is_uncertain(text, transcription_stages)
+    let_model_try = uncertain and llm_status()["enabled"]
+
+    def plan_reply(ask_to_repeat):
+        return generate_response_plan(
+            text,
+            fusion["final_emotion"],
+            text_analysis["response_language"],
+            history=history,
+            interpretation=interpretation,
+            fused_emotions=fusion["fused_emotions"],
+            dialogue=dialogue,
+            text_uncertain=bool(text_analysis.get("uncertain")),
+            emotion_support=text_analysis.get("emotion_support") if text_led else None,
+            transcript_uncertain=ask_to_repeat,
+        )
+
+    plan = plan_reply(uncertain and not let_model_try)
     context = build_llm_context(
         text, text_analysis, audio_results, audio_quality, fusion, interpretation,
         detect_response_intent(text), plan, transcription=transcription_stages, dialogue=dialogue,
         history=history)
     reply = generate_reply(context, plan, history)
+    if let_model_try and reply["source"] != "llm":
+        clarify = plan_reply(True)
+        reply = {**reply, "response": clarify["response"], "strategy": clarify["strategy"]}
     # The emotion the reply acted on; the frontend keeps it in the history.
     reply = {**reply, "reply_emotion": plan.get("reply_emotion", fusion["final_emotion"])}
     return reply, interpretation

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 
@@ -59,8 +59,11 @@
     </header>
 
     <div class="hero">
-      <h1 class="hero-title display" id="heroTitle">Understand the voice<br>behind the words.</h1>
-      <p class="hero-sub" id="heroSub">Talk in English, Urdu, or both. ECHON listens to what you say — and how you say it.</p>
+      <h1 class="hero-title display" id="heroTitle">
+        <span class="hero-line">Understand the <em class="hero-accent">voice</em></span>
+        <span class="hero-line">behind the words.</span>
+      </h1>
+      <p class="hero-sub" id="heroSub">Talk in English, Urdu, or both. ECHON listens to what you say and how you say it.</p>
 
       <div class="recorder recorder-hero" id="homeRecorder" data-state="idle">
         <div class="mic-stage">
@@ -76,15 +79,16 @@
         <p class="recorder-status" data-recorder-status role="status" aria-live="polite">Tap to speak</p>
       </div>
 
-      <div class="lang-picker" role="radiogroup" aria-label="Spoken language">
+      <!-- Spoken-language choice: a vertical rail on the right (a row on small screens). -->
+      <div class="lang-picker" role="radiogroup" aria-labelledby="langLabel">
         <span class="lang-picker-label" id="langLabel">I'll speak</span>
         <div class="segmented" data-lang-group aria-labelledby="langLabel">
-          <button type="button" role="radio" data-lang="auto">Detect</button>
-          <button type="button" role="radio" data-lang="en">English</button>
-          <button type="button" role="radio" data-lang="ur">Urdu / mixed</button>
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" data-lang="auto"><span class="seg-dot" aria-hidden="true"></span>Detect</button>
+          <button type="button" role="radio" data-lang="en"><span class="seg-dot" aria-hidden="true"></span>English</button>
+          <button type="button" role="radio" data-lang="ur"><span class="seg-dot" aria-hidden="true"></span>Urdu / mixed</button>
         </div>
       </div>
-
       <div class="hero-links">
         <button class="ghost-btn" id="startTextChatBtn" type="button">
           <svg aria-hidden="true"><use href="#i-type"/></svg>Type instead
@@ -234,6 +238,6 @@
 <script src="js/config.js?v=4"></script>
 <script src="js/recorder.js?v=4"></script>
 <script src="js/bidi.js?v=5"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

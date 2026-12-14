@@ -142,15 +142,32 @@ The `path` field tells the two apart:
 - `llm` with `provider_outcome: success` means Groq wrote the reply.
 - `planner` with a `fallback_reason` means the reply was local. Possible reasons include `groq_disabled`, `groq_rate_limited`, `groq_reply_failed_validation` and `never_sent_<strategy>`.
 
+### Backup Groq models
+
+Groq lists its free-tier limits model by model. For example, `openai/gpt-oss-120b` and `openai/gpt-oss-20b` each show 10 requests a minute and 100 a day; your account's limits page shows the exact values. The optional setting `ECHON_LLM_FALLBACK_MODELS` names backup models, comma-separated. It is off by default.
+
+When a model answers 429:
+- Only that model is paused, for Groq's `retry-after` period, and the same message is sent to the next model straight away.
+- While the main model is paused, each turn goes directly to the backup.
+- When every model is paused, ECHON uses the local planner reply, as before.
+
+Other failures (bad key, timeouts, a reply in the wrong script) never switch models. Backup replies go through the same checks, and safety and "please repeat" replies are still never sent to Groq.
+
+`response_generation.model` reports the model that wrote the reply, or `null` for a local reply. A backup model there means the main one was rate-limited.
+
+`reasoning_effort` is sent only to `openai/gpt-oss-*` models, because other models reject it.
+
+To turn it on in Azure, add the environment variable `ECHON_LLM_FALLBACK_MODELS=openai/gpt-oss-20b` to the container app; no new secret is needed. Locally, add the same line to `.env`.
+
 ## 5. Tests
 
 | | Baseline (`e6606d3`) | Now |
 |---|---|---|
-| Full suite (`pytest tests`) | 285 passed, 0 failed | **319 passed, 0 failed** in the current local checkout |
+| Full suite (`pytest tests`) | 285 passed, 0 failed | **328 passed, 0 failed** in the current local checkout |
 | Subtests | 35 | 71 in the current local checkout |
 | Node renderer tests | — | 10 / 10 |
 
-The current full-suite verification was run locally with `venv\Scripts\python.exe -m pytest tests -q`; it reported 319 passed, 5 dependency deprecation warnings, and 71 subtests passed. The baseline count is the result recorded for the earlier `e6606d3` snapshot. Neither result is a browser-layout test or a production `/chat` check.
+The current full-suite verification was run locally with `venv\Scripts\python.exe -m pytest tests -q`; it reported 328 passed, 5 dependency deprecation warnings, and 71 subtests passed (319 before the backup-model tests were added). The baseline count is the result recorded for the earlier `e6606d3` snapshot. Neither result is a browser-layout test or a production `/chat` check.
 
 All 285 original tests pass unchanged; none were removed or weakened. While wiring the planner, 6 of them failed: agreement, disagreement, own-plan, contradicted-emotion and acknowledgment turns were being caught by casual chat. That was fixed by moving the casual-chat step later in the planner, not by editing the tests.
 

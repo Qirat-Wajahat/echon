@@ -126,8 +126,13 @@ class GroqRequestTests(GroqTestCase):
         client = groq_client()
         generate_reply(context_data, PLAN, client=client)
         messages = json.loads(client.requests[0].content)["messages"]
-        self.assertEqual(messages[-1], {"role": "user", "content": transcript})
+        # The user's turn is followed only by the reply-language reminder.
+        self.assertEqual(messages[-2], {"role": "user", "content": transcript})
+        self.assertEqual(messages[-1]["role"], "system")
+        self.assertTrue(messages[-1]["content"].startswith("Reply language for this message:"))
+        self.assertNotIn(transcript, messages[-1]["content"])
         self.assertNotRegex(messages[0]["content"], r"[\u0900-\u097f]")
+        self.assertNotRegex(messages[-1]["content"], r"[\u0900-\u097f]")
 
     def test_groq_is_called_with_history_and_emotion_context(self):
         client = groq_client()
@@ -145,7 +150,9 @@ class GroqRequestTests(GroqTestCase):
         self.assertEqual(body["model"], "openai/gpt-oss-120b")
         self.assertEqual(body["reasoning_effort"], "low")
         roles = [m["role"] for m in body["messages"]]
-        self.assertEqual(roles, ["system", "user", "assistant", "user"])
+        self.assertEqual(roles, ["system", "user", "assistant", "user", "system"])
+        self.assertEqual(body["messages"][-1]["content"],
+                         "Reply language for this message: " + llm_responder.LANGUAGE_GUIDE["code_switched"])
         system = body["messages"][0]["content"]
         for field in ('"text_emotion": "sad"', '"audio_emotion": "sad"', '"audio_confidence": 0.55',
                       '"fused_emotion": "sad"', '"should_mention": true',
@@ -153,7 +160,7 @@ class GroqRequestTests(GroqTestCase):
                       '"reply_language": "code_switched"', '"response_strategy": "reflect_explore"'):
             self.assertIn(field, system)
         self.assertEqual(body["messages"][1]["content"], "آج بہت کام تھا")
-        self.assertEqual(body["messages"][-1]["content"], "میں ٹھیک ہوں، but today was hectic.")
+        self.assertEqual(body["messages"][-2]["content"], "میں ٹھیک ہوں، but today was hectic.")
         # The user's words stay in user turns, never inside the system message.
         self.assertNotIn("bhot hectic", system.split("JSON):")[0])
 

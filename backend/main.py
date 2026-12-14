@@ -48,8 +48,8 @@ ALLOWED_CONTENT_TYPES = {
     "audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/ogg", "audio/opus",
 }
 ALLOWED_SUFFIXES = {".webm", ".wav", ".mp3", ".mp4", ".m4a", ".ogg", ".opus"}
-MAX_HISTORY_TURNS = 10
-MAX_HISTORY_BYTES = 40_000
+MAX_HISTORY_TURNS = 16
+MAX_HISTORY_BYTES = 64_000
 MAX_HISTORY_RESPONSE_CHARS = 500
 MAX_HISTORY_TEXT_CHARS = 1000
 HISTORY_STRATEGY_RE = re.compile(r"^[a-z_]{1,40}$")

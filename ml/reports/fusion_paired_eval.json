@@ -2,36 +2,56 @@
   "n": 3000,
   "by_audio_weight": {
     "0.0": {
-      "accuracy": 0.226,
-      "macro_f1": 0.178
+      "accuracy": 0.229,
+      "macro_f1": 0.177
     },
     "0.2": {
-      "accuracy": 0.237,
-      "macro_f1": 0.189
+      "accuracy": 0.268,
+      "macro_f1": 0.212
     },
     "0.4": {
-      "accuracy": 0.261,
-      "macro_f1": 0.21
+      "accuracy": 0.308,
+      "macro_f1": 0.246
     },
     "0.5": {
-      "accuracy": 0.277,
-      "macro_f1": 0.223
+      "accuracy": 0.318,
+      "macro_f1": 0.258
     },
     "0.6": {
-      "accuracy": 0.297,
-      "macro_f1": 0.24
+      "accuracy": 0.329,
+      "macro_f1": 0.283
     },
     "0.8": {
-      "accuracy": 0.33,
-      "macro_f1": 0.283
+      "accuracy": 0.32,
+      "macro_f1": 0.3
     },
     "1.0": {
       "accuracy": 0.304,
       "macro_f1": 0.296
     }
   },
-  "disagreement_rate": 0.818,
-  "when_disagreeing_audio_correct": 0.282,
-  "when_disagreeing_text_correct": 0.185,
-  "when_text_is_not_neutral_text_accuracy": 0.309
+  "disagreement_rate": 0.815,
+  "when_disagreeing_audio_correct": 0.279,
+  "when_disagreeing_text_correct": 0.187,
+  "when_text_is_not_neutral_text_accuracy": 0.325,
+  "deployed_weights": {
+    "audio": 0.6,
+    "text": 0.4
+  },
+  "previous_plain_weighted_average": {
+    "accuracy": 0.3,
+    "macro_f1": 0.238,
+    "when_disagreeing_follows_text": 0.796,
+    "when_disagreeing_follows_audio": 0.165
+  },
+  "deployed_confidence_balanced": {
+    "temperatures": {
+      "audio": 0.6,
+      "text": 2.0
+    },
+    "accuracy": 0.329,
+    "macro_f1": 0.283,
+    "when_disagreeing_follows_text": 0.517,
+    "when_disagreeing_follows_audio": 0.483
+  }
 }

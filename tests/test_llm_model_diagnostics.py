@@ -194,13 +194,24 @@ class ModelSwitchingTests(DiagnosticsTestCase):
         self.assertEqual(main["sent_to_groq"], 2)
 
     def test_8_validation_still_applies_and_is_counted_as_rejected(self):
-        groq = FakeGroq(**{MAIN: "junk"})
+        groq = FakeGroq(**{MAIN: "junk", BACKUP: "junk"})
         result = self.reply(groq)
         self.assertEqual(result["response"], PLAN["response"])
-        self.assertEqual(groq.sent, [MAIN])  # a rejected reply never switches models
+        self.assertEqual(groq.sent, [MAIN, BACKUP])  # a rejected reply moves on, then local
         snap = self.status()
         self.assertEqual(self.model(snap, MAIN)["app_observed"]["today_utc"]["rejected"], 1)
+        self.assertEqual(self.model(snap, BACKUP)["app_observed"]["today_utc"]["rejected"], 1)
         self.assertEqual(snap["fallback_reason"], "Groq's reply failed ECHON's checks")
+
+    def test_8b_backup_answers_when_the_primary_reply_is_rejected(self):
+        groq = FakeGroq(**{MAIN: "junk"})
+        result = self.reply(groq)
+        self.assertEqual(groq.sent, [MAIN, BACKUP])
+        self.assertEqual(result["generation"]["model"], BACKUP)
+        snap = self.status()
+        self.assertEqual(snap["active_model"], BACKUP)
+        self.assertEqual(snap["fallback_reason"], f"{MAIN}'s reply failed ECHON's checks")
+        self.assertEqual(self.model(snap, MAIN)["app_observed"]["today_utc"]["rejected"], 1)
 
     def test_replies_that_never_go_to_groq_do_not_count_as_a_switch(self):
         groq = FakeGroq()

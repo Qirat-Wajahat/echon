@@ -64,7 +64,7 @@ def test_failed_conversion_returns_safe_error_and_cleans_files(monkeypatch, tmp_
 
 
 def test_history_keeps_latest_valid_turns():
-    raw = json.dumps([{"emotion": "sad", "response": "x" * 900}] * 15)
+    raw = json.dumps([{"emotion": "sad", "response": "x" * 900}] * (main.MAX_HISTORY_TURNS + 5))
     history = main.parse_history(raw)
     assert len(history) == main.MAX_HISTORY_TURNS
     assert len(history[-1]["response"]) == main.MAX_HISTORY_RESPONSE_CHARS
@@ -75,7 +75,7 @@ def test_history_keeps_latest_valid_turns():
     json.dumps({"emotion": "sad"}),
     json.dumps([{"emotion": "furious"}]),
     json.dumps([{"emotion": "sad", "response": 3}]),
-    json.dumps([{"emotion": "sad", "response": "x" * 50_000}]),
+    json.dumps([{"emotion": "sad", "response": "x" * (main.MAX_HISTORY_BYTES + 1)}]),
 ])
 def test_history_rejects_malformed_input(raw):
     with pytest.raises(ValueError, match="invalid_history"):

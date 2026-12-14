@@ -398,6 +398,10 @@ def print_fusion_diagnostic(diagnostic):
     print(
         f"Text: raw {percent(raw_text)}, normalized {percent(normalized_text)}"
     )
+    if diagnostic.get("balanced"):
+        temperatures = diagnostic.get("temperatures") or {}
+        print(f"Confidence balancing: audio T={temperatures.get('audio')}, "
+              f"text T={temperatures.get('text')} (contributions use the balanced scores)")
 
     print("\n[CONTRIBUTIONS AND FUSED SCORES]")
     print("Emotion | Audio | Text | Audio Contribution | Text Contribution | Fused")

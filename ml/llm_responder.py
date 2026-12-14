@@ -14,8 +14,11 @@ openai/gpt-oss-120b: 30 requests/min, 1,000 requests/day, 8,000 tokens/min,
 200,000 tokens/day, per Groq's rate-limits page in Nov 2026; the account's
 console shows the exact current values). A reply uses roughly 2-3k tokens, so
 expect on the order of 70-100 LLM replies a day. When Groq answers 429, ECHON
-stops calling it for the `retry-after` period and uses local replies; it never
-retries in a loop and never switches to a paid service.
+stops calling that model for the `retry-after` period; it never retries the same
+model in a loop and never switches to a paid service. Groq lists its limits
+model by model, so optional backup models (ECHON_LLM_FALLBACK_MODELS) can answer
+while the main model is paused; when every model is paused, ECHON uses its local
+replies.
 
 Enable with ECHON_LLM_ENABLED=1 and GROQ_API_KEY (in the git-ignored .env or
 the environment). Turning it on sends the transcript and recent conversation
@@ -25,6 +28,9 @@ Settings (environment variables)
   ECHON_LLM_ENABLED            "1" to enable (default off)
   GROQ_API_KEY                 your Groq API key
   ECHON_LLM_MODEL              default openai/gpt-oss-120b
+  ECHON_LLM_FALLBACK_MODELS    optional backup Groq models, comma-separated, tried in
+                               order when the models before them are rate-limited
+                               (e.g. openai/gpt-oss-20b); default none
   ECHON_LLM_REASONING_EFFORT   low | medium | high (gpt-oss), default low
   ECHON_LLM_TIMEOUT            seconds, default 20
 """
@@ -65,8 +71,10 @@ NEVER_LLM = {"crisis", "empty", "unsupported_language", "uncertain_language", "m
 DEFAULT_RATE_LIMIT_PAUSE_SECONDS = 60
 MAX_RATE_LIMIT_PAUSE_SECONDS = 3600
 
-# Monotonic time until which Groq is not called after a 429.
+# Monotonic time until which the main model is not called after a 429, and the
+# same for each backup model (by model id). Each model has its own Groq quota.
 _paused_until = 0.0
+_backup_paused_until: dict[str, float] = {}
 
 LANGUAGE_GUIDE = {
     "english": "English.",
@@ -144,8 +152,21 @@ def _http_client():
     return _shared_client
 
 
-def _paused_seconds() -> int:
-    return max(0, int(_paused_until - time.monotonic()))
+def _paused_seconds(model: str | None = None) -> int:
+    """Seconds left on the rate-limit pause of `model` (default: the main model)."""
+    until = _paused_until if model in (None, LLM_MODEL) else _backup_paused_until.get(model, 0.0)
+    return max(0, int(until - time.monotonic()))
+
+
+def fallback_models() -> list[str]:
+    """Backup Groq models from ECHON_LLM_FALLBACK_MODELS, in order, without the
+    main model or repeats."""
+    models = []
+    for model in os.getenv("ECHON_LLM_FALLBACK_MODELS", "").split(","):
+        model = model.strip()
+        if model and model != LLM_MODEL and model not in models:
+            models.append(model)
+    return models
 
 
 def llm_status() -> dict:
@@ -160,8 +181,12 @@ def llm_status() -> dict:
         return {"enabled": False, "model": LLM_MODEL,
                 "reason": "no Groq credentials: set GROQ_API_KEY in .env or the environment"}
     reason = f"Groq model {LLM_MODEL}, reasoning effort {LLM_REASONING_EFFORT}"
-    if _paused_seconds():
-        reason += f"; paused {_paused_seconds()} s after a free-tier rate limit"
+    backups = fallback_models()
+    if backups:
+        reason += f"; backup models {', '.join(backups)}"
+    for model in [LLM_MODEL] + backups:
+        if _paused_seconds(model):
+            reason += f"; {model} paused {_paused_seconds(model)} s after a free-tier rate limit"
     return {"enabled": True, "model": LLM_MODEL, "reason": reason}
 
 
@@ -318,14 +343,17 @@ def validate_reply(reply: str, reply_language: str) -> bool:
     return scripts["urdu"] > 0 and scripts["latin"] > 0
 
 
-def _pause_for_rate_limit(retry_after: str | None) -> int:
+def _pause_for_rate_limit(retry_after: str | None, model: str | None = None) -> int:
     global _paused_until
     try:
         seconds = float(retry_after) if retry_after else DEFAULT_RATE_LIMIT_PAUSE_SECONDS
     except ValueError:
         seconds = DEFAULT_RATE_LIMIT_PAUSE_SECONDS
     seconds = int(min(max(seconds, 1), MAX_RATE_LIMIT_PAUSE_SECONDS))
-    _paused_until = time.monotonic() + seconds
+    if model in (None, LLM_MODEL):
+        _paused_until = time.monotonic() + seconds
+    else:
+        _backup_paused_until[model] = time.monotonic() + seconds
     return seconds
 
 
@@ -345,7 +373,9 @@ def generate_reply(context: dict, plan: dict, history: list[dict] | None = None,
     `generation` describes how the reply was produced, for logs and the API's
     response_generation field: path ("llm" or "planner"), llm_enabled,
     llm_attempted, provider_outcome, validation, fallback_reason, intent,
-    strategy, latency_ms. It never contains secrets or message text.
+    strategy, latency_ms, and model (the Groq model that wrote the reply, None
+    for a local reply; a backup model here means the main one was
+    rate-limited). It never contains secrets or message text.
     `client` is an httpx.Client (tests pass one with a mock transport). `usage`
     holds Groq's prompt/completion token counts when it answered (completion
     includes reasoning tokens), for tracking free-tier use.
@@ -354,6 +384,7 @@ def generate_reply(context: dict, plan: dict, history: list[dict] | None = None,
     result = _generate_reply(context, plan, history, client)
     error = result.get("llm_error")
     attempted = bool(result.pop("_attempted", False))
+    model = result.pop("_model", None)
     if result["source"] == "llm":
         outcome, validation, fallback = "success", "passed", None
     elif not attempted:
@@ -374,12 +405,13 @@ def generate_reply(context: dict, plan: dict, history: list[dict] | None = None,
         "intent": context.get("intent"),
         "strategy": plan["strategy"],
         "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+        "model": model if result["source"] == "llm" else None,
     }
     logger.info(
         "reply_generation path=%s llm_enabled=%s llm_attempted=%s provider_outcome=%s validation=%s "
-        "fallback_reason=%s intent=%s strategy=%s latency_ms=%.1f",
+        "fallback_reason=%s intent=%s strategy=%s latency_ms=%.1f model=%s",
         generation["path"], generation["llm_enabled"], attempted, outcome, validation, fallback,
-        generation["intent"], generation["strategy"], generation["latency_ms"])
+        generation["intent"], generation["strategy"], generation["latency_ms"], generation["model"])
     return {**result, "generation": generation}
 
 
@@ -397,20 +429,41 @@ def _generate_reply(context: dict, plan: dict, history: list[dict] | None = None
     if not status["enabled"]:
         logger.info("Local fallback activated: Groq disabled (%s)", status["reason"])
         return {**result, "llm_error": status["reason"]}
-    if _paused_seconds():
+
+    client = client or _http_client()
+    messages = _messages(context, history)
+    outcome = None
+    # The main model first, then each backup. Only a rate limit moves on to the
+    # next model: any other failure falls back to the local reply as before.
+    for model in [LLM_MODEL] + fallback_models():
+        if _paused_seconds(model):
+            logger.info("Groq model %s skipped: rate-limit pause is active", model)
+            continue
+        if outcome is not None:
+            logger.info("Trying backup Groq model %s after a rate limit", model)
+        outcome = _ask_groq(model, messages, context, client, result)
+        if outcome.get("llm_error") != "rate_limited":
+            return outcome
+    if outcome is None:
         logger.info("Local fallback activated: Groq rate-limit pause is active")
         return {**result, "llm_error": "rate_limited_paused"}
+    return outcome
 
+
+def _ask_groq(model: str, messages: list[dict], context: dict, client, result: dict) -> dict:
+    """One request to one Groq model; the reply or why it failed, in the
+    shape _generate_reply returns."""
     import httpx
-    client = client or _http_client()
-    logger.info("Groq request started: model=%s, api_key_detected=true", LLM_MODEL)
+    logger.info("Groq request started: model=%s, api_key_detected=true", model)
     request = {
-        "model": LLM_MODEL,
-        "messages": _messages(context, history),
+        "model": model,
+        "messages": messages,
         "max_completion_tokens": MAX_COMPLETION_TOKENS,
-        "reasoning_effort": LLM_REASONING_EFFORT,
     }
-    result["_attempted"] = True
+    if model.startswith("openai/gpt-oss"):
+        # Only the gpt-oss models accept this setting.
+        request["reasoning_effort"] = LLM_REASONING_EFFORT
+    result = {**result, "_attempted": True, "_model": model}
     for attempt in range(1, CONNECT_ATTEMPTS + 1):
         try:
             response = client.post(
@@ -433,9 +486,9 @@ def _generate_reply(context: dict, plan: dict, history: list[dict] | None = None
         return {**result, "llm_error": type(last_error).__name__}
 
     if response.status_code == 429:
-        seconds = _pause_for_rate_limit(response.headers.get("retry-after"))
-        logger.warning("Groq free-tier rate limit reached; local fallback activated for %d s",
-                       seconds)
+        seconds = _pause_for_rate_limit(response.headers.get("retry-after"), model)
+        logger.warning("Groq free-tier rate limit reached for %s; model paused for %d s",
+                       model, seconds)
         return {**result, "llm_error": "rate_limited"}
     if response.status_code != 200:
         logger.warning("Groq request rejected: HTTP %d; local fallback activated",

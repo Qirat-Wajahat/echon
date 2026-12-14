@@ -24,7 +24,7 @@ INTERPRETATION = {"disagreement_detected": False, "should_mention": False, "reli
 FUSION = {"final_emotion": "sad", "fused_emotions": {"sad": 0.6, "neutral": 0.4}}
 PLAN = {"response": "Being stuck with nothing to do gets boring fast.", "strategy": "boredom"}
 GENERATION_KEYS = {"path", "llm_enabled", "llm_attempted", "provider_outcome", "validation",
-                   "fallback_reason", "intent", "strategy", "latency_ms"}
+                   "fallback_reason", "intent", "strategy", "latency_ms", "model"}
 
 
 def context(message="No I'm just bored", history=None):
@@ -46,7 +46,8 @@ def client(reply="Want to just chat for a bit?", status=200, headers=None):
 
 class GenerationTests(unittest.TestCase):
     def setUp(self):
-        self._saved = {k: os.environ.pop(k, None) for k in ("ECHON_LLM_ENABLED", "GROQ_API_KEY")}
+        self._saved = {k: os.environ.pop(k, None)
+                       for k in ("ECHON_LLM_ENABLED", "GROQ_API_KEY", "ECHON_LLM_FALLBACK_MODELS")}
         os.environ["ECHON_LLM_ENABLED"] = "1"
         os.environ["GROQ_API_KEY"] = FAKE_KEY
         llm_responder._paused_until = 0.0
@@ -66,6 +67,7 @@ class GenerationTests(unittest.TestCase):
         self.assertEqual((generation["path"], generation["provider_outcome"], generation["validation"]),
                          ("llm", "success", "passed"))
         self.assertIsNone(generation["fallback_reason"])
+        self.assertEqual(generation["model"], "openai/gpt-oss-120b")
         self.assertEqual(generation["intent"], "boredom")
         joined = "\n".join(logs.output)
         self.assertIn("reply_generation path=llm", joined)

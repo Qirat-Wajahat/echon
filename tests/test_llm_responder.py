@@ -55,7 +55,8 @@ def groq_client(reply=MIXED_REPLY, status=200, headers=None, body=None, error=No
 
 class GroqTestCase(unittest.TestCase):
     def setUp(self):
-        self._saved = {k: os.environ.pop(k, None) for k in ("ECHON_LLM_ENABLED", "GROQ_API_KEY")}
+        self._saved = {k: os.environ.pop(k, None)
+                       for k in ("ECHON_LLM_ENABLED", "GROQ_API_KEY", "ECHON_LLM_FALLBACK_MODELS")}
         os.environ["ECHON_LLM_ENABLED"] = "1"
         os.environ["GROQ_API_KEY"] = FAKE_KEY
         llm_responder._paused_until = 0.0

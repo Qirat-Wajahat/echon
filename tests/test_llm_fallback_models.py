@@ -123,6 +123,28 @@ class FallbackModelTests(unittest.TestCase):
         self.assertEqual(result["response"], PLAN["response"])
         self.assertEqual(result["generation"]["fallback_reason"], "groq_reply_failed_validation")
 
+    def test_degenerate_backup_output_falls_back_to_the_local_reply(self):
+        # Seen in production from openai/gpt-oss-20b: a good sentence followed
+        # by junk lines. Its script is valid, so only the degenerate check stops it.
+        junk = ("Oh! Boring din, yaar. Kuch naya karne ka plan hai?\n\nSure! 8?\n\n\n\nWeird?\n\n"
+                "We want?\u2026...?..?.. *...\u2026..... \n\n..??..??..?.. \n\n\u2014 ?? ..?????...???...")
+        client = groq(limited={MAIN}, reply=junk)
+        result = generate_reply(CONTEXT, PLAN, client=client)
+        self.assertEqual(result["response"], PLAN["response"])
+        self.assertEqual(result["generation"]["fallback_reason"], "groq_reply_failed_validation")
+
+    def test_ordinary_replies_are_not_degenerate(self):
+        for reply in ("Why don't scientists trust atoms?  \nBecause they make up everything! \U0001F604",
+                      "ہاں، واقعی خوشگوار دن ہے۔ باہر نکلنے کا خیال کیا ہے؟",
+                      "یہ واقعی heavy لگ رہا ہے۔ How are you feeling now?",
+                      "Hmm... that's a tough one. What do you think?", "Wow!!! That's amazing news!",
+                      "It's 3:30 now, so maybe a 20-min nap?"):
+            with self.subTest(reply=reply):
+                self.assertFalse(llm_responder.looks_degenerate(reply))
+        for reply in ("..??..??..?..", "?!?!?! ??", "a\nb\nc\nd\ne", "12345 678 !!", ""):
+            with self.subTest(reply=reply):
+                self.assertTrue(llm_responder.looks_degenerate(reply))
+
     def test_reasoning_effort_is_sent_only_to_gpt_oss_models(self):
         os.environ["ECHON_LLM_FALLBACK_MODELS"] = "llama-3.1-8b-instant"
         bodies = []

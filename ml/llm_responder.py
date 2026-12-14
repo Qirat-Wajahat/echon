@@ -322,12 +322,34 @@ def tidy_reply(reply: str) -> str:
     return _RUN_ON.sub(r"\1 \2", reply)
 
 
+_PUNCTUATION_RUN = re.compile(r"[^\w\s]{5,}")
+MAX_REPLY_LINES = 4
+MIN_LETTER_SHARE = 0.6
+
+
+def looks_degenerate(reply: str) -> bool:
+    """True for output that is not a chat reply, whatever its script: a long
+    run of punctuation ("..??..??"), many lines (ECHON replies are one or
+    two short sentences), or mostly symbols rather than letters. Seen once
+    from a smaller model, which followed a good reply with junk lines."""
+    compact = re.sub(r"\s+", "", reply)
+    if not compact or _PUNCTUATION_RUN.search(compact.replace("...", "").replace("\u2026", "")):
+        return True
+    if sum(1 for line in reply.splitlines() if line.strip()) > MAX_REPLY_LINES:
+        return True
+    letters = sum(1 for char in compact if char.isalpha())
+    return letters / len(compact) < MIN_LETTER_SHARE
+
+
 def validate_reply(reply: str, reply_language: str) -> bool:
     """Accept only a reply in the requested supported language and script.
 
-    Devanagari is never a valid reply, whatever the requested language.
+    Devanagari is never a valid reply, whatever the requested language, and
+    degenerate output (see looks_degenerate) is never accepted.
     """
     if not reply or not reply.strip() or len(reply) > MAX_REPLY_CHARS:
+        return False
+    if looks_degenerate(reply):
         return False
     if reply_language not in LANGUAGE_GUIDE:
         return False

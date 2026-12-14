@@ -157,17 +157,26 @@ Other failures (bad key, timeouts, a reply in the wrong script) never switch mod
 
 `reasoning_effort` is sent only to `openai/gpt-oss-*` models, because other models reject it.
 
+**First live use (2026-12-14).** Right after the rollout, the main model hit its Groq limit after two replies, and `openai/gpt-oss-20b` answered the next ones with `path: llm` and `model: openai/gpt-oss-20b`. One of those backup replies was a good Roman Urdu sentence followed by junk lines ("Sure! 8? Weird? …??..??"). It passed, because the checks only looked at the script.
+
+Replies from any model are now rejected when they contain:
+- a run of 5 or more punctuation marks,
+- more than 4 non-empty lines, or
+- fewer than 60% letters.
+
+A rejected reply falls back to the local reply (`fallback_reason: groq_reply_failed_validation`).
+
 To turn it on in Azure, add the environment variable `ECHON_LLM_FALLBACK_MODELS=openai/gpt-oss-20b` to the container app; no new secret is needed. Locally, add the same line to `.env`.
 
 ## 5. Tests
 
 | | Baseline (`e6606d3`) | Now |
 |---|---|---|
-| Full suite (`pytest tests`) | 285 passed, 0 failed | **328 passed, 0 failed** in the current local checkout |
+| Full suite (`pytest tests`) | 285 passed, 0 failed | **330 passed, 0 failed** in the current local checkout |
 | Subtests | 35 | 71 in the current local checkout |
 | Node renderer tests | — | 10 / 10 |
 
-The current full-suite verification was run locally with `venv\Scripts\python.exe -m pytest tests -q`; it reported 328 passed, 5 dependency deprecation warnings, and 71 subtests passed (319 before the backup-model tests were added). The baseline count is the result recorded for the earlier `e6606d3` snapshot. Neither result is a browser-layout test or a production `/chat` check.
+The current full-suite verification was run locally with `venv\Scripts\python.exe -m pytest tests -q`; it reported 330 passed, 5 dependency deprecation warnings, and 82 subtests passed (319 before the backup-model tests were added). The baseline count is the result recorded for the earlier `e6606d3` snapshot. Neither result is a browser-layout test or a production `/chat` check.
 
 All 285 original tests pass unchanged; none were removed or weakened. While wiring the planner, 6 of them failed: agreement, disagreement, own-plan, contradicted-emotion and acknowledgment turns were being caught by casual chat. That was fixed by moving the casual-chat step later in the planner, not by editing the tests.
 

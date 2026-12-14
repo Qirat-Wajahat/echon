@@ -1,8 +1,8 @@
 # ECHON: conversational quality and mixed English–Urdu rendering
 
-The work builds on commit `e6606d3`, branch `echon-multilingual-conversation`. It changes only the reply planner, the Groq prompt and the way messages are displayed. Speech recognition, the emotion models, audio/text fusion and disagreement handling are untouched, and nothing was retrained. No paid service was added: Groq is still optional and free-tier.
+The work builds on commit `e6606d3`, branch `echon-multilingual-conversation`. The application changes are committed locally as `8f8c519` and add conversational intents, voice-transcript uncertainty handling, Groq prompt behavior, and mixed-script rendering. Speech recognition decoding, emotion models, audio/text fusion, and disagreement handling are otherwise unchanged; nothing was retrained. No paid service was added: Groq remains optional.
 
-**Status:** not committed and not deployed. Production still runs `e6606d3`.
+**Status checked 2026-12-14:** local application code is at `8f8c519`; the remote feature branch is at `e6606d3`, and `origin/main` is at `bd968a3`. The current commit is not pushed to `origin/main`. Azure's active revision is `echon-api--groq12132159`, healthy and receiving 100% of traffic. It uses `echon-api:latest`, whose digest `sha256:4dbcd4fc0b77131adeff1794cef4fed2932754d24dedfe0541b66c9d4c1453fb` matches the immutable ACR source tag `57720fa1746bea06f2f0b9fb101045ea0a6ac3e7`. The Azure backend image predates `8f8c519`; it does not contain the changes documented here. A live `GET /status` confirms Groq replies are enabled with `openai/gpt-oss-120b`. No Vercel deployment of the current frontend revision was verified. Earlier wording that called the production source `e6606d3` was incorrect.
 
 ## 1. What changed and why
 
@@ -36,7 +36,7 @@ Two more problems were found during this work:
 | `ml/llm_responder.py` | **Prompt:** take part in casual chat, light humour when the user is relaxed, remember earlier turns without assuming what hasn't happened, the joke intent, and proportionate health advice: never diagnose, and send urgent symptoms to 1122. **Context:** `medical_urgent`, and the same unclear-speech rule as the pipeline. **Never sent to Groq:** `medical_urgent` and `clarify_transcript`, alongside crisis. **New `tidy_reply()`:** removes markdown emphasis and fixes run-on sentences such as "meat?I'm". |
 | `frontend/js/bidi.js` (new) | Mixed-script renderer: one block per line, each with its own direction, and opposite-direction runs wrapped in `<bdi>`. |
 | `frontend/js/app.js` | User and bot bubbles use the new renderer through `messageHtml()`. If the script is missing, it falls back to the old escaped text. |
-| `frontend/css/style.css`, `frontend/index.html` | Line and `<bdi>` styles. Loads `bidi.js`; `app.js` and `style.css` bumped to `?v=5`. |
+| `frontend/css/style.css`, `frontend/index.html` | Line and `<bdi>` styles. Loads `bidi.js`; `style.css`, `bidi.js`, and `app.js` use `?v=5` cache-busting asset versions (config and recorder remain at `?v=4`). |
 | `tests/test_conversation_quality.py` (new) | 34 tests: 33 Python tests plus one that runs the Node renderer tests through pytest. |
 | `tests/frontend/bidi.test.js` (new) | 10 Node tests for the renderer. |
 
@@ -50,7 +50,7 @@ Two more problems were found during this work:
 - The Arabic comma and digits count as neutral, as in the Unicode bidi algorithm.
 - Every segment is HTML-escaped.
 
-**Browser check.** Tested in the in-app browser with a 7-message test chat at desktop size and 375 × 812 mobile. Word positions were measured on screen and every line matched its logical order. Before and after:
+**Browser check.** A 7-message test chat was manually checked in the in-app browser at desktop size and 375 × 812 mobile. Word positions were measured on screen and every line matched its logical order. This is a manual observation, not an automated assertion in the pytest or Node suites; it was not repeated during this documentation audit. Before and after:
 
 | Text | Old renderer | New renderer |
 |---|---|---|
@@ -121,7 +121,7 @@ Unclear voice transcript ("I went to the bank and the", confidence < 0.5)
 
 ## 4. Groq in production
 
-Checked on 2026-12-14 against `https://echon-api.blackglacier-91d12d8a.uaenorth.azurecontainerapps.io`. Production runs the committed code (`e6606d3`), not this work.
+Checked on 2026-12-14 against `https://echon-api.blackglacier-91d12d8a.uaenorth.azurecontainerapps.io`. The active backend image is built from source tag `57720fa1746bea06f2f0b9fb101045ea0a6ac3e7`, not from the current local application commit `8f8c519`.
 
 **Configuration** (from `az containerapp show`; no secret values were read):
 - Revision `echon-api--groq12132159`: Running, Healthy, 100% of traffic.
@@ -129,7 +129,7 @@ Checked on 2026-12-14 against `https://echon-api.blackglacier-91d12d8a.uaenorth.
 - `GROQ_API_KEY` comes from secret `groq-api-key`, with no plain value.
 - `/status` reports `llm_replies: true` and model `openai/gpt-oss-120b`.
 
-**Live `/chat` requests:**
+**Previously executed live `/chat` requests recorded for this report** (no new `/chat` request was sent during this documentation audit):
 
 | Request | path | provider_outcome | validation | fallback_reason | Groq ms | Total ms |
 |---|---|---|---|---|---|---|
@@ -146,9 +146,11 @@ The `path` field tells the two apart:
 
 | | Baseline (`e6606d3`) | Now |
 |---|---|---|
-| Full suite (`pytest tests`) | 285 passed, 0 failed | **319 passed, 0 failed** |
-| Subtests | 35 | 71 |
+| Full suite (`pytest tests`) | 285 passed, 0 failed | **319 passed, 0 failed** in the current local checkout |
+| Subtests | 35 | 71 in the current local checkout |
 | Node renderer tests | — | 10 / 10 |
+
+The current full-suite verification was run locally with `venv\Scripts\python.exe -m pytest tests -q`; it reported 319 passed, 5 dependency deprecation warnings, and 71 subtests passed. The baseline count is the result recorded for the earlier `e6606d3` snapshot. Neither result is a browser-layout test or a production `/chat` check.
 
 All 285 original tests pass unchanged; none were removed or weakened. While wiring the planner, 6 of them failed: agreement, disagreement, own-plan, contradicted-emotion and acknowledgment turns were being caught by casual chat. That was fixed by moving the casual-chat step later in the planner, not by editing the tests.
 
@@ -172,7 +174,7 @@ All 285 original tests pass unchanged; none were removed or weakened. While wiri
 
 ## 6. Limitations
 
-- **Not deployed.** Production still has the old planner, prompt and renderer. Deploying needs a backend image rebuild (`deploy/huggingface/build_space.sh` → echon-api → `az containerapp update`) and a merge to `main` for Vercel.
+- **Deployment status.** Azure's active image source tag predates `8f8c519`; `/status` was checked, but no new live `/chat` was sent during this audit. The current local commit is not in `origin/main`, and no Vercel deployment of this revision was verified.
 - **Activity and symptom detection uses keyword patterns, not a model.** Unusual phrasing falls back to the existing general replies. Groq, when enabled, covers most of that gap.
 - **Groq can still drift on details.** In one run it suggested "a gentle pain reliever" and left out the "see a doctor if it persists" line the prompt asks for. In another it asked two questions in one reply. Replies are checked for language and script but not for content.
 - **The 0.5 confidence threshold is the one Groq already used; it was not re-tuned.** No real noisy recordings were run through the uncertainty check. It was tested with constructed transcription data.

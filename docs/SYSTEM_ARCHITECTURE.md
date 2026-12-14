@@ -45,7 +45,7 @@ flowchart LR
 
 | Component | Responsibility |
 |---|---|
-| `frontend/index.html`, `frontend/css/style.css`, `frontend/js/app.js` | Microphone and text UI, local conversation list, request construction, rendering of transcripts and analysis. Conversations are stored in browser `localStorage`; audio object URLs are kept only in the current page session for retry/playback. |
+| `frontend/index.html`, `frontend/css/style.css`, `frontend/js/app.js`, `frontend/js/bidi.js` | Microphone and text UI, local conversation list, request construction, and transcript/analysis rendering. `bidi.js` assigns direction per line and isolates opposite-direction runs with `<bdi>`; it escapes rather than rewrites message text. Conversations are stored in browser `localStorage`; audio object URLs are kept only in the current page session for retry/playback. |
 | `backend/main.py` | FastAPI app, CORS allow-list, request IDs, validation, history limits, audio upload conversion, error responses, `/status`, and HTTP endpoints. Uploads are deleted from the backend temporary directory in a `finally` block. |
 | `backend/pipeline.py` | Loads the deployed audio classifier/scaler, Whisper model, and text classifier at server startup. Coordinates audio analysis, transcription, text analysis, fusion, disagreement interpretation, and reply generation. |
 | `ml/audio_features.py` | Audio quality checks and 33 feature extraction: RMS and zero-crossing statistics, pitch statistics, spectral centroid, and 13 MFCC means and standard deviations. Inference uses 3-second windows with 1.5-second hops at 22,050 Hz. |
@@ -54,11 +54,11 @@ flowchart LR
 | `ml/text_emotion.py` | Runs the pretrained multilingual text classifier, maps its outputs into the six shared emotions, handles clauses, and retains appraisal signals such as hope and acceptance. |
 | `ml/fusion.py` | Normalizes available modality scores and applies fixed baseline weights, reducing the audio weight according to audio reliability. Also reports whether the top audio/text labels differ. |
 | `ml/disagreement.py` | Decides whether a detected difference is meaningful by valence and reliable enough to mention; uses short conversation history to avoid repeating a clarification. |
-| `ml/dialogue.py`, `ml/conversation_intent.py` | Identify conversational acts and the user's current intent, including greetings, thanks, agreement, disagreement, questions, advice requests, companionship, good news, corrections, and support. |
+| `ml/dialogue.py`, `ml/conversation_intent.py`, `ml/small_talk.py` | Identify conversational acts and rule-based intents, including small talk, activities, jokes, waiting/arrival, mild symptoms, urgent-symptom patterns, corrections, and support. These are pattern rules, not general intent or medical classifiers. |
 | `ml/dialogue_state.py` | Tracks the active topic, recent bot move, emotional thread, pending questions, and follow-up context across bounded conversation history. |
 | `ml/advice_library.py` | Supplies shared advice-request patterns and curated, topic-specific local guidance in supported reply styles. |
 | `ml/responses.py` | Deterministic intent/topic/emotion response planner, phrase-bank renderer, and local crisis/unsupported-language responses. |
-| `ml/llm_responder.py` | Optional Groq client, structured prompt/context construction, reply script/length validation, rate-limit pause, and fallback to the planner response. |
+| `ml/llm_responder.py` | Optional Groq client, conversation and medical-safety prompt, structured context, reply script/length validation, sanitized provider diagnostics, rate-limit pause, and fallback to the planner response. Fixed crisis, urgent-medical, empty, unsupported-language, uncertain-language, and unclear-transcript replies bypass Groq. |
 
 ## API endpoints
 
@@ -82,6 +82,14 @@ For audio, the decoded WAV feeds two sequential branches: acoustic emotion analy
 Typed text bypasses upload conversion, audio features, audio classification, and speech recognition. It enters language identification and text emotion analysis, then follows the same fusion interface (with audio absent), disagreement, and response path.
 
 Fusion scores are explicitly identified by the code as uncalibrated model scores. They must not be interpreted as probabilities that the user experiences an emotion. The response layer falls back locally whenever the LLM is disabled, unavailable, disallowed for that strategy/language, rate-limited, or returns invalid wording.
+
+### Safety, uncertainty, and provider diagnostics
+
+For typed input, there is no speech-transcription uncertainty flag. For voice input, `backend/pipeline.py::transcript_is_uncertain()` treats a non-empty transcript as unclear when its speech-confidence estimate is below `0.5`, or at least half of its Whisper segments are uncertain. The confidence estimate is the mean of `1 - no_speech_prob`; a segment is uncertain when `avg_logprob < -1.0` or `no_speech_prob > 0.6`. The local planner asks the user to repeat or type the message rather than answering uncertain words. These are heuristics, not calibrated measures of transcript correctness.
+
+The response planner handles its fixed crisis path first, then `medical_urgent`, then unclear transcription, before ordinary dialogue strategies. Urgent symptom recognition is keyword/pattern based and limited; its fixed guidance references 1122 in Pakistan and local emergency services elsewhere. It is not a diagnosis or comprehensive triage. Fixed safety and clarification strategies are not sent to Groq.
+
+When Groq is used, `response_generation.path` distinguishes `llm` from `planner`; `provider_outcome: success` and `validation: passed` identify accepted provider replies. A local reply includes a fallback reason, or a `never_sent_<strategy>` reason for a deliberately local strategy. These diagnostics contain no API key or message text. Local Groq use is opt-in; production configuration and the verified deployed image are recorded in the [current conversation-quality report](ECHON_conversation_quality_and_bidi_report.md).
 
 ## Runtime and external connections
 

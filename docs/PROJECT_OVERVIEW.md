@@ -21,7 +21,9 @@ The project explores whether considering both a person's words and the sound of 
 - Six shared emotion labels: `angry`, `disgust`, `fearful`, `happy`, `neutral`, and `sad`.
 - Fixed-weight, reliability-adjusted score fusion and a separate disagreement interpreter.
 - Rule-based response planning with phrase banks; optional Groq-based reply wording.
-- Dialogue-act, intent, topic, and conversation-state tracking for greetings, questions, advice, corrections, support, and follow-ups.
+- Dialogue-act, intent, topic, and bounded conversation-state tracking for small talk, activities, jokes, waiting/arrival, questions, advice, corrections, and follow-ups.
+- Pattern-based urgent-symptom routing and voice-transcription uncertainty handling; unclear voice input prompts the user to repeat, while typed messages are not marked transcription-uncertain.
+- Mixed English–Urdu message rendering that isolates opposite-direction text without changing its content.
 - A curated local advice library for common student and everyday situations, with repetition-aware reply selection.
 - Optional language-selection control for English or Urdu speech.
 
@@ -51,8 +53,9 @@ ECHON does not treat the fused label as a fact about the user. It exposes separa
 - Emotion scores and fused scores are not calibrated probabilities of a person's feelings.
 - The disagreement layer is deliberately conservative and can miss genuine differences.
 - Local replies use fixed phrase banks and lightweight keyword/intent rules. The optional LLM can phrase a reply but is not the safety or emotion-classification layer.
-- The crisis response is a simple pattern-triggered message, not crisis care, and no deployment-specific helpline is configured.
+- The self-harm/crisis response is pattern-triggered and not crisis care; no deployment-specific crisis line is configured. A separate urgent-medical route recognizes a limited set of symptom phrases and mentions 1122 in Pakistan or local emergency services elsewhere. Neither route is clinical triage.
+- Medical, activity, and conversational intent detection use hand-maintained rules; unfamiliar wording can be missed. The 0.5 transcript-confidence threshold and segment rule are heuristic, not calibrated word-accuracy estimates.
 - The optional Groq model requires network access and sends the transcript/message, recent history, and structured analysis to the provider.
 - This is a prototype, not a clinical or production support service. Evaluation data is limited and largely acted or author-written.
 
-See [models and AI](MODELS_AND_AI.md), [datasets](DATASETS.md), and [setup and usage](SETUP_AND_USAGE.md) for implementation details.
+See [models and AI](MODELS_AND_AI.md), [datasets](DATASETS.md), [setup and usage](SETUP_AND_USAGE.md), and the [current conversation-quality and mixed-script rendering report](ECHON_conversation_quality_and_bidi_report.md) for implementation details and test evidence.

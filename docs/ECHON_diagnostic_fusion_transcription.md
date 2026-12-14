@@ -1,10 +1,18 @@
-# ECHON diagnostic: fusion and mixed-script transcription (IN PROGRESS)
+# ECHON diagnostic: fusion and mixed-script transcription (historical checkpoint)
 
-Historical checkpoint from the earlier mixed-script implementation. It predates
+Historical checkpoint from the earlier mixed-script implementation. It is not
+an active work log; its "Changes on disk" and "To resume" sections describe the
+state at the time this note was saved. It predates
 the current supported-language policy (`docs/ECHON_language_policy.md`):
 Hindi/Devanagari is unsupported, Whisper `hi` and other unsupported detections
 are marked uncertain with no automatic Urdu fallback, and Roman Urdu is
-supported. See `backend/pipeline.py` for current behavior.
+supported. Its `ECHON_MIXED_SCRIPT_PROMPT` flag and default-off recommendation
+are obsolete: the current user-selected Urdu/mixed route uses
+`ECHON_CODESWITCH_PROMPT` (enabled by default) in
+`backend/pipeline.py` / `ml/whisper_codeswitch.py`. For the current route and
+its measured limits, see
+[`ECHON_conversation_and_codeswitch_report.md`](ECHON_conversation_and_codeswitch_report.md)
+and [`ECHON_language_policy.md`](ECHON_language_policy.md).
 
 Saved mid-task (low battery). All code changes listed here are on disk.
 

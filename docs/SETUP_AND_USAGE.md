@@ -44,6 +44,8 @@ Local phrase-bank replies work without Groq. To opt in:
 
 When enabled, transcripts or typed messages, recent conversation turns, and structured emotion/language analysis are sent to Groq. Raw audio is processed locally and is not sent to Groq. Groq errors, rate limits, unsuitable language/strategy, or invalid model replies use the local planner fallback.
 
+Local use is opt-in and defaults to `ECHON_LLM_ENABLED=0`. In the production Azure Container App observed on 14 December 2026, Groq was enabled and `GROQ_API_KEY` referenced the Azure secret `groq-api-key`; the key value was not read or stored in this repository. Fixed crisis, urgent-medical, empty, unsupported/uncertain-language, and unclear-transcript replies are never sent to Groq. The API's `response_generation` diagnostics distinguish `path: llm` with `provider_outcome: success` from a local `planner` response and its fallback reason. See the [deployment and implementation status report](ECHON_conversation_quality_and_bidi_report.md).
+
 ## Start the application
 
 Use two PowerShell terminals, both using the same virtual environment.
@@ -111,3 +113,16 @@ Values are read from the process environment; `backend/main.py` optionally loads
 ## Data and privacy notes
 
 The frontend stores conversation messages/history in this browser's `localStorage`. Backend upload files are written temporarily and removed after request handling. If Groq is enabled, message text/transcripts, recent history, and analysis are sent to that service; configure it only if this data flow is acceptable.
+
+## Run tests
+
+From the repository root, using the project virtual environment:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests
+node --test tests/frontend/bidi.test.js
+```
+
+The current checkout's automated run produced **319 passed** and **71 subtests passed**; the standalone Node renderer suite produced **10/10 passed**. Pytest also invokes the Node suite when Node.js is installed. The earlier 285-test result is a baseline from the previous code snapshot, not the current expected total.
+
+Automated tests do not exercise visual layout on every browser/device or verify the deployed service. The browser checks described in the [conversation-quality and bidi report](ECHON_conversation_quality_and_bidi_report.md) are manual observations; live `/status` and `/chat` checks are reported separately from local automated tests.

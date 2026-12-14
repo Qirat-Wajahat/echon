@@ -1,0 +1,153 @@
+{
+  "evaluation": "retrospective inference only; no fit or weight update",
+  "source_dataset": "ml\\data\\eval\\text_eval_heldout.csv",
+  "dataset_caveat": "Small author-written held-out set; not independent real-world validation.",
+  "model_identifier": "Horizon-Labs/multilingual-emotions-small",
+  "model_architecture": "ModernBertForSequenceClassification (local cached config)",
+  "scored_samples": 60,
+  "labels": [
+    "angry",
+    "disgust",
+    "fearful",
+    "happy",
+    "neutral",
+    "sad"
+  ],
+  "accuracy": 0.55,
+  "macro_precision": 0.7339,
+  "macro_recall": 0.55,
+  "macro_f1": 0.5292,
+  "weighted_precision": 0.7339,
+  "weighted_recall": 0.55,
+  "weighted_f1": 0.5292,
+  "per_class": {
+    "angry": {
+      "precision": 0.5833,
+      "recall": 0.7,
+      "f1": 0.6364,
+      "support": 10
+    },
+    "disgust": {
+      "precision": 1.0,
+      "recall": 0.1,
+      "f1": 0.1818,
+      "support": 10
+    },
+    "fearful": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "support": 10
+    },
+    "happy": {
+      "precision": 0.875,
+      "recall": 0.7,
+      "f1": 0.7778,
+      "support": 10
+    },
+    "neutral": {
+      "precision": 0.3448,
+      "recall": 1.0,
+      "f1": 0.5128,
+      "support": 10
+    },
+    "sad": {
+      "precision": 0.6,
+      "recall": 0.3,
+      "f1": 0.4,
+      "support": 10
+    }
+  },
+  "confusion_matrix": {
+    "rows_true_columns_predicted": [
+      [
+        7,
+        0,
+        0,
+        1,
+        2,
+        0
+      ],
+      [
+        2,
+        1,
+        0,
+        0,
+        6,
+        1
+      ],
+      [
+        1,
+        0,
+        5,
+        0,
+        3,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        7,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        6,
+        3
+      ]
+    ]
+  },
+  "by_language": {
+    "code_switched": {
+      "n": 30,
+      "accuracy": 0.6333,
+      "macro_precision": 0.8085,
+      "macro_recall": 0.6333,
+      "macro_f1": 0.6229
+    },
+    "roman_urdu": {
+      "n": 30,
+      "accuracy": 0.4667,
+      "macro_precision": 0.5243,
+      "macro_recall": 0.4667,
+      "macro_f1": 0.4322
+    }
+  },
+  "language_identification": {
+    "code_switched": {
+      "n": 30,
+      "accuracy": 0.8667
+    },
+    "english": {
+      "n": 1,
+      "accuracy": 1.0
+    },
+    "roman_urdu": {
+      "n": 31,
+      "accuracy": 1.0
+    },
+    "unsupported": {
+      "n": 3,
+      "accuracy": 1.0
+    }
+  },
+  "generated_at_utc": "2026-12-14T16:19:58+00:00",
+  "excluded_samples": {
+    "unsupported_language": 3,
+    "language_edge_cases": 2,
+    "total": 5
+  }
+}

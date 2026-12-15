@@ -27,6 +27,7 @@ if load_dotenv is not None:
 
 from pipeline import analyze, analyze_text_message  # noqa: E402  (after .env)
 from ml.llm_responder import llm_status, model_diagnostics  # noqa: E402
+from ml.groq_asr import groq_asr_status  # noqa: E402
 
 app = FastAPI(title="Emotion Intelligence API")
 
@@ -197,7 +198,9 @@ def root():
 def status():
     """Public feature flags for the frontend (never credentials)."""
     llm = llm_status()
-    return {"llm_replies": llm["enabled"], "llm_model": llm["model"] if llm["enabled"] else None}
+    asr = groq_asr_status()
+    return {"llm_replies": llm["enabled"], "llm_model": llm["model"] if llm["enabled"] else None,
+            "groq_transcription": asr["enabled"], "transcription_model": asr["model"] if asr["enabled"] else None}
 
 
 @app.get("/llm/status")
@@ -216,7 +219,7 @@ async def analyze_audio(
     spoken_language: Annotated[str | None, Form()] = None,
     client_source: Annotated[str | None, Form()] = None,
 ):
-    """`spoken_language` is optional: "en" or "ur" when the user chose the
+    """`spoken_language` is optional: "en", "ur" or "mixed" when the user chose the
     language they spoke; anything else (including "hi") means automatic
     detection, which never forces Urdu. `client_source` ("home" or
     "conversation") only labels the diagnostic log line."""

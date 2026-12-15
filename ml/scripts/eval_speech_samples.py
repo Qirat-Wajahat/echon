@@ -47,7 +47,7 @@ def main():
         audio = decode_audio(path, sampling_rate=16000)
         _, _, probabilities = pipeline.whisper_model.detect_language(audio)
         top = sorted(probabilities, key=lambda item: item[1], reverse=True)[:4]
-        for mode in (None, "ur", "en"):
+        for mode in (None, "ur", "mixed", "en"):
             started = time.perf_counter()
             stages = pipeline.transcribe_audio(path, return_stages=True, spoken_language=mode)
             transcript, language, probability, raw = stages[0], stages[1], stages[2], stages[3]

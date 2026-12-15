@@ -153,9 +153,17 @@
 
   // ---------- Spoken language ----------
   // "auto" lets the server detect English or Urdu and never forces Urdu.
-  // "ur" is the right choice for mixed English-Urdu speech: Whisper keeps the
-  // English words in English letters. "en" on Urdu speech translates it.
-  let spokenLanguage = ["auto", "en", "ur"].includes(storageGet(SPOKEN_LANGUAGE_KEY))
+  // "mixed" (Urdu + English) keeps English words in English letters; "ur" is
+  // Urdu only. "en" on Urdu speech translates it.
+  const SPOKEN_LANGUAGES = ["auto", "en", "ur", "mixed"];
+  const SPOKEN_LANGUAGE_NAMES = { auto: "Detect", en: "English", ur: "Urdu", mixed: "Urdu + English" };
+  // "ur" used to mean "Urdu / mixed"; it now means Urdu only, so a saved "ur"
+  // from before the split keeps its old behaviour as "mixed".
+  if (storageGet(SPOKEN_LANGUAGE_KEY) === "ur" && storageGet(SPOKEN_LANGUAGE_KEY + "-v2") !== "1") {
+    storageSet(SPOKEN_LANGUAGE_KEY, "mixed");
+  }
+  storageSet(SPOKEN_LANGUAGE_KEY + "-v2", "1");
+  let spokenLanguage = SPOKEN_LANGUAGES.includes(storageGet(SPOKEN_LANGUAGE_KEY))
     ? storageGet(SPOKEN_LANGUAGE_KEY) : "auto";
 
   function setSpokenLanguage(value) {
@@ -779,7 +787,12 @@
         <div class="bubble bubble-user bubble-muted"><div class="bubble-text voice-label">${play}Voice message</div></div>
         ${speechNotice(status, Boolean(audio))}`;
       $$("[data-retry-lang]", row).forEach((button) =>
-        button.addEventListener("click", () => retryMessage(msg.id, button.dataset.retryLang)));
+        button.addEventListener("click", () => {
+          // Remember the answer, so the next recordings don't stop here again.
+          setSpokenLanguage(button.dataset.retryLang);
+          toast(`Spoken language set to ${SPOKEN_LANGUAGE_NAMES[button.dataset.retryLang]}`);
+          retryMessage(msg.id, button.dataset.retryLang);
+        }));
       bindPlay(row, audio);
       return row;
     }
@@ -801,20 +814,21 @@
         body: "The recording reached ECHON but sounded silent. Check that the right microphone is selected and speak a little closer.",
       },
       language_not_confirmed: {
-        title: "I couldn't confirm English or Urdu",
-        body: "Detection wasn't sure which language this was, so nothing was guessed. Tell me which language you spoke and I'll transcribe the same recording again.",
+        title: "Which language did you speak?",
+        body: "Detection wasn't sure, so nothing was guessed. Pick one and I'll transcribe the same recording again.",
       },
       unsupported_language: {
-        title: "I couldn't confirm English or Urdu",
-        body: "Automatic detection heard this as Hindi, which ECHON doesn't support, so nothing was shown. Spoken Urdu, and English mixed with Urdu, are often misheard this way — if that's what you spoke, choose it below.",
+        title: "Which language did you speak?",
+        body: "Automatic detection heard this as Hindi, which ECHON doesn't support. Urdu, and Urdu mixed with English, are often misheard this way. Pick one and I'll transcribe the same recording again.",
       },
     }[status] || { title: "This recording couldn't be used", body: "Please try again." };
     const actions = status !== "no_speech" && canRetry
       ? `<div class="notice-actions">
-           <button class="text-btn" type="button" data-retry-lang="ur">It was Urdu or mixed</button>
-           <button class="text-btn" type="button" data-retry-lang="en">It was English</button>
+           <button class="text-btn" type="button" data-retry-lang="ur">Urdu</button>
+           <button class="text-btn" type="button" data-retry-lang="en">English</button>
+           <button class="text-btn" type="button" data-retry-lang="mixed">Urdu + English</button>
          </div>
-         <p class="notice-fine">Tip: for mixed English–Urdu, set the spoken language to “Urdu / mixed”. Choosing English for Urdu speech translates it.</p>`
+         <p class="notice-fine">Your choice is remembered for the next recordings; change it any time next to the mic.</p>`
       : status !== "no_speech" ? `<p class="notice-fine">Recordings aren't kept after a reload, so please record again with the spoken language set.</p>` : "";
     return `
       <div class="notice" role="status">
@@ -1186,7 +1200,15 @@
   refreshModelStatus();
   fetch(STATUS_URL)
     .then((r) => r.json())
-    .then((status) => { $("#llmNotice").hidden = !status.llm_replies; })
+    .then((status) => {
+      const notice = $("#llmNotice");
+      if (status.groq_transcription) {
+        notice.textContent = status.llm_replies
+          ? "Replies and transcription use external models (Groq). Your message, recent conversation, and recordings in a language you chose are sent to it."
+          : "Transcription uses an external model (Groq). Recordings in a language you chose are sent to it.";
+      }
+      notice.hidden = !(status.llm_replies || status.groq_transcription);
+    })
     .catch(() => {});
 
   renderInbox();

@@ -36,15 +36,29 @@ def run(detected, text, spoken_language=None, avg_logprob=-0.2):
 
 
 class CodeSwitchPathTests(unittest.TestCase):
-    def test_urdu_mixed_selection_uses_the_codeswitch_prompt(self):
-        (transcript, language, _, stages, _), calls = run("hi", "میں ابھی office سے گھر پہنچا ہوں", "ur")
+    def test_urdu_english_selection_uses_the_codeswitch_prompt(self):
+        (transcript, language, _, stages, _), calls = run("hi", "میں ابھی office سے گھر پہنچا ہوں", "mixed")
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0]["language"], "ur")
         self.assertEqual(calls[0]["initial_prompt"], CODE_SWITCH_PROMPT)
         self.assertEqual(stages["decode_path"], CODE_SWITCH_STRATEGY)
-        self.assertEqual(stages["decode_strategy"], "user_selected_ur")
+        self.assertEqual(stages["decode_strategy"], "user_selected_mixed")
         self.assertEqual(language, "ur")
         self.assertIn("office", transcript)
+
+    def test_urdu_only_selection_is_a_plain_urdu_decode(self):
+        (transcript, language, _, stages, _), calls = run("hi", "میں ٹھیک ہوں", "ur")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["language"], "ur")
+        self.assertNotIn("initial_prompt", calls[0])
+        self.assertEqual(stages["decode_path"], "standard")
+        self.assertEqual(stages["decode_strategy"], "user_selected_ur")
+        self.assertEqual((language, transcript), ("ur", "میں ٹھیک ہوں"))
+
+    def test_only_the_three_choices_are_accepted(self):
+        for value, expected in (("en", "en"), ("UR", "ur"), (" mixed ", "mixed"), ("hi", None), ("", None)):
+            with self.subTest(value=value):
+                self.assertEqual(pipeline.normalize_spoken_language(value), expected)
 
     def test_segments_and_timestamps_are_kept(self):
         (_, _, _, stages, _), _ = run("ur", "آج weather بہت nice ہے", "ur")
@@ -79,7 +93,7 @@ class CodeSwitchPathTests(unittest.TestCase):
 
     def test_prompt_can_be_switched_off(self):
         with patch.object(pipeline, "CODE_SWITCH_ENABLED", False):
-            (_, _, _, stages, _), calls = run("ur", "میں ٹھیک ہوں", "ur")
+            (_, _, _, stages, _), calls = run("ur", "میں ٹھیک ہوں", "mixed")
         self.assertNotIn("initial_prompt", calls[0])
         self.assertEqual(stages["decode_path"], "standard")
 

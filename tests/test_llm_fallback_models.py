@@ -145,9 +145,33 @@ class FallbackModelTests(unittest.TestCase):
     def test_every_model_rejected_falls_back_to_the_local_reply(self):
         invalid = groq(reply="आज का दिन कैसा था?")
         result = generate_reply(CONTEXT, PLAN, client=invalid)
-        self.assertEqual(invalid.models, [MAIN, BACKUP])
+        self.assertEqual(invalid.models, [MAIN, MAIN, BACKUP, BACKUP])  # each is asked once more
         self.assertEqual(result["response"], PLAN["response"])
         self.assertEqual(result["generation"]["fallback_reason"], "groq_reply_failed_validation")
+
+    def test_a_rejected_reply_is_asked_for_once_more_with_the_reason(self):
+        sent = []
+
+        def handler(request):
+            sent.append(json.loads(request.content))
+            content = "یہ تو بہت مزے کی بات ہے" if len(sent) == 1 else "Want to just chat for a bit?"
+            return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+        result = generate_reply(CONTEXT, PLAN, client=httpx.Client(transport=httpx.MockTransport(handler)))
+        self.assertEqual([body["model"] for body in sent], [MAIN, MAIN])
+        self.assertEqual((result["source"], result["response"]), ("llm", "Want to just chat for a bit?"))
+        self.assertIn("in the wrong language or alphabet", sent[1]["messages"][-1]["content"])
+        self.assertEqual(sent[1]["messages"][:-1], sent[0]["messages"])
+        self.assertFalse([key for key in result if key.startswith("_")])
+
+    def test_a_refusal_is_not_asked_again(self):
+        sent = []
+
+        def handler(request):
+            sent.append(json.loads(request.content)["model"])
+            return httpx.Response(200, json={"choices": [{"message": {"content": "", "refusal": "no"}}]})
+        result = generate_reply(CONTEXT, PLAN, client=httpx.Client(transport=httpx.MockTransport(handler)))
+        self.assertEqual(sent, [MAIN, BACKUP])
+        self.assertEqual(result["generation"]["fallback_reason"], "groq_refused")
 
     def test_backup_reply_is_validated_like_the_main_one(self):
         def handler(request):

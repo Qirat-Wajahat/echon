@@ -5,6 +5,9 @@
 **Changed since:**
 
 - **Backup models never answer someone who is hurting.** When the main model ran out, the smaller backup told a lonely student that hostel loneliness "has its own fun". If the person is sad, angry, afraid or in distress, ECHON now uses its own words. The panel then says "backup models are not used for someone who is hurting".
+- **The fallback reason tells what happened with each model.** It used to give one reason for all of them, and once said "every Groq model was rate-limited" when only the main one was out for the day. Now it reads, for example: "openai/gpt-oss-120b was rate-limited (requests per day); openai/gpt-oss-20b answered in the wrong language or alphabet twice; qwen/qwen3.8-27b was rate-limited (tokens per minute)".
+- **A reply that fails ECHON's checks is asked for once more,** with the reason, before the next model is tried. This can use one extra request per model. A model that declines to answer is not asked again.
+- **Reading the numbers:** "31 of 100 daily requests left" means 69 were used in the last 24 hours, by anything on the same Groq account.
 - **There can be several backups,** listed in `ECHON_LLM_FALLBACK_MODELS`. The live site has two: `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`.
 
 ## 1. Groq limits for the two models

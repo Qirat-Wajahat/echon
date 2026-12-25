@@ -505,6 +505,16 @@ def warm_up() -> None:
             os.remove(path)
 
 
+def text_language_hint(transcript: str, language: str, decode_strategy: str) -> str | None:
+    """The speech language passed on to the text reader. "Urdu + English" does
+    not say which of the two a sentence is in, and Urdu comes out in Urdu script
+    there, so an all-English sentence ("Let's talk freely.") must not be taken
+    for Roman Urdu."""
+    if transcript.strip() and str(decode_strategy).startswith("user_selected_mixed"):
+        return None
+    return language
+
+
 def analyze(file_path: str, history: list[dict] | None = None,
             spoken_language: str | None = None, face: dict | None = None) -> dict:
     """Runs the full pipeline on one audio file and returns a JSON-ready dict.
@@ -556,7 +566,9 @@ def analyze(file_path: str, history: list[dict] | None = None,
         text_analysis = rejected_text_analysis(language)
     else:
         dialogue = detect_dialogue_act(transcript, history) if transcript.strip() else None
-        text_analysis = analyze_text(transcript, whisper_language=language, dialogue=dialogue)
+        text_analysis = analyze_text(
+            transcript, dialogue=dialogue,
+            whisper_language=text_language_hint(transcript, language, transcription_stages["decode_strategy"]))
     text_language = text_analysis["language"]
     text_mapped = text_analysis["emotions"]
     text_top = text_analysis["top_emotion"]

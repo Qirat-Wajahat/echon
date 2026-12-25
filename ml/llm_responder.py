@@ -459,29 +459,38 @@ def roman_urdu_leaks(reply: str) -> list[str]:
     return [word for word in _LATIN_WORD.findall(reply) if word.lower() in ROMAN_URDU_LEAK_WORDS]
 
 
-def validate_reply(reply: str, reply_language: str) -> bool:
-    """Accept only a reply in the requested supported language and script.
+WRONG_LANGUAGE = "in the wrong language or alphabet"
 
-    Devanagari is never a valid reply, whatever the requested language, and
-    degenerate output (see looks_degenerate) is never accepted.
+
+def reply_problem(reply: str, reply_language: str) -> str | None:
+    """Why a model's reply cannot be used, in words, or None if it can.
+
+    Only a reply in the requested supported language and script is accepted.
+    Devanagari is never valid, whatever the requested language, and neither is
+    degenerate output (see looks_degenerate).
     """
-    if not reply or not reply.strip() or len(reply) > MAX_REPLY_CHARS:
-        return False
-    if looks_degenerate(reply):
-        return False
-    if reply_language not in LANGUAGE_GUIDE:
-        return False
+    if not reply or not reply.strip():
+        return "with nothing"
+    if len(reply) > MAX_REPLY_CHARS:
+        return "at too great a length"
     scripts = script_profile(reply)
-    if scripts["devanagari"]:
-        return False
-    if reply_language == "english":
-        return scripts["latin"] > 0 and scripts["urdu"] == 0
+    latin, urdu = scripts["latin"] > 0, scripts["urdu"] > 0
+    if scripts["devanagari"] or reply_language not in LANGUAGE_GUIDE:
+        return WRONG_LANGUAGE
+    if looks_degenerate(reply):
+        return "with something unreadable"
     if reply_language == "urdu":
-        return scripts["urdu"] > 0 and scripts["latin"] == 0
-    if reply_language in {"roman_urdu", "code_switched_roman"}:
-        return scripts["latin"] > 0 and scripts["urdu"] == 0
-    # code_switched: both scripts, and every Urdu word in Urdu script.
-    return scripts["urdu"] > 0 and scripts["latin"] > 0 and not roman_urdu_leaks(reply)
+        fits = urdu and not latin
+    elif reply_language == "code_switched":
+        # Both scripts, and every Urdu word in Urdu script.
+        fits = urdu and latin and not roman_urdu_leaks(reply)
+    else:  # english, roman_urdu, code_switched_roman
+        fits = latin and not urdu
+    return None if fits else WRONG_LANGUAGE
+
+
+def validate_reply(reply: str, reply_language: str) -> bool:
+    return reply_problem(reply, reply_language) is None
 
 
 def _pause_for_rate_limit(retry_after: str | None, model: str | None = None) -> int:
@@ -510,7 +519,7 @@ FALLBACK_REASONS = {
 
 # Why a reply did not come from Groq, in words for the diagnostics panel.
 LOCAL_REASON_TEXT = {
-    "own_words_for_someone_hurting": "the main model was unavailable, and backup models are not used for someone who is hurting",
+    "own_words_for_someone_hurting": "backup models are not used for someone who is hurting",
     "groq_rate_limited": "every Groq model was rate-limited",
     "groq_rate_limit_pause": "every Groq model is paused after a rate limit",
     "groq_disabled": "Groq replies are turned off or not configured",
@@ -521,7 +530,7 @@ LOCAL_REASON_TEXT = {
 }
 
 
-def _bypass_reason(model: str) -> str:
+def _limit_reason(model: str) -> str:
     kind = llm_usage.LIMIT_TYPES.get(llm_usage.last_limit_type(model))
     return f"{model} was rate-limited" + (f" ({kind})" if kind else "")
 
@@ -545,7 +554,7 @@ def generate_reply(context: dict, plan: dict, history: list[dict] | None = None,
     error = result.get("llm_error")
     attempted = bool(result.pop("_attempted", False))
     model = result.pop("_model", None)
-    bypass = result.pop("_bypass", None)
+    trail = result.pop("_trail", [])  # what went wrong with each model, in order
     if result["source"] == "llm":
         outcome, validation, fallback = "success", "passed", None
     elif not attempted:
@@ -570,18 +579,26 @@ def generate_reply(context: dict, plan: dict, history: list[dict] | None = None,
     }
     logger.info(
         "reply_generation path=%s llm_enabled=%s llm_attempted=%s provider_outcome=%s validation=%s "
-        "fallback_reason=%s intent=%s strategy=%s latency_ms=%.1f model=%s",
+        "fallback_reason=%s intent=%s strategy=%s latency_ms=%.1f model=%s trail=%s",
         generation["path"], generation["llm_enabled"], attempted, outcome, validation, fallback,
-        generation["intent"], generation["strategy"], generation["latency_ms"], generation["model"])
+        generation["intent"], generation["strategy"], generation["latency_ms"], generation["model"],
+        "; ".join(trail) or None)
     # One reply entry for the diagnostics panel (requests were recorded as sent).
     eligible = plan["strategy"] not in NEVER_LLM and context.get("reply_language") in LANGUAGE_GUIDE
     if result["source"] == "llm":
-        source, reason = model, bypass
+        source, reason = model, "; ".join(trail) or None
     else:
-        source = llm_usage.LOCAL
-        reason = LOCAL_REASON_TEXT.get(fallback, fallback) if eligible else None
-        if eligible and fallback and fallback.startswith("groq_http_"):
-            reason = f"Groq answered HTTP {fallback.rsplit('_', 1)[1]}"
+        source, reason = llm_usage.LOCAL, None
+        if eligible:
+            # Each model's own story. One general reason used to stand for all
+            # of them, and said "every model was rate-limited" when one had
+            # answered in the wrong alphabet.
+            steps = list(trail)
+            if not trail or error not in TRAIL_ERRORS:
+                steps.append(f"Groq answered HTTP {fallback.rsplit('_', 1)[1]}"
+                             if (fallback or "").startswith("groq_http_")
+                             else LOCAL_REASON_TEXT.get(fallback, fallback))
+            reason = "; ".join(step for step in steps if step) or None
     try:
         llm_usage.record_reply(source, eligible, reason, primary=LLM_MODEL)
     except Exception:  # diagnostics must never break a reply
@@ -623,37 +640,62 @@ def _generate_reply(context: dict, plan: dict, history: list[dict] | None = None
 
     client = client or _http_client()
     messages = _messages(context, history)
-    outcome = None
-    bypass = None  # why the main model was not used, when it wasn't
-    # The main model first, then each backup. A rate limit or a reply that failed
-    # ECHON's checks (wrong script, refusal, unreadable) moves on to the next
-    # model; a network or server error falls back to the local reply.
+    outcome = rejected = None
+    trail = []
+    # The main model first, then each backup. A reply that failed ECHON's checks
+    # is asked for once more, with the reason. After that, or after a refusal or
+    # a rate limit, the next model gets the turn; a network or server error
+    # falls back to the local reply.
     for model in [LLM_MODEL] + fallback_models():
         if model != LLM_MODEL and _is_hurting(context):
             logger.info("Local reply chosen: backup models are not used for someone who is hurting")
-            return {**result, "llm_error": "kept_for_care", "_bypass": bypass}
+            return {**result, "llm_error": "kept_for_care", "_trail": trail}
         if _paused_seconds(model):
             logger.info("Groq model %s skipped: rate-limit pause is active", model)
-            if model == LLM_MODEL:
-                bypass = _bypass_reason(model)
+            trail.append(_limit_reason(model))
             continue
         if outcome is not None:
             logger.info("Trying backup Groq model %s after %s", model,
                         "a rate limit" if outcome.get("llm_error") == "rate_limited" else "a rejected reply")
         outcome = _ask_groq(model, messages, context, client, result)
+        problem = outcome.pop("_problem", None)
+        if problem:
+            logger.info("Asking Groq model %s once more: it answered %s", model, problem)
+            rejected = outcome
+            outcome = _ask_groq(model, messages + [_correction(problem, context)], context, client, result)
+            again = outcome.pop("_problem", None)
+            step = f"{model} answered {problem}"
+            if again:
+                step += " twice" if again == problem else f", then {again}"
+            elif outcome.get("llm_error") == "rate_limited":
+                step += f", then {_limit_reason(model).removeprefix(model).strip()}"
         error = outcome.get("llm_error")
-        if error != "rate_limited" and error not in REJECTED_ERRORS:
-            return {**outcome, "_bypass": bypass}
-        if bypass is None:
-            bypass = (_bypass_reason(model) if error == "rate_limited"
-                      else f"{model}'s reply failed ECHON's checks")
+        if error not in TRAIL_ERRORS:  # answered, or Groq cannot be reached
+            return {**outcome, "_trail": trail + [step] if problem and error else trail}
+        if error in REJECTED_ERRORS:
+            rejected = outcome
+        if not problem:
+            step = (_limit_reason(model) if error == "rate_limited" else
+                    f"{model} declined to answer" if error == "refusal" else
+                    f"{model}'s response could not be read")
+        trail.append(step)
     if outcome is None:
         logger.info("Local fallback activated: Groq rate-limit pause is active")
-        return {**result, "llm_error": "rate_limited_paused", "_bypass": bypass}
-    return {**outcome, "_bypass": bypass}
+        return {**result, "llm_error": "rate_limited_paused", "_trail": trail}
+    # A reply that was turned down says more than a later model's rate limit.
+    return {**(rejected or outcome), "_trail": trail}
 
 
 REJECTED_ERRORS = {"invalid_reply", "refusal", "malformed_response"}
+# Failures described per model in the trail; the next model then gets the turn.
+TRAIL_ERRORS = REJECTED_ERRORS | {"rate_limited", "rate_limited_paused"}
+
+
+def _correction(problem: str, context: dict) -> dict:
+    """Added for the second try, so the model knows what was wrong."""
+    return {"role": "system", "content": f"Your last answer could not be used: you answered {problem}. "
+            "Answer the user's latest message again, in one or two short sentences of plain text. "
+            "Reply language: " + LANGUAGE_GUIDE[context["reply_language"]]}
 
 
 def _ask_groq(model: str, messages: list[dict], context: dict, client, result: dict) -> dict:
@@ -744,9 +786,11 @@ def _post_to_groq(model: str, messages: list[dict], context: dict, client, resul
         logger.warning("Groq refused the response; local fallback activated")
         return {**result, "llm_error": "refusal"}
     reply = tidy_reply(message.get("content") or "")
-    if not validate_reply(reply, context["reply_language"]):
-        logger.warning("Groq response failed validation; local fallback activated")
-        return {**result, "llm_error": "invalid_reply"}
+    problem = reply_problem(reply, context["reply_language"])
+    if problem:
+        # The reply itself is never logged; why it failed is.
+        logger.warning("Groq response failed validation: answered %s (expected %s)", problem, context["reply_language"])
+        return {**result, "llm_error": "invalid_reply", "_problem": problem}
     logger.info(
         "Groq response successful: input_tokens=%s, output_tokens=%s",
         result["usage"]["input_tokens"] if result["usage"] else None,

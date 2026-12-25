@@ -71,6 +71,21 @@ class UrduSpeechTests(unittest.TestCase):
 
 
 
+class TextLanguageHintTests(unittest.TestCase):
+    def test_urdu_and_english_does_not_push_a_sentence_towards_urdu(self):
+        from ml.language_id import identify_language
+        for text, expected in (("Sounds perfect, friend.", "english"), ("مجھے نیند آ رہی ہے", "urdu"),
+                               ("آج exam تھا", "code_switched"), ("Mujhe neend aa rahi hai", "roman_urdu")):
+            with self.subTest(text=text):
+                hint = pipeline.text_language_hint(text, "ur", "user_selected_mixed")
+                self.assertEqual(identify_language(text, hint)["language"], expected)
+
+    def test_other_choices_keep_their_language(self):
+        self.assertEqual(pipeline.text_language_hint("Kia scene", "ur", "user_selected_ur"), "ur")
+        self.assertEqual(pipeline.text_language_hint("Hello", "en", "automatic"), "en")
+        self.assertEqual(pipeline.text_language_hint(" ", "ur", "user_selected_mixed"), "ur")
+
+
 class WarmUpTests(unittest.TestCase):
     def test_warm_up_runs_and_leaves_nothing_behind(self):
         import contextlib

@@ -156,13 +156,15 @@ class ModelSwitchingTests(DiagnosticsTestCase):
         snap = self.status()
         self.assertEqual((snap["active_model"], snap["active_provider"], snap["fallback_active"]),
                          ("local", "local", True))
-        self.assertEqual(snap["fallback_reason"], "every Groq model was rate-limited")
+        self.assertEqual(snap["fallback_reason"], f"{MAIN} was rate-limited (requests per day); "
+                                                  f"{BACKUP} was rate-limited (tokens per minute)")
         self.assertEqual(self.model(snap, BACKUP)["last_rate_limit"]["limit_type"], "TPM")
         self.assertEqual(snap["local_replies_today_utc"], 1)
         # Both paused: nothing is sent, and the reason says so.
         self.reply(groq)
         self.assertEqual(groq.sent, [MAIN, BACKUP])
-        self.assertEqual(self.status()["fallback_reason"], "every Groq model is paused after a rate limit")
+        self.assertEqual(self.status()["fallback_reason"], f"{MAIN} was rate-limited (requests per day); "
+                                                           f"{BACKUP} was rate-limited (tokens per minute)")
 
     def test_6_diagnostics_name_the_model_that_wrote_each_reply(self):
         groq = FakeGroq()
@@ -197,21 +199,37 @@ class ModelSwitchingTests(DiagnosticsTestCase):
         groq = FakeGroq(**{MAIN: "junk", BACKUP: "junk"})
         result = self.reply(groq)
         self.assertEqual(result["response"], PLAN["response"])
-        self.assertEqual(groq.sent, [MAIN, BACKUP])  # a rejected reply moves on, then local
+        self.assertEqual(groq.sent, [MAIN, MAIN, BACKUP, BACKUP])  # asked once more, moves on, then local
         snap = self.status()
-        self.assertEqual(self.model(snap, MAIN)["app_observed"]["today_utc"]["rejected"], 1)
-        self.assertEqual(self.model(snap, BACKUP)["app_observed"]["today_utc"]["rejected"], 1)
-        self.assertEqual(snap["fallback_reason"], "Groq's reply failed ECHON's checks")
+        self.assertEqual(self.model(snap, MAIN)["app_observed"]["today_utc"]["rejected"], 2)
+        self.assertEqual(self.model(snap, BACKUP)["app_observed"]["today_utc"]["rejected"], 2)
+        self.assertEqual(snap["fallback_reason"], f"{MAIN} answered in the wrong language or alphabet twice; "
+                                                  f"{BACKUP} answered in the wrong language or alphabet twice")
+
+    def test_8c_the_reason_tells_what_happened_with_each_model(self):
+        # Live on 26 December 2026: only the main model was out for the day, but
+        # the panel said "every Groq model was rate-limited".
+        third = "qwen/qwen3.8-27b"
+        os.environ["ECHON_LLM_FALLBACK_MODELS"] = f"{BACKUP},{third}"
+        groq = FakeGroq(**{MAIN: "rpd", BACKUP: "junk", third: "tpm"})
+        result = self.reply(groq)
+        self.assertEqual(groq.sent, [MAIN, BACKUP, BACKUP, third])
+        self.assertEqual(result["response"], PLAN["response"])
+        self.assertEqual(self.status()["fallback_reason"],
+                         f"{MAIN} was rate-limited (requests per day); "
+                         f"{BACKUP} answered in the wrong language or alphabet twice; "
+                         f"{third} was rate-limited (tokens per minute)")
+        self.assertEqual(result["generation"]["fallback_reason"], "groq_reply_failed_validation")
 
     def test_8b_backup_answers_when_the_primary_reply_is_rejected(self):
         groq = FakeGroq(**{MAIN: "junk"})
         result = self.reply(groq)
-        self.assertEqual(groq.sent, [MAIN, BACKUP])
+        self.assertEqual(groq.sent, [MAIN, MAIN, BACKUP])
         self.assertEqual(result["generation"]["model"], BACKUP)
         snap = self.status()
         self.assertEqual(snap["active_model"], BACKUP)
-        self.assertEqual(snap["fallback_reason"], f"{MAIN}'s reply failed ECHON's checks")
-        self.assertEqual(self.model(snap, MAIN)["app_observed"]["today_utc"]["rejected"], 1)
+        self.assertEqual(snap["fallback_reason"], f"{MAIN} answered in the wrong language or alphabet twice")
+        self.assertEqual(self.model(snap, MAIN)["app_observed"]["today_utc"]["rejected"], 2)
 
     def test_replies_that_never_go_to_groq_do_not_count_as_a_switch(self):
         groq = FakeGroq()

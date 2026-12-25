@@ -42,6 +42,8 @@ An uncertain detection is never resolved to Urdu.
      clips, against 48.0% for plain Whisper small).
    - `en` and `mixed` use Groq's larger Whisper when it is turned on, otherwise
      Whisper small. `mixed` adds a hint that keeps English words in English letters.
+     It does not make an all-English sentence Roman Urdu: "Let's talk freely."
+     is answered in English.
 3. **Devanagari guard.** In every mode, a transcript containing Devanagari is
    labelled `unsupported` and withheld (`*_devanagari_rejected`).
 4. Withheld input clears `transcript`, `whisper_raw_transcript`,

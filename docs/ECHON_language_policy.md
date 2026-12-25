@@ -1,7 +1,7 @@
 # ECHON language policy and Hindi exclusion audit
 
-Date: 2026-11-28. Supersedes the language notes in the earlier investigation,
-implementation, and diagnostic reports.
+Date: 2026-11-28, updated 2026-12-26. Supersedes the language notes in the earlier
+investigation, implementation, and diagnostic reports.
 
 ## 1. Policy
 
@@ -33,10 +33,15 @@ An uncertain detection is never resolved to Urdu.
    (`assess_speech_language`). Otherwise the language is `uncertain`,
    the transcript is withheld, and `transcription_decode_strategy` is
    `automatic_language_uncertain`. There is no automatic Urdu re-decode.
-2. **User-selected language.** The UI offers Detect / English / Urdu
-   (`spoken_language` form field). Choosing English or Urdu decodes in that
-   language; this is the only way a decode language is forced, and it is the
-   user's declaration, not a guess. `hi` is not an accepted value.
+   When Whisper hears Urdu, the Urdu-trained Whisper writes the words.
+2. **User-selected language.** The UI offers Detect / English / Urdu /
+   Urdu + English (`spoken_language`: `en`, `ur` or `mixed`). This is the only
+   way a decode language is forced, and it is the user's declaration, not a
+   guess. `hi` is not an accepted value.
+   - `ur` uses the Urdu-trained Whisper (25.3% of words wrong on 120 UrduSER
+     clips, against 48.0% for plain Whisper small).
+   - `en` and `mixed` use Groq's larger Whisper when it is turned on, otherwise
+     Whisper small. `mixed` adds a hint that keeps English words in English letters.
 3. **Devanagari guard.** In every mode, a transcript containing Devanagari is
    labelled `unsupported` and withheld (`*_devanagari_rejected`).
 4. Withheld input clears `transcript`, `whisper_raw_transcript`,
@@ -61,7 +66,7 @@ also asks whether its words may have been misheard:
 - The local planner then asks the user to repeat the message or type it,
   rather than answering from potentially misheard words. This check is not
   applied to typed `/chat` input.
-- Fixed crisis and urgent-medical routes take priority over transcript
+- Fixed safety and urgent-medical routes take priority over transcript
   clarification. `medical_urgent` is a limited keyword/pattern route; its
   fixed guidance references 1122 in Pakistan or local emergency services
   elsewhere, and is not diagnosis or comprehensive triage.
@@ -80,9 +85,9 @@ clips, 10 speakers) shows the first-pass detector chose `hi` for 24/70 clips
 clips were detected as `en`. Under this policy those ~40% of Urdu clips are
 reported as `uncertain` in Detect mode instead of being silently forced to
 Urdu. The same report's forced-Urdu decode (mean CER 0.27) approximates the
-user-selected Urdu path, so Urdu speakers should select Urdu. This is an
-estimate from an existing report; the new path was not re-run on audio here
-(`ml/scripts/eval_whisper_language.py` now measures it as `current_withheld_rate`).
+user-selected Urdu path at the time. The Urdu-trained model added in December
+2026 improves the words, not the detection, so Urdu speakers should still
+select Urdu.
 
 ## 3. Text processing
 
@@ -122,7 +127,7 @@ estimate from an existing report; the new path was not re-run on audio here
 | `ml/roman_urdu.py` `AMBIGUOUS` `"hi"` | Urdu particle | Kept, documented |
 | `ml/llm_responder.py` prompt / validator | Devanagari prohibition | Kept and strengthened; Roman styles added |
 | `ml/responses.py` | Unsupported reply; Roman phrase banks | Reply text updated; Roman banks restored |
-| `frontend/js/app.js`, `index.html` | Language labels; spoken-language selector | Labels for `roman_urdu`/`uncertain`; selector has no Hindi option |
+| `frontend/js/app.js`, `index.html` | Language labels; spoken-language selector | Labels for `roman_urdu`/`uncertain`; selector has "Urdu + English" and no Hindi option |
 | `ml/data/eval/text_eval.csv`, `text_eval_heldout.csv` rows labelled `hindi` | Devanagari negative test rows | Kept; eval scripts expect `unsupported` |
 | `ml/scripts/eval_text_emotion.py`, `eval_text_context.py` | Label mapping | Only `hindi` → `unsupported` (Roman Urdu scored as supported) |
 | `ml/scripts/eval_whisper_language.py`, `eval_mixed_script_transcription.py` | "Production" strategy mirrored the Urdu fallback | Updated to the new policy; forced-Urdu kept as a labelled comparison |

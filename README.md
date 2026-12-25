@@ -26,9 +26,21 @@ Emotion outputs are model estimates, not diagnoses. Symptom recognition is rule-
 
 Python, FastAPI, vanilla HTML/CSS/JavaScript, faster-whisper, Hugging Face Transformers, MediaPipe (in the browser), Kokoro text-to-speech, librosa, and (optionally) Groq's API.
 
-## Architecture
+## How it works
 
-The browser sends recordings to `POST /analyze` and typed messages to `POST /chat`. The FastAPI backend runs audio, transcription, text-emotion, fusion, and response components in `ml/`. Conversation history is kept in browser storage and sent with each request. See [the workflow](docs/PROJECT_WORKFLOW.md) and [the current conversation-quality and bidi report](docs/ECHON_conversation_quality_and_bidi_report.md) for the latest behavior, thresholds, test evidence, and limitations.
+![How ECHON works](docs/figures/01_architecture.png)
+
+The page sends recordings to `POST /analyze` and typed messages to `POST /chat`. The backend reads the emotion in the words and voice, adds the expression if the camera is on, and chooses a reply. Conversations are kept in the browser. More in [the architecture](docs/SYSTEM_ARCHITECTURE.md) and [the workflow](docs/PROJECT_WORKFLOW.md).
+
+## Results
+
+| Part, tested on people, recordings or photos it never saw | Result |
+|---|---|
+| Voice emotion, six emotions (guessing: 17%) | Urdu 44.7%, English 63.9% to 65.2% |
+| Facial expression, six emotions | 73.0% on RAF-DB, 58.2% on FER2013 |
+| Words wrong in spoken Urdu | 25.3% (48.0% before) |
+
+All graphs, with captions ready for a report, are in [Figures for the report](docs/REPORT_FIGURES.md).
 
 ## Run locally
 
@@ -62,25 +74,35 @@ Open <http://127.0.0.1:5500>. See [Setup and usage](docs/SETUP_AND_USAGE.md) for
 
 ## Documentation
 
-- [Project overview](docs/PROJECT_OVERVIEW.md)
-- [System architecture](docs/SYSTEM_ARCHITECTURE.md)
-- [Application workflow](docs/PROJECT_WORKFLOW.md)
-- [Models and AI](docs/MODELS_AND_AI.md)
-- [Multimodal upgrade: what changed and how it was measured](docs/ECHON_multimodal_upgrade.md)
-- [Datasets](docs/DATASETS.md)
-- [Setup and usage](docs/SETUP_AND_USAGE.md)
+| Document | Contents |
+|---|---|
+| [Project overview](docs/PROJECT_OVERVIEW.md) | What ECHON is, features, results, limitations |
+| [System architecture](docs/SYSTEM_ARCHITECTURE.md) | Parts, endpoints, how signals are combined, privacy |
+| [Workflow](docs/PROJECT_WORKFLOW.md) | What happens to one message, step by step |
+| [Models and AI](docs/MODELS_AND_AI.md) | Every model, what it does, how good it is |
+| [Datasets](docs/DATASETS.md) | Data used, sizes, licences |
+| [Multimodal upgrade](docs/ECHON_multimodal_upgrade.md) | The December 2026 work and all its measurements |
+| [Figures for the report](docs/REPORT_FIGURES.md) | 14 graphs and diagrams with captions |
+| [Setup and usage](docs/SETUP_AND_USAGE.md) | Installing, running, settings, publishing |
+| [Language policy](docs/ECHON_language_policy.md) | Which languages are accepted and why |
+| [Groq monitoring](docs/ECHON_groq_model_monitoring.md) | Reply models, daily limits, what is shown |
 
-The older investigation and implementation reports in `docs/` record historical findings. Current language handling is described in [the language policy report](docs/ECHON_language_policy.md); historical reports are not a substitute for the current-code documentation above.
+The other reports in `docs/` are kept as a history of the project. Each says so at the top.
 
-## Tests and deployment status
+## Tests
 
-Run the automated tests from the repository root in the project virtual environment:
+From the repository root:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests
+python -m pytest tests
+```
+
+```powershell
 node --test "tests/frontend/*.test.js"
 ```
 
-On 26 December 2026 the working copy passed **445 pytest tests** (plus 265 subtests) and **17 Node tests**. Automated tests do not replace manual browser checks or live production checks; the detailed report distinguishes those evidence types.
+On 26 December 2026: **450 pytest tests** (plus 269 subtests) and **17 Node tests** passed. They do not cover a real microphone, webcam or infrared camera.
 
-As checked on 14 December 2026, the application code is at local commit `8f8c519`, which is not yet on `origin/main`. Azure runs revision `echon-api--groq12132159` on 100% of traffic, using image source tag `57720fa1746bea06f2f0b9fb101045ea0a6ac3e7`; that backend deployment predates the current local code. Its `/status` endpoint reports Groq replies enabled with `openai/gpt-oss-120b`. No Vercel deployment of the current frontend revision was verified. The December 2026 multimodal upgrade is not deployed yet; its image also downloads the speaking voice and the Urdu speech model.
+## Where it runs
+
+The page is on Vercel and is published from `main`. The backend is an Azure container app. [Setup and usage](docs/SETUP_AND_USAGE.md#publish) explains how to publish a new version. RAVDESS and RAF-DB, used for training, do not allow commercial use; see [Datasets](docs/DATASETS.md).

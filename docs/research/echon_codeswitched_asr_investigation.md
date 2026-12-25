@@ -1,5 +1,7 @@
 # ECHON: English–Urdu Code-Switched Speech Recognition
 
+> **Historical report.** It describes ECHON when it was written, and parts have changed since. For ECHON as it is now, see the [project overview](../PROJECT_OVERVIEW.md), [models](../MODELS_AND_AI.md) and the [multimodal upgrade](../ECHON_multimodal_upgrade.md).
+
 **Scope:** Read-only investigation of the current speech-to-text path and public ASR research/model documentation. This report recommends an evaluation and architecture; it does not change code, models, data, configuration, or training.
 
 **Status:** This investigation predates integration of the user-selected

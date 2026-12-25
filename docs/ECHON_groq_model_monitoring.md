@@ -1,6 +1,11 @@
 # ECHON: Groq model usage, limits and active-model monitoring
 
-**Status:** not committed, not deployed. Production (Azure revision `echon-api--outcheck12142322`, image `e60b09a`) does not have this yet. The new badge stays hidden until the backend is deployed, because older backends have no `/llm/status`.
+**Status (26 December 2026):** live. The badge and its panel are on the website, and the backend has `/llm/status`. Sections 1 to 8 were written on 14 December and describe that work.
+
+**Changed since:**
+
+- **Backup models never answer someone who is hurting.** When the main model ran out, the smaller backup told a lonely student that hostel loneliness "has its own fun". If the person is sad, angry, afraid or in distress, ECHON now uses its own words. The panel then says "backup models are not used for someone who is hurting".
+- **There can be several backups,** listed in `ECHON_LLM_FALLBACK_MODELS`. The live site has two: `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`.
 
 ## 1. Groq limits for the two models
 

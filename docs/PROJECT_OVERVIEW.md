@@ -2,60 +2,79 @@
 
 ## What ECHON is
 
-ECHON is a local web application for conversational voice and text input. It estimates the emotion expressed by a message and, for recordings, the emotion suggested by acoustic features. It uses those estimates and the conversation history to select a supportive reply. Emotion recognition here is an uncertain software estimate, not a medical or psychological assessment.
+ECHON is a companion you can talk to in English, Urdu or a mix of the two. It pays attention to what you say, how you say it and, if you allow the camera, how you look. It remembers the conversation, chooses a fitting reply, and says it aloud in its own voice.
 
-## Problem and objectives
+ECHON is a computer program and says so. Its readings of emotion are estimates, not a medical or psychological assessment.
 
-The project explores whether considering both a person's words and the sound of their voice can give a more useful conversational signal than text alone. It aims to:
+![How ECHON works](figures/01_architecture.png)
 
-- accept either speech or typed text;
-- handle English and several English–Urdu writing styles;
-- keep audio and text predictions separate, show how fusion was calculated, and treat disagreement cautiously;
-- return a usable local response without requiring an external language-model account.
+## The problem
+
+Most emotion software reads one signal, usually text. But "I'm fine" can mean very different things depending on the voice and face behind it. Software that does notice sadness often answers badly: it gives advice nobody asked for, or shows an emergency number to someone who is only tired.
+
+ECHON aims to:
+
+- read words, voice and face together, and keep each reading visible;
+- work in English, Urdu script, Roman Urdu and mixtures of them;
+- respond the way research on emotional support recommends: understand first, advise only if wanted;
+- stay friendly, natural and sometimes funny, without pretending to be human;
+- keep working without a paid AI service.
 
 ## Main features
 
-- Browser microphone recording, live waveform display, and a 60-second recording cap.
-- Typed multi-turn conversations, stored in the browser.
-- Speech transcription, language checks, audio-quality assessment, and vocal-profile summaries.
-- Six shared emotion labels: `angry`, `disgust`, `fearful`, `happy`, `neutral`, and `sad`.
-- Fixed-weight, reliability-adjusted score fusion and a separate disagreement interpreter.
-- Rule-based response planning with phrase banks; optional Groq-based reply wording.
-- Dialogue-act, intent, topic, and bounded conversation-state tracking for small talk, activities, jokes, waiting/arrival, questions, advice, corrections, and follow-ups.
-- Pattern-based urgent-symptom routing and voice-transcription uncertainty handling; unclear voice input prompts the user to repeat, while typed messages are not marked transcription-uncertain.
-- Mixed English–Urdu message rendering that isolates opposite-direction text without changing its content.
-- A curated local advice library for common student and everyday situations, with repetition-aware reply selection.
-- Optional language-selection control for English or Urdu speech.
+| Feature | What it does |
+|---|---|
+| Voice and text chat | Record up to 60 seconds, or type. Hands-free mode keeps a spoken conversation going. |
+| Emotion from words | Reads 28 labels and groups them into six emotions: angry, disgust, fearful, happy, neutral and sad. |
+| Emotion from voice | Reads the same six from how the words were said. |
+| Emotion from the face (optional) | Reads expression on the user's own device. Pictures never leave it. Works with an infrared camera on Windows laptops. |
+| Combining | Weighs each signal by how far it can be trusted. |
+| Finer feelings | Names 22 feelings such as lonely, guilty, proud or stressed, and answers those. |
+| Conversation memory | Tracks topic, corrections, earlier turns and what the user asked for. |
+| Care | Comforts first. An emergency number appears only when there is danger. |
+| Own voice | Speaks English, Urdu and Roman Urdu with one consistent voice. |
+| Echo | A drawn character that listens, thinks, talks and reacts. Also an expression game and a breathing exercise. |
 
-## Supported input languages
+## Languages
 
-| Input | Current handling |
+| Input | Handling |
 |---|---|
 | English | Supported |
 | Urdu in Urdu script | Supported |
-| Urdu written in Latin letters (Roman Urdu) | Supported |
-| English mixed with Urdu script | Supported |
-| English mixed with Roman Urdu | Supported |
-| Devanagari text or transcription | Unsupported; text is withheld from emotion analysis and Groq |
-| Speech not confirmed as English or Urdu | Marked uncertain; transcription is withheld |
+| Roman Urdu (Urdu in English letters) | Supported; emotion reading is weakest here |
+| English mixed with either form of Urdu | Supported |
+| Hindi script (Devanagari) | Not supported; ECHON says so and does not analyse it |
+| Speech not recognised as English or Urdu | Not used; ECHON asks the user to choose a language, repeat or type |
 
-In automatic speech mode, Whisper must identify English or Urdu and the combined English/Urdu language probability must meet the configured threshold. Choosing English or Urdu explicitly is a user declaration that selects the decode language; it does not verify the spoken language. See [the language policy report](ECHON_language_policy.md).
+See [the language policy](ECHON_language_policy.md).
 
-## What is distinctive in this implementation
+## Results in brief
 
-ECHON does not treat the fused label as a fact about the user. It exposes separate modality readings and uncalibrated fused scores, then gates conversational comments about voice/text differences on audio quality, model confidence, text strength, and recent clarification history. Roman Urdu words are transliterated only for the text classifier; the user's message is not rewritten.
+Measured on people, recordings or photos the models did not see in training. With six emotions, guessing gives 17%.
 
-## Current limitations
+| Part | Result |
+|---|---|
+| Voice emotion, Urdu | 44.7% (30.4% with the earlier model) |
+| Voice emotion, English | 63.9% on RAVDESS, 65.2% on CREMA-D |
+| Facial expression | 73.0% on RAF-DB, 58.2% on FER2013 |
+| Voice, words and face together (four emotions, 180 clips) | 59.4%; guessing gives 25% |
+| Words wrong when writing down Urdu speech | 25.3% (48.0% before) |
 
-- Both trained audio classifiers use hand-crafted acoustic features and acted datasets. Evaluation reports show weak generalization, particularly across speakers and corpora.
-- The text classifier is pretrained on multilingual, machine-translated GoEmotions data. Roman Urdu support relies on lexicon-based preparation, not Roman Urdu fine-tuning.
-- Whisper small may not confirm Urdu speech in automatic mode; such transcripts are withheld rather than guessed. Users can select Urdu.
-- Emotion scores and fused scores are not calibrated probabilities of a person's feelings.
-- The disagreement layer is deliberately conservative and can miss genuine differences.
-- Local replies use fixed phrase banks and lightweight keyword/intent rules. The optional LLM can phrase a reply but is not the safety or emotion-classification layer.
-- The self-harm/crisis response is pattern-triggered and not crisis care; no deployment-specific crisis line is configured. A separate urgent-medical route recognizes a limited set of symptom phrases and mentions 1122 in Pakistan or local emergency services elsewhere. Neither route is clinical triage.
-- Medical, activity, and conversational intent detection use hand-maintained rules; unfamiliar wording can be missed. The 0.5 transcript-confidence threshold and segment rule are heuristic, not calibrated word-accuracy estimates.
-- The optional Groq model requires network access and sends the transcript/message, recent history, and structured analysis to the provider.
-- This is a prototype, not a clinical or production support service. Evaluation data is limited and largely acted or author-written.
+The graphs are in [Figures for the report](REPORT_FIGURES.md). Methods and details are in [the multimodal upgrade report](ECHON_multimodal_upgrade.md).
 
-See [models and AI](MODELS_AND_AI.md), [datasets](DATASETS.md), [setup and usage](SETUP_AND_USAGE.md), and the [current conversation-quality and mixed-script rendering report](ECHON_conversation_quality_and_bidi_report.md) for implementation details and test evidence.
+## Limitations
+
+- **Urdu voice reading is right less than half the time on its own.** It is a hint that is combined with the words.
+- **Most training speech and many training photos are acted.** Expect lower accuracy with everyday emotion.
+- **Roman Urdu is the weakest language** for reading emotion: 47% on 30 held-out messages.
+- **About one Urdu word in four is misheard** on acted, TV-style speech.
+- **Combining three signals was tested on only 180 clips,** so the gain is smaller than the margin of error.
+- **Finer feelings depend on the words used,** so unusual wording can be missed.
+- **The recognition of danger and of medical symptoms uses written rules.** It can miss unusual wording and is not a clinical check.
+- **Groq gives 100 replies a day per model** on the current account. After that ECHON uses its own, less varied phrases.
+- **Some training data may not be used commercially.** See [Datasets](DATASETS.md).
+- **ECHON is a prototype,** not a therapist or an emergency service.
+
+## More
+
+[Architecture](SYSTEM_ARCHITECTURE.md) · [Workflow](PROJECT_WORKFLOW.md) · [Models](MODELS_AND_AI.md) · [Datasets](DATASETS.md) · [Setup](SETUP_AND_USAGE.md)

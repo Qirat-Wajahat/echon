@@ -1,5 +1,26 @@
 # ECHON model inventory and evaluation
 
+> **Updated 26 December 2026.** The table below lists the models ECHON uses now. The sections after it are the audit of 14 December 2026, kept because they document the earlier models and tests in detail. Where they say "current", they mean that date.
+
+## Models in use on 26 December 2026
+
+| Model | Kind | Size | Trained by this project | Main result |
+|---|---|---:|---|---|
+| `ml/models/voice_emotion_head.npz` | Linear classifier on 1,536 numbers from the Whisper-small encoder | 47 KB | Yes: 11,690 clips, 125 speakers | 44.7% Urdu, 63.9% RAVDESS, 65.2% CREMA-D |
+| `frontend/js/face-model.json` | Network with one hidden layer of 64 units, on MediaPipe measurements | 613 KB | Yes: 24,440 photos | 73.0% RAF-DB, 58.2% FER2013 |
+| MediaPipe Face Landmarker | Finds the face and its movements, in the browser | 3.8 MB | No | Not tested separately |
+| `Horizon-Labs/multilingual-emotions-small` | Text model, 28 labels | 563 MB | No | 73% to 80% on development messages; 47% Roman Urdu and 63% mixed on held-out ones |
+| faster-whisper `small` | Speech to text, language detection, voice encoder | 484 MB | No | 0% wrong on 12 English clips, 48.0% on 120 Urdu clips |
+| `whisper-small-urdu-fyp-v5` | Speech to text for Urdu | 248 MB after conversion | No | 25.3% of words wrong on 120 Urdu clips |
+| Silero VAD | Finds speech in a recording | 1.2 MB | No | Not tested separately |
+| Kokoro-82M | ECHON's voice | 206 MB | No | Understood by Whisper; not rated by people |
+| Groq `openai/gpt-oss-120b`, with two backups | Words the replies (optional) | hosted | No | See section on Groq below |
+| Groq `whisper-large-v3-turbo` | Speech to text for chosen English and mixed speech (optional) | hosted | No | 12.3% of words wrong on 32 mixed clips |
+
+**Changed since the audit:** the two Random Forest voice models are no longer loaded; the face model, the Urdu speech model, ECHON's voice and Groq transcription are new. Plain explanations are in [Models and AI](MODELS_AND_AI.md), graphs in [Figures for the report](REPORT_FIGURES.md), and methods in [the multimodal upgrade](ECHON_multimodal_upgrade.md).
+
+# Audit of 14 December 2026
+
 **Audit date:** 2026-12-14
 **Scope:** Current repository source, saved model files, evaluation data and reports, and the locally cached pretrained assets used to verify model metadata. No model was trained, fine-tuned, or updated for this audit.
 
@@ -56,7 +77,7 @@ Categories overlap. For example, Whisper small is pretrained, transformer-based,
 
 ### Production and deployment status
 
-The current local backend loads the combined audio classifier, Whisper small, and the text classifier. `vad_filter=True` makes faster-whisper use its packaged Silero VAD asset. Groq is opt-in in local configuration and falls back to the local planner when disabled, unavailable, rate-limited, or invalid.
+On 14 December 2026 the backend loaded the combined audio classifier, Whisper small, and the text classifier. `vad_filter=True` makes faster-whisper use its packaged Silero VAD asset. Groq is opt-in in local configuration and falls back to the local planner when disabled, unavailable, rate-limited, or invalid.
 
 The last recorded deployment verification is documented in [`ECHON_conversation_quality_and_bidi_report.md`](ECHON_conversation_quality_and_bidi_report.md): on 2026-12-14, Azure revision `echon-api--groq12132159` received 100% traffic and `/status` reported Groq enabled with `openai/gpt-oss-120b`. The deployed image source tag was `57720fa1746bea06f2f0b9fb101045ea0a6ac3e7`, which predates the current local application commit `8f8c519`. Thus this inventory describes the current local source; it does **not** claim that the latest local application changes are deployed. The exact deployed local checkpoint revisions were not verified.
 

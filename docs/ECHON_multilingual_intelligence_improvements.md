@@ -1,5 +1,7 @@
 # ECHON — Multilingual understanding, conversation context, microphone fix and interface redesign
 
+> **Historical report.** It describes ECHON when it was written, and parts have changed since. For ECHON as it is now, see the [project overview](PROJECT_OVERVIEW.md), [models](MODELS_AND_AI.md) and the [multimodal upgrade](ECHON_multimodal_upgrade.md).
+
 This report covers one round of work on branch `echon-multilingual-conversation`. Everything ran on the
 target hardware class (CPU only, no GPU). No model was retrained or replaced, and no paid service was added.
 Groq (`openai/gpt-oss-120b`) is still the only optional external LLM, and it never produces emotion scores.

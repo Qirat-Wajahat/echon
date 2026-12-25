@@ -1,5 +1,7 @@
 # Urdu–English code-switch ASR evaluation set
 
+> **Since December 2026** pure Urdu speech is written down by a Whisper model trained further on Urdu. It is measured on 120 other recordings by `ml/scripts/eval_urdu_asr.py`; see [the multimodal upgrade](../../../../docs/ECHON_multimodal_upgrade.md). This set is still used for mixed speech.
+
 This set is used by `ml/scripts/eval_codeswitch_asr.py`. It measures how ECHON's Whisper decoding handles code-switched speech, and reports pure English and pure Urdu separately.
 
 ## Contents

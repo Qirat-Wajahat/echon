@@ -1,5 +1,7 @@
 # ECHON diagnostic: fusion and mixed-script transcription (historical checkpoint)
 
+> **Historical report.** It describes ECHON when it was written, and parts have changed since. For ECHON as it is now, see the [project overview](PROJECT_OVERVIEW.md), [models](MODELS_AND_AI.md) and the [multimodal upgrade](ECHON_multimodal_upgrade.md).
+
 Historical checkpoint from the earlier mixed-script implementation. It is not
 an active work log; its "Changes on disk" and "To resume" sections describe the
 state at the time this note was saved. It predates

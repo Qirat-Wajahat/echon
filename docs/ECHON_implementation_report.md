@@ -1,5 +1,7 @@
 # ECHON — Multilingual Understanding, Disagreement Awareness, and Conversational Replies
 
+> **Historical report.** It describes ECHON when it was written, and parts have changed since. For ECHON as it is now, see the [project overview](PROJECT_OVERVIEW.md), [models](MODELS_AND_AI.md) and the [multimodal upgrade](ECHON_multimodal_upgrade.md).
+
 Implementation report, 2026-11-12. Builds on `docs/ECHON_investigation_report.md`.
 This is a historical implementation snapshot. Current language support
 (see `docs/ECHON_language_policy.md`): English, Urdu script, Roman Urdu, and

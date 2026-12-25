@@ -1,5 +1,7 @@
 # ECHON: conversational quality and mixed English–Urdu rendering
 
+> **Historical report.** It describes ECHON when it was written, and parts have changed since. For ECHON as it is now, see the [project overview](PROJECT_OVERVIEW.md), [models](MODELS_AND_AI.md) and the [multimodal upgrade](ECHON_multimodal_upgrade.md).
+
 The work builds on commit `e6606d3`, branch `echon-multilingual-conversation`. The application changes are committed locally as `8f8c519` and add conversational intents, voice-transcript uncertainty handling, Groq prompt behavior, and mixed-script rendering. Speech recognition decoding, emotion models, audio/text fusion, and disagreement handling are otherwise unchanged; nothing was retrained. No paid service was added: Groq remains optional.
 
 **Status checked 2026-12-14:** local application code is at `8f8c519`; the remote feature branch is at `e6606d3`, and `origin/main` is at `bd968a3`. The current commit is not pushed to `origin/main`. Azure's active revision is `echon-api--groq12132159`, healthy and receiving 100% of traffic. It uses `echon-api:latest`, whose digest `sha256:4dbcd4fc0b77131adeff1794cef4fed2932754d24dedfe0541b66c9d4c1453fb` matches the immutable ACR source tag `57720fa1746bea06f2f0b9fb101045ea0a6ac3e7`. The Azure backend image predates `8f8c519`; it does not contain the changes documented here. A live `GET /status` confirms Groq replies are enabled with `openai/gpt-oss-120b`. No Vercel deployment of the current frontend revision was verified. Earlier wording that called the production source `e6606d3` was incorrect.

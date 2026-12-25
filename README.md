@@ -101,7 +101,7 @@ python -m pytest tests
 node --test "tests/frontend/*.test.js"
 ```
 
-On 26 December 2026: **456 pytest tests** (plus 276 subtests) and **17 Node tests** passed. They do not cover a real microphone, webcam or infrared camera.
+On 26 December 2026: **464 pytest tests** (plus 284 subtests) and **17 Node tests** passed. They do not cover a real microphone, webcam or infrared camera.
 
 ## Where it runs
 

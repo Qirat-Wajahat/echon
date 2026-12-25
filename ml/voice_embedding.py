@@ -29,8 +29,8 @@ def normalize_level(audio: np.ndarray) -> np.ndarray:
     return audio * (0.9 / peak) if peak > 1e-4 else audio
 
 
-def embed(whisper_model, audio: np.ndarray) -> np.ndarray:
-    """One pooled embedding for up to WINDOW_SECONDS of 16 kHz mono audio."""
+def encode(whisper_model, audio: np.ndarray):
+    """Whisper's encoder output for up to WINDOW_SECONDS of 16 kHz mono audio."""
     audio = normalize_level(audio[: int(WINDOW_SECONDS * SAMPLE_RATE)])
     minimum = int(MIN_SECONDS * SAMPLE_RATE)
     if len(audio) < minimum:
@@ -41,7 +41,12 @@ def embed(whisper_model, audio: np.ndarray) -> np.ndarray:
     features = whisper_model.feature_extractor(audio, padding=0)[:, :frames]
     if features.shape[1] % 2:
         features = np.pad(features, ((0, 0), (0, 1)), mode="edge")
-    states = np.array(whisper_model.encode(np.ascontiguousarray(features)), dtype=np.float32)[0]
+    return whisper_model.encode(np.ascontiguousarray(features))
+
+
+def embed(whisper_model, audio: np.ndarray) -> np.ndarray:
+    """One pooled embedding for up to WINDOW_SECONDS of 16 kHz mono audio."""
+    states = np.array(encode(whisper_model, audio), dtype=np.float32)[0]
     return np.concatenate([states.mean(axis=0), states.std(axis=0)])
 
 

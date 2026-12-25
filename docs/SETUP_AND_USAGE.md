@@ -173,7 +173,7 @@ python -m pytest tests
 node --test "tests/frontend/*.test.js"
 ```
 
-On 26 December 2026: 456 passed plus 276 subtests, and 17 Node tests passed. They do not cover a real microphone, webcam or infrared camera, or the look of every browser.
+On 26 December 2026: 464 passed plus 284 subtests, and 17 Node tests passed. They do not cover a real microphone, webcam or infrared camera, or the look of every browser.
 
 ## Draw the report's graphs again
 

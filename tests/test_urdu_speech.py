@@ -37,6 +37,7 @@ def run(detected, spoken_language=None, urdu_model=True, groq=False):
 
     with patch.object(pipeline, "whisper_model", model(detected, "plain words", decoded)), \
             patch.object(pipeline, "urdu_whisper_model", model("ur", URDU, decoded) if urdu_model else None), \
+            patch.object(pipeline, "is_all_english", return_value=False), \
             patch.object(pipeline, "decode_audio", return_value=[0.0] * 16000), \
             patch.object(groq_asr, "groq_asr_status", return_value={"enabled": groq}), \
             patch.object(groq_asr, "transcribe", side_effect=groq_transcribe):

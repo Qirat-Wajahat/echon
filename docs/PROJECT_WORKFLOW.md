@@ -16,7 +16,7 @@ What happens to one message, in order. For the parts and files involved, see [Sy
    | Detect | Whisper small finds the language. If it hears Urdu, the Urdu-trained Whisper writes the words. |
    | English | Groq Whisper when turned on, otherwise Whisper small |
    | Urdu | The Urdu-trained Whisper |
-   | Urdu + English | Groq Whisper when turned on, otherwise Whisper small, with a hint to keep English words in English letters |
+   | Urdu + English | Groq Whisper when turned on, otherwise Whisper small, with a hint to keep English words in English letters. A recording that is all English is written down as English |
 
 7. **Check the language.** Hindi script, or speech that is not clearly English or Urdu, is not used. If the words were probably misheard, ECHON asks for a repeat.
 8. **Read the words.** The text model scores 28 labels, clause by clause, and groups them into the six emotions. Roman Urdu words are turned into Urdu script for the model only.

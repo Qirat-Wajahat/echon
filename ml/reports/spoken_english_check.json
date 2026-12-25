@@ -1,0 +1,101 @@
+{
+ "limits": {
+  "clearly_not_english": 0.05,
+  "clearly_english": 0.8,
+  "careful_look": 0.5
+ },
+ "groups": {
+  "english_accent / dev": {
+   "clips": 16,
+   "taken_as_english": 16,
+   "needed_the_careful_look": 5
+  },
+  "english_accent / test": {
+   "clips": 24,
+   "taken_as_english": 24,
+   "needed_the_careful_look": 12
+  },
+  "english_crema / dev": {
+   "clips": 12,
+   "taken_as_english": 12,
+   "needed_the_careful_look": 1
+  },
+  "english_crema / test": {
+   "clips": 12,
+   "taken_as_english": 12,
+   "needed_the_careful_look": 1
+  },
+  "english_ravdess / dev": {
+   "clips": 12,
+   "taken_as_english": 12,
+   "needed_the_careful_look": 2
+  },
+  "english_ravdess / test": {
+   "clips": 12,
+   "taken_as_english": 12,
+   "needed_the_careful_look": 2
+  },
+  "mixed / dev": {
+   "clips": 16,
+   "taken_as_english": 0,
+   "needed_the_careful_look": 1
+  },
+  "mixed / test": {
+   "clips": 32,
+   "taken_as_english": 0,
+   "needed_the_careful_look": 4
+  },
+  "mostly_english / dev": {
+   "clips": 8,
+   "taken_as_english": 2,
+   "needed_the_careful_look": 5
+  },
+  "mostly_english / test": {
+   "clips": 16,
+   "taken_as_english": 2,
+   "needed_the_careful_look": 8
+  },
+  "urdu / dev": {
+   "clips": 18,
+   "taken_as_english": 0,
+   "needed_the_careful_look": 7
+  },
+  "urdu / test": {
+   "clips": 18,
+   "taken_as_english": 0,
+   "needed_the_careful_look": 6
+  }
+ },
+ "median_quick_seconds": 0.33,
+ "median_careful_seconds": 8.27,
+ "surprises": [
+  {
+   "group": "mostly_english",
+   "split": "dev",
+   "quick": 0.668,
+   "careful": 0.705,
+   "reference": "یار, I really need a break from everything."
+  },
+  {
+   "group": "mostly_english",
+   "split": "dev",
+   "quick": 0.727,
+   "careful": 0.924,
+   "reference": "یار, I really need a break from everything."
+  },
+  {
+   "group": "mostly_english",
+   "split": "test",
+   "quick": 0.244,
+   "careful": 0.654,
+   "reference": "امی said that I should take some rest."
+  },
+  {
+   "group": "mostly_english",
+   "split": "test",
+   "quick": 0.869,
+   "careful": null,
+   "reference": "Actually, مجھے this movie was really boring."
+  }
+ ]
+}

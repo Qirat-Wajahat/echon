@@ -15,6 +15,7 @@ if PROJECT_ROOT not in sys.path:
 from ml.audio_features import assess_audio_quality, pitch_track
 from ml.voice_emotion import SAMPLE_RATE, VoiceEmotionModel
 from ml.mixed_script import recover_english_words
+from ml.spoken_english import is_all_english
 from ml.whisper_codeswitch import CODE_SWITCH_PROMPT, CODE_SWITCH_STRATEGY, DECODE_OPTIONS
 from ml.dialogue import detect_dialogue_act
 from ml.feelings import choose_feeling
@@ -140,8 +141,16 @@ def transcribe_audio(file_path, return_stages=False, spoken_language=None):
 
     if spoken_language:
         # The user declared the language; Whisper is not asked to guess it.
+        audio = None
+        decode_strategy = f"user_selected_{spoken_language}"
         forced = "ur" if spoken_language == "mixed" else spoken_language
-        if spoken_language == "mixed" and CODE_SWITCH_ENABLED:
+        if spoken_language == "mixed":
+            audio = decode_audio(file_path, sampling_rate=16000)
+            if is_all_english(whisper_model, audio):
+                # Written down as Urdu, a fully English sentence loses its words.
+                forced = "en"
+                decode_strategy = "user_selected_mixed_all_english"
+        if decode_strategy == "user_selected_mixed" and CODE_SWITCH_ENABLED:
             # "Urdu + English": Urdu decoding with a code-switched style prompt,
             # so English words are more likely to stay in Latin script. "Urdu"
             # alone is a plain Urdu decode.
@@ -160,10 +169,10 @@ def transcribe_audio(file_path, return_stages=False, spoken_language=None):
                 asr["groq_unavailable"] = str(reason)
                 print(f"[transcription] Groq speech-to-text unavailable ({reason}); using local Whisper small")
         if segments is None:
-            audio = decode_audio(file_path, sampling_rate=16000)
+            if audio is None:
+                audio = decode_audio(file_path, sampling_rate=16000)
             segments, info = whisper_model.transcribe(audio, language=forced, **options)
         raw_detected_language = None
-        decode_strategy = f"user_selected_{spoken_language}"
         application_language = forced
         language_reason = "user_selected"
     else:

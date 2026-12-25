@@ -1,0 +1,450 @@
+[
+ {
+  "file": "english_dev_01_asad.mp3",
+  "reference": "Let's talk freely.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_01_uzma.mp3",
+  "reference": "Let's talk freely.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_02_asad.mp3",
+  "reference": "I had a really long day today.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_02_uzma.mp3",
+  "reference": "I had a really long day today.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_03_asad.mp3",
+  "reference": "Sounds perfect, friend.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_03_uzma.mp3",
+  "reference": "Sounds perfect, friend.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_04_asad.mp3",
+  "reference": "Honestly, I don't know what to do anymore.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_04_uzma.mp3",
+  "reference": "Honestly, I don't know what to do anymore.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_05_asad.mp3",
+  "reference": "My exam went badly and I feel terrible.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_05_uzma.mp3",
+  "reference": "My exam went badly and I feel terrible.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_06_asad.mp3",
+  "reference": "Can you tell me something funny?",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_06_uzma.mp3",
+  "reference": "Can you tell me something funny?",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_07_asad.mp3",
+  "reference": "I'm fine, just a little tired.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_07_uzma.mp3",
+  "reference": "I'm fine, just a little tired.",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_08_asad.mp3",
+  "reference": "Good morning, how are you?",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_dev_08_uzma.mp3",
+  "reference": "Good morning, how are you?",
+  "group": "english_accent",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_01_asad.mp3",
+  "reference": "What should we talk about?",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_01_uzma.mp3",
+  "reference": "What should we talk about?",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_02_asad.mp3",
+  "reference": "I got the job and I'm so happy!",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_02_uzma.mp3",
+  "reference": "I got the job and I'm so happy!",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_03_asad.mp3",
+  "reference": "Nobody listens to me at home.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_03_uzma.mp3",
+  "reference": "Nobody listens to me at home.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_04_asad.mp3",
+  "reference": "Thank you, that really helped.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_04_uzma.mp3",
+  "reference": "Thank you, that really helped.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_05_asad.mp3",
+  "reference": "I miss my best friend.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_05_uzma.mp3",
+  "reference": "I miss my best friend.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_06_asad.mp3",
+  "reference": "Yes, exactly.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_06_uzma.mp3",
+  "reference": "Yes, exactly.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_07_asad.mp3",
+  "reference": "Why does this always happen to me?",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_07_uzma.mp3",
+  "reference": "Why does this always happen to me?",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_08_asad.mp3",
+  "reference": "I'm nervous about my presentation tomorrow.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_08_uzma.mp3",
+  "reference": "I'm nervous about my presentation tomorrow.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_09_asad.mp3",
+  "reference": "It was a beautiful evening with my family.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_09_uzma.mp3",
+  "reference": "It was a beautiful evening with my family.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_10_asad.mp3",
+  "reference": "Please don't be angry with me.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_10_uzma.mp3",
+  "reference": "Please don't be angry with me.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_11_asad.mp3",
+  "reference": "I can't sleep at night.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_11_uzma.mp3",
+  "reference": "I can't sleep at night.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_12_asad.mp3",
+  "reference": "Okay, let's start again.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "english_test_12_uzma.mp3",
+  "reference": "Okay, let's start again.",
+  "group": "english_accent",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_dev_01_asad.mp3",
+  "reference": "I was so tired, پھر میں سو گیا۔",
+  "group": "mostly_english",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_dev_01_uzma.mp3",
+  "reference": "I was so tired, پھر میں سو گیا۔",
+  "group": "mostly_english",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_dev_02_asad.mp3",
+  "reference": "My boss is so annoying, کیا کروں؟",
+  "group": "mostly_english",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_dev_02_uzma.mp3",
+  "reference": "My boss is so annoying, کیا کروں؟",
+  "group": "mostly_english",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_dev_03_asad.mp3",
+  "reference": "یار, I really need a break from everything.",
+  "group": "mostly_english",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_dev_03_uzma.mp3",
+  "reference": "یار, I really need a break from everything.",
+  "group": "mostly_english",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_dev_04_asad.mp3",
+  "reference": "The exam was very difficult, لیکن میں پاس ہو گیا۔",
+  "group": "mostly_english",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_dev_04_uzma.mp3",
+  "reference": "The exam was very difficult, لیکن میں پاس ہو گیا۔",
+  "group": "mostly_english",
+  "split": "dev",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_01_asad.mp3",
+  "reference": "I am so happy today, کیونکہ میرا بھائی آیا ہے۔",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_01_uzma.mp3",
+  "reference": "I am so happy today, کیونکہ میرا بھائی آیا ہے۔",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_02_asad.mp3",
+  "reference": "Honestly I don't know, سمجھ نہیں آ رہا۔",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_02_uzma.mp3",
+  "reference": "Honestly I don't know, سمجھ نہیں آ رہا۔",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_03_asad.mp3",
+  "reference": "امی said that I should take some rest.",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_03_uzma.mp3",
+  "reference": "امی said that I should take some rest.",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_04_asad.mp3",
+  "reference": "We went to the new restaurant, کھانا بہت اچھا تھا۔",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_04_uzma.mp3",
+  "reference": "We went to the new restaurant, کھانا بہت اچھا تھا۔",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_05_asad.mp3",
+  "reference": "I feel so lonely, کوئی بات نہیں کرتا۔",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_05_uzma.mp3",
+  "reference": "I feel so lonely, کوئی بات نہیں کرتا۔",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_06_asad.mp3",
+  "reference": "Let's go shopping tomorrow, ٹھیک ہے؟",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_06_uzma.mp3",
+  "reference": "Let's go shopping tomorrow, ٹھیک ہے؟",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_07_asad.mp3",
+  "reference": "My phone is not working, پتا نہیں کیا ہوا۔",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_07_uzma.mp3",
+  "reference": "My phone is not working, پتا نہیں کیا ہوا۔",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_08_asad.mp3",
+  "reference": "Actually, مجھے this movie was really boring.",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ },
+ {
+  "file": "mostly_english_test_08_uzma.mp3",
+  "reference": "Actually, مجھے this movie was really boring.",
+  "group": "mostly_english",
+  "split": "test",
+  "source": "synthetic_edge_tts"
+ }
+]

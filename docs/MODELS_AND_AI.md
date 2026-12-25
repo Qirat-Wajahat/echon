@@ -31,6 +31,7 @@ All results are on people, recordings or photos the model did not learn from.
 | | Held-out messages, 30 per language | Roman Urdu 47%, mixed 63% |
 | Urdu speech to text | UrduSER, 120 recordings | 25.3% of words wrong (Whisper small: 48.0%) |
 | Mixed speech to text | 32 computer-voiced clips | Groq 12.3% of words wrong, Whisper small 24.0% |
+| Noticing all-English speech when "Urdu + English" is chosen | 196 clips, 88 of them English | All 88 noticed; none of 48 mixed or 36 Urdu clips mistaken. 40 of the 88 are computer voices |
 | Finer feelings from the model | GoEmotions, unseen comments | 52% to 97% right, depending on the feeling |
 | Groq replies, ECHON's voice | | No listener or reader study has been done |
 
@@ -71,6 +72,7 @@ The earlier Random Forest with 33 hand-made sound features scored 30.4% on Urdu.
 - **Detect:** Whisper small finds the language, and the Urdu-trained model writes Urdu.
 - **Urdu:** always the Urdu-trained model, when it is installed.
 - **English, and Urdu + English:** Groq's larger Whisper when it is turned on, otherwise Whisper small.
+- **All-English speech with "Urdu + English" chosen:** Whisper small notices it, and it is written down as English. Written down as Urdu, 16 such clips lost every word.
 - **Hindi** script is never shown or converted.
 
 Module: `ml/groq_asr.py` and `backend/pipeline.py`. Models: [the Urdu model](https://huggingface.co/abdullah090809/whisper-small-urdu-fyp-v5) (Apache-2.0).

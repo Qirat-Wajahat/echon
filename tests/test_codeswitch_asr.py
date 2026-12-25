@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "ml" / "scripts"))
 from eval_codeswitch_asr import score  # noqa: E402
 
 
-def run(detected, text, spoken_language=None, avg_logprob=-0.2):
+def run(detected, text, spoken_language=None, avg_logprob=-0.2, all_english=False):
     calls = []
 
     def transcribe(audio, language=None, **options):
@@ -30,6 +30,7 @@ def run(detected, text, spoken_language=None, avg_logprob=-0.2):
         return iter(segments), info
 
     with patch.object(pipeline, "urdu_whisper_model", None), \
+            patch.object(pipeline, "is_all_english", return_value=all_english), \
             patch.object(pipeline.whisper_model, "transcribe", side_effect=transcribe), \
             patch.object(pipeline, "decode_audio", return_value=[0.0] * 16000):
         result = pipeline.transcribe_branch("clip.wav", True, spoken_language=spoken_language)
@@ -46,6 +47,21 @@ class CodeSwitchPathTests(unittest.TestCase):
         self.assertEqual(stages["decode_strategy"], "user_selected_mixed")
         self.assertEqual(language, "ur")
         self.assertIn("office", transcript)
+
+    def test_a_fully_english_recording_is_written_down_as_english(self):
+        (transcript, language, _, stages, _), calls = run("en", "Let's talk freely.", "mixed", all_english=True)
+        self.assertEqual([c["language"] for c in calls], ["en"])
+        self.assertNotIn("initial_prompt", calls[0])
+        self.assertEqual((transcript, language), ("Let's talk freely.", "en"))
+        self.assertEqual(stages["decode_path"], "standard")
+        self.assertEqual(stages["decode_strategy"], "user_selected_mixed_all_english")
+        self.assertEqual(stages["segments"][0]["end"], 2.5)
+
+    def test_only_the_urdu_english_choice_is_checked_for_english(self):
+        for spoken in ("ur", "en", None):
+            with self.subTest(spoken=spoken):
+                _, calls = run("ur", "میں ٹھیک ہوں", spoken, all_english=True)
+                self.assertEqual(calls[0]["language"], spoken)
 
     def test_urdu_only_selection_is_a_plain_urdu_decode(self):
         (transcript, language, _, stages, _), calls = run("hi", "میں ٹھیک ہوں", "ur")

@@ -38,7 +38,7 @@ def groq_reply(text, language="Urdu", status=200, headers=None, avg_logprob=-0.3
     return make_client, requests
 
 
-def run(spoken_language, client_factory, env=GROQ_ON, local_text="مقامی متن"):
+def run(spoken_language, client_factory, env=GROQ_ON, local_text="مقامی متن", all_english=False):
     local_calls = []
 
     def local_transcribe(audio, language=None, **options):
@@ -51,6 +51,7 @@ def run(spoken_language, client_factory, env=GROQ_ON, local_text="مقامی م�
     with patch.dict(os.environ, env, clear=False), \
             patch.object(groq_asr, "_http_client", side_effect=client_factory), \
             patch.object(pipeline, "urdu_whisper_model", None), \
+            patch.object(pipeline, "is_all_english", return_value=all_english), \
             patch.object(pipeline.whisper_model, "transcribe", side_effect=local_transcribe), \
             patch.object(pipeline, "decode_audio", return_value=[0.0] * 16000), \
             patch("builtins.open", unittest.mock.mock_open(read_data=b"RIFF")):
@@ -87,6 +88,15 @@ class GroqTranscriptionTests(unittest.TestCase):
         self.assertEqual(stages["decode_strategy"], "user_selected_mixed")
         self.assertEqual(language, "ur")
         self.assertIn("animations", transcript)
+
+    def test_mixed_choice_with_only_english_is_one_plain_english_request(self):
+        client, requests = groq_reply("Let's talk freely.", language="English")
+        (transcript, language, _, _, _), local = run("mixed", client, all_english=True)
+        self.assertEqual((len(requests), local), (1, []))
+        body = requests[0].content.decode("utf-8", "replace")
+        self.assertIn('name="language"\r\n\r\nen', body)
+        self.assertNotIn('name="prompt"', body)
+        self.assertEqual((transcript, language), ("Let's talk freely.", "en"))
 
     def test_urdu_choice_is_a_plain_urdu_request(self):
         client, requests = groq_reply("میں ٹھیک ہوں")

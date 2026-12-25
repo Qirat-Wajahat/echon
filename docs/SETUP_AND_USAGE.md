@@ -46,9 +46,14 @@ Local phrase-bank replies work without Groq. To opt in:
 2. Edit `.env` and set `GROQ_API_KEY` to a key from your Groq account. Do not commit the `.env` file or paste the key into logs or documentation.
 3. Leave `ECHON_LLM_ENABLED=1` to enable the optional feature, or set it to `0` to disable it.
 
-When enabled, transcripts or typed messages, recent conversation turns, and structured emotion/language analysis are sent to Groq. Raw audio is processed locally and is not sent to Groq. Groq errors, rate limits, unsuitable language/strategy, or invalid model replies use the local planner fallback.
+When enabled, the message or transcript, recent turns and the emotion readings are sent to Groq, which words the reply. If Groq fails or its answer does not pass ECHON's checks, ECHON's own phrases are used.
 
-Local use is opt-in and defaults to `ECHON_LLM_ENABLED=0`. In the production Azure Container App observed on 14 December 2026, Groq was enabled and `GROQ_API_KEY` referenced the Azure secret `groq-api-key`; the key value was not read or stored in this repository. Fixed crisis, urgent-medical, empty, unsupported/uncertain-language, and unclear-transcript replies are never sent to Groq. The API's `response_generation` diagnostics distinguish `path: llm` with `provider_outcome: success` from a local `planner` response and its fallback reason. See the [deployment and implementation status report](ECHON_conversation_quality_and_bidi_report.md).
+Two more settings are optional:
+
+- `ECHON_LLM_FALLBACK_MODELS`: backup reply models for when the main one is out of quota. They are never used for someone who is hurting.
+- `ECHON_ASR_PROVIDER=groq`: transcribe speech with Groq's larger Whisper when the user chooses "English" or "Urdu + English". **The recording itself is then sent to Groq.** Urdu and Detect stay on ECHON's server. The default is `local`, which sends no audio.
+
+Replies about danger or despair, urgent symptoms, unsupported languages and unclear recordings are never sent to Groq. The badge at the top of the page shows which model wrote the last reply; see [Groq monitoring](ECHON_groq_model_monitoring.md).
 
 ## Start the application
 
@@ -72,12 +77,12 @@ Set-Location frontend
 python -m http.server 5500
 ```
 
-Open <http://127.0.0.1:5500>. The frontend currently has its API URLs configured for `http://127.0.0.1:8000`.
+Open <http://127.0.0.1:5500>. On this address the page uses the backend at `http://127.0.0.1:8000` (see `frontend/js/config.js`).
 
 ## Use voice input
 
 1. Allow microphone access in the browser.
-2. On the landing screen or in a conversation, choose **Detect**, **English**, or **Urdu** as the spoken language. Detect is automatic; selecting English/Urdu tells Whisper which decode language to use.
+2. On the landing screen or in a conversation, choose **Detect**, **English**, **Urdu** or **Urdu + English**. Choosing your language gives better results than Detect, especially for Urdu.
 3. Start and stop recording. Recordings are capped at 60 seconds in the browser and backend.
 4. Wait for the backend to validate, convert, transcribe, analyze, and return a reply.
 
@@ -121,6 +126,12 @@ Values are read from the process environment; `backend/main.py` optionally loads
 | `ECHON_LLM_REASONING_EFFORT` | `low`; Groq model reasoning effort. |
 | `ECHON_LLM_TIMEOUT` | `20` seconds for the HTTP client timeout. |
 | `ECHON_LLM_CONNECT_TIMEOUT` | `6` seconds for establishing the Groq connection. |
+| `ECHON_LLM_FALLBACK_MODELS` | Empty; comma-separated backup reply models. |
+| `ECHON_LLM_USAGE_FILE` | A file in the system's temporary folder that counts Groq use; empty keeps the counts in memory only. |
+| `ECHON_ASR_PROVIDER` | `local`; `groq` sends chosen English and mixed speech to Groq for transcription. |
+| `ECHON_ASR_GROQ_MODEL` | `whisper-large-v3-turbo`. |
+| `ECHON_ASR_TIMEOUT` | `15` seconds before ECHON transcribes the recording itself. |
+| `ECHON_CODESWITCH_PROMPT` | `1`; asks Whisper to keep English words in English letters for "Urdu + English". |
 | `ECHON_ALLOWED_ORIGINS` | Comma-separated CORS origins; defaults to `http://127.0.0.1:5500,http://localhost:5500`. |
 | `ECHON_LOG_LEVEL` | `INFO`. |
 | `ECHON_TTS_ENABLED` | `1`; set to `0` to turn ECHON's own speaking voice off (the browser's voice is used instead). |
@@ -143,19 +154,52 @@ Values are read from the process environment; `backend/main.py` optionally loads
 | The infrared camera is not used | Start `python tools/infrared_camera.py` before turning on face reading, and allow desktop apps to use the camera in Windows Settings, Privacy & security, Camera. |
 | The camera does not start | It needs `https://` or `localhost`, and permission from the icon next to the address bar. |
 
-## Data and privacy notes
+## Data and privacy
 
-The frontend stores conversation messages/history in this browser's `localStorage`. Backend upload files are written temporarily and removed after request handling. If Groq is enabled, message text/transcripts, recent history, and analysis are sent to that service; configure it only if this data flow is acceptable.
+- **Conversations** are stored in this browser only. Clearing the site's data removes them.
+- **Recordings** are deleted from the server after the reply.
+- **Camera pictures** never leave the device.
+- **Groq**, when turned on, receives message text, recent turns and emotion readings, and recordings only as described under [Optional Groq configuration](#optional-groq-configuration).
 
 ## Run tests
 
-From the repository root, using the project virtual environment:
+From the repository root, in the project's environment:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests
+python -m pytest tests
+```
+
+```powershell
 node --test "tests/frontend/*.test.js"
 ```
 
-On 26 December 2026 the run produced **445 passed** and **265 subtests passed**; the Node suites produced **17/17 passed**. Pytest also runs some browser scripts when Node.js is installed.
+On 26 December 2026: 450 passed plus 269 subtests, and 17 Node tests passed. They do not cover a real microphone, webcam or infrared camera, or the look of every browser.
 
-Automated tests do not exercise visual layout on every browser/device or verify the deployed service. The browser checks described in the [conversation-quality and bidi report](ECHON_conversation_quality_and_bidi_report.md) are manual observations; live `/status` and `/chat` checks are reported separately from local automated tests.
+## Draw the report's graphs again
+
+```powershell
+python -m pip install matplotlib
+```
+
+```powershell
+python ml/scripts/make_report_figures.py
+```
+
+The pictures are written to `docs/figures/`. See [Figures for the report](REPORT_FIGURES.md).
+
+## Publish
+
+**Website (Vercel).** It is published from the `frontend` folder each time `main` changes. Nothing else is needed.
+
+**Backend (Azure Container Apps).** An image is built by GitHub Actions in a separate private repository, then the app is pointed at it:
+
+1. Collect the needed files: `bash deploy/huggingface/build_space.sh <empty folder>`.
+2. Copy them into the build repository, commit and push. The workflow in `deploy/azure/build-image.yml` builds the image and names it after the commit. This takes 10 to 20 minutes.
+3. Point the app at the new image. This keeps all settings and secrets:
+
+   ```powershell
+   az containerapp update -n echon-api -g echon-rg --image <registry>/echon-api:<commit> --revision-suffix <name>
+   ```
+4. Check `GET /status`, then send one typed and one spoken message.
+
+To go back, run step 3 with the earlier image. The app sleeps when unused, so the first request after a break is slow.

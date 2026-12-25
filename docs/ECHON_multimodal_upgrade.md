@@ -2,7 +2,11 @@
 
 This report covers what changed, how each part was measured, and what still does not work well. Every figure comes from a file in `ml/reports/` that the listed script can write again.
 
+Every graph is also in [Figures for the report](REPORT_FIGURES.md).
+
 ## What ECHON does now
+
+![How ECHON works](figures/01_architecture.png)
 
 1. **Words.** The text model reads 28 emotions. For combining with voice and face they are grouped into six: angry, disgust, fearful, happy, neutral and sad. On top of those six, ECHON names 22 finer feelings such as lonely, guilty, proud or stressed.
 2. **Voice.** A new voice model listens to how the words were said.
@@ -17,7 +21,7 @@ All figures are for people, recordings or photos the model did not see in traini
 
 ### Understanding spoken Urdu
 
-"Apni udasiyon ka sabab kya sunaun" used to be written down as "حقید عداسوں کا سبت کیا سنہوں گے". It now comes out as "اپنی اداسیوں کا سبب کیا سناؤں گی؟".
+"Apni udasiyon ka sabab kya sunaun" used to be written down as "حقید عداسوں کا سبت کیا سنہوں گے". It now comes out as "اپنی اداسیوں کا سبب کیا سناؤں گی؟" on a laptop. On the live server the same recording starts with "آپ کی" instead of "اپنی"; the rest is the same, and it is read as sad.
 
 | Speech-to-text model, 120 UrduSER recordings | Words wrong | Letters wrong |
 |---|---:|---:|
@@ -29,6 +33,9 @@ All figures are for people, recordings or photos the model did not see in traini
 - **Weighing five wordings instead of one** gave 25.0%, which is no real difference, so one pass is used.
 - **What stayed the same:** English, "Urdu + English" and language detection work as before. Hindi is still never turned into Urdu.
 - **Groq's larger Whisper** got 47% of words wrong on the first 10 clips before its daily limit stopped the test, so Urdu now stays on ECHON's own model. English and mixed speech still use Groq when it is on.
+
+![Mistakes in spoken Urdu](figures/10_urdu_speech.png)
+
 - Install: `python ml/scripts/download_urdu_speech_model.py`. Script: `eval_urdu_asr.py`. Report: `urdu_asr_eval.json`.
 
 ### Finer feelings
@@ -53,6 +60,8 @@ Voices and faces cannot show the difference between lonely and guilty, so six em
 | UrduSER (Urdu) | 30.4% | **44.7%** | 42.8% |
 | RAVDESS (English) | 48.1% | **63.9%** | 56.7% |
 | CREMA-D (English) | not measured | **65.2%** | 58.7% |
+
+![Voice results](figures/04_voice_before_after.png)
 
 - **How:** each clip is turned into a 1,536-number summary by the Whisper encoder that ECHON already loads for transcription. A linear classifier reads the emotion from it.
 - **Training data:** 11,690 clips from 125 speakers, each used clean and with noise. Folds are split by speaker.
@@ -106,6 +115,8 @@ Measured on 360 short Urdu/Hindi video clips (UMED) with four emotions, 90 of ea
 | Voice and words | 58.3% | 0.585 |
 | **Voice, words and face** | **59.4%** | **0.599** |
 
+![Combining signals](figures/09_three_signals.png)
+
 - **Each added signal helped a little.** With 180 clips the uncertainty is about 7 points either way, so this shows that combining does no harm and probably helps, not by how much.
 - **The face's share** (0.30) was compared with others from 0 to 0.8. Anything from 0.2 to 0.8 scored within about 2 points, so it stays modest: a face is a hint.
 - Words score low partly because they come from ECHON's own transcript of noisy TV-style clips, and the labels describe the acting.
@@ -137,6 +148,9 @@ These rules come from published work on emotional support, and are enforced in `
 - **Comfort comes before anything else.** "I can't go on anymore" gets consolation and one gentle question: is everything too much, or have there been thoughts of ending your life? There is no emergency number, only a small link to a trained listener. If the answer is "just tired", ECHON stays with that.
 - **A number appears only when it is needed:** when someone says they want to die or are not safe, or that a friend might harm themselves. Even then the comfort and the question come first, and 1122 comes last. Asking directly does not plant the idea: a review of 13 studies found no increase in suicidal thoughts. ([Dazzi et al., 2014](https://www.cambridge.org/core/product/FCAEE9E5BC840D76CF10AEBECD921AC9))
 - **None of this is playful.** Echo stops smiling and celebrations are off. The link goes to a [directory of helplines in Pakistan](https://findahelpline.com/countries/pk); private numbers are not listed because published sources disagree about them. These replies are fixed and never written by a language model.
+- **Someone who is hurting never gets a second-best reply.** Groq's main model allows 100 replies a day. When it ran out, the smaller backup told a lonely student that hostel loneliness "has its own fun". The backup now answers only ordinary messages; ECHON's own words are used for anyone sad, angry, afraid or in distress.
+
+![How ECHON responds to distress](figures/02_safety_flow.png)
 
 ## The interface
 
@@ -150,7 +164,7 @@ These rules come from published work on emotional support, and are enforced in `
 
 ECHON speaks with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), using a blend of its voices. One voice reads the whole reply, including mixed Urdu and English, and `ml/roman_speech.py` works out how to pronounce Roman Urdu.
 
-- **Speed:** 7.4 seconds of speech took 3.5 seconds on a 4-core laptop. The voice loads in the background when the server starts.
+- **Speed:** 7.4 seconds of speech took 3.5 seconds on a 4-core laptop. The voice loads in the background when the server starts, and so does the slow first step of listening. On the live server the first Urdu voice message after a start took 4.8 seconds instead of 20.8.
 - **If the server is slow:** after 9 seconds the device's own voice takes over, if it has one for the language.
 - **Checked by** having Whisper transcribe the speech, which it did almost word for word. No people have rated how natural it sounds.
 - Install it with `python ml/scripts/download_voice_model.py` (about 200 MB).
@@ -162,7 +176,8 @@ ECHON speaks with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apach
 - **Roman Urdu is the weakest language for reading emotion:** about half right on held-out messages. Training for it did not help (see above).
 - **About one Urdu word in four is still misheard** on acted TV-style speech, and spoken Urdu can still be taken for Hindi in Detect mode. Choosing "Urdu" avoids that.
 - **Finer feelings are found by the words used,** so an unusual way of saying it can be missed.
-- **Without Groq, replies come from ECHON's own phrases.** They are safe and in the right language but less varied.
+- **Without Groq, or after its daily limit, replies come from ECHON's own phrases.** They are safe and in the right language but less varied.
+- **Not tried by hand yet:** a real infrared camera, and the page on a real iPhone.
 - **ECHON is not a therapist or an emergency service.**
 
 ## Data and licences

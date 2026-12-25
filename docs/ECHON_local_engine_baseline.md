@@ -1,5 +1,7 @@
 # ECHON local conversational engine — baseline assessment
 
+> **Historical report.** It describes ECHON when it was written, and parts have changed since. For ECHON as it is now, see the [project overview](PROJECT_OVERVIEW.md), [models](MODELS_AND_AI.md) and the [multimodal upgrade](ECHON_multimodal_upgrade.md).
+
 Read-only assessment, 10 Dec 2026, branch `echon-multilingual-conversation` (working tree as it stood, including
 the uncommitted `ml/dialogue.py` work). No code, model, or weight was changed. Groq was disabled four ways:
 `ECHON_LLM_ENABLED=0`, `GROQ_API_KEY` removed from the environment, `.env` never loaded (the harness imports

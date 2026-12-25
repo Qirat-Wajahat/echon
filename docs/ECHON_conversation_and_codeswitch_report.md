@@ -1,5 +1,7 @@
 # ECHON: natural replies and Urdu–English code-switched speech
 
+> **Historical report.** It describes ECHON when it was written, and parts have changed since. For ECHON as it is now, see the [project overview](PROJECT_OVERVIEW.md), [models](MODELS_AND_AI.md) and the [multimodal upgrade](ECHON_multimodal_upgrade.md).
+
 This report covers two problems: replies that sounded robotic and assumed problems the user never mentioned, and mixed Urdu–English speech being turned into a single language. For each one it gives the cause, the change, how the change was evaluated, and what is still not verified.
 
 Hardware for all measurements: Windows 11, Intel i5-1145G7, 16 GB RAM, no GPU, Python 3.11.

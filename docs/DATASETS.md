@@ -1,5 +1,7 @@
 # Datasets
 
+![Training data](figures/03_training_data.png)
+
 Counts below distinguish the original files/metadata in the working tree from rows used to build the model. Counts were checked against the local WAV files, CSV row counts, dataset-combination scripts, and evaluation CSVs. A file being present does not establish its upstream provenance.
 
 ## Datasets behind the current voice, face and Roman Urdu models (December 2026)

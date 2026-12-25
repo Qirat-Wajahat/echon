@@ -1,5 +1,7 @@
 # ECHON Dataset Analysis Report
 
+> **Written for Assignment 2.** The voice model it mentions (a Random Forest) has since been replaced, and photo and speech datasets have been added. The current list is in [Datasets](../DATASETS.md).
+
 ## 1. Project and dataset overview
 
 ECHON is a browser-based prototype that recognises emotion from both speech and written text, combines the available signals, and uses a response planner to prepare a cautious reply. The project needs separate data sources because vocal emotion and textual emotion describe different evidence:

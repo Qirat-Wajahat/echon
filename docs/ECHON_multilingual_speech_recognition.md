@@ -1,5 +1,7 @@
 # Mixed Urdu-English speech: model choice, language options and unclear speech
 
+> **Historical report.** It describes ECHON when it was written, and parts have changed since. For ECHON as it is now, see the [project overview](PROJECT_OVERVIEW.md), [models](MODELS_AND_AI.md) and the [multimodal upgrade](ECHON_multimodal_upgrade.md).
+
 ## What was wrong
 
 A user spoke mixed Urdu-English about the new UI. ECHON:

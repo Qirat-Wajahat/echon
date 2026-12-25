@@ -1,5 +1,7 @@
 # ECHON: Multilingual Emotion Understanding — Investigation and Improvements
 
+> **Historical report.** It describes ECHON when it was written, and parts have changed since. For ECHON as it is now, see the [project overview](PROJECT_OVERVIEW.md), [models](MODELS_AND_AI.md) and the [multimodal upgrade](ECHON_multimodal_upgrade.md).
+
 Date: 2026-11-11. All numbers come from scripts in `ml/scripts/eval_*.py`; raw
 outputs are in `ml/reports/`. Every result is speaker-independent (no test
 speaker was seen in training) unless stated.

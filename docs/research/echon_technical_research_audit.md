@@ -1,5 +1,7 @@
 # ECHON Technical and Research Audit
 
+> **Historical report.** It describes ECHON when it was written, and parts have changed since. For ECHON as it is now, see the [project overview](../PROJECT_OVERVIEW.md), [models](../MODELS_AND_AI.md) and the [multimodal upgrade](../ECHON_multimodal_upgrade.md).
+
 **Audit date:** 2026-12-12  
 **Scope:** Read-only inspection of the current working tree, its code, datasets, annotation workbook, and saved evaluation artifacts. No model training or code/data/configuration changes were made. This requested report is the only new file.
 

@@ -1,5 +1,7 @@
 # ECHON: natural conversation, backup-model script handling and balanced emotion fusion
 
+> **Historical report.** It describes ECHON when it was written, and parts have changed since. For ECHON as it is now, see the [project overview](PROJECT_OVERVIEW.md), [models](MODELS_AND_AI.md) and the [multimodal upgrade](ECHON_multimodal_upgrade.md).
+
 Date: 2026-12-15. Branch: `echon-multilingual-conversation`.
 
 ## What was reported

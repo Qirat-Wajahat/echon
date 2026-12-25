@@ -70,5 +70,25 @@ class UrduSpeechTests(unittest.TestCase):
         self.assertEqual(run("ur", "ur", urdu_model=False, groq=True).sent, ["ur"])
 
 
+
+class WarmUpTests(unittest.TestCase):
+    def test_warm_up_runs_and_leaves_nothing_behind(self):
+        import contextlib
+        import glob
+        import io
+        import os
+        import tempfile
+        before = set(glob.glob(os.path.join(tempfile.gettempdir(), "*.wav")))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            pipeline.warm_up()
+        self.assertIn("voice warm-up", out.getvalue())
+        self.assertEqual(set(glob.glob(os.path.join(tempfile.gettempdir(), "*.wav"))) - before, set())
+
+    def test_a_failing_warm_up_never_stops_the_server(self):
+        with patch.object(pipeline, "assess_audio_quality", side_effect=RuntimeError("no")):
+            pipeline.warm_up()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,8 @@
 import os
 import sys
+import tempfile
 import time
+import wave
 
 import librosa
 import numpy as np
@@ -474,6 +476,33 @@ def print_fusion_diagnostic(diagnostic):
         )
     )
     print(f"Score margin: {percent(margin)}")
+
+
+def warm_up() -> None:
+    """Do the slow first-time work of a voice message (mostly compiling the
+    pitch tracker) when the server starts, not when someone talks.
+    A made-up tone is used; nothing is kept and nothing is sent anywhere."""
+    path = None
+    try:
+        t = np.arange(int(1.6 * 16000)) / 16000
+        tone = sum(np.sin(2 * np.pi * 140 * k * t) / k for k in range(1, 8)) * (0.6 + 0.4 * np.sin(2 * np.pi * 4 * t))
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as handle:
+            path = handle.name
+        with wave.open(path, "wb") as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(16000)
+            out.writeframes((tone / np.abs(tone).max() * 12000).astype(np.int16).tobytes())
+        t0 = time.perf_counter()
+        quality = assess_audio_quality(path)
+        analyze_audio_branch(path, quality)
+        compute_vocal_profile(path, "", quality)
+        print(f"  [timing] voice warm-up: {time.perf_counter() - t0:.2f}s")
+    except Exception as error:  # a slow first message is better than no server
+        print(f"  [warm-up] skipped: {type(error).__name__}: {error}")
+    finally:
+        if path and os.path.exists(path):
+            os.remove(path)
 
 
 def analyze(file_path: str, history: list[dict] | None = None,

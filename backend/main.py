@@ -30,7 +30,7 @@ except ImportError:  # optional: plain environment variables still work
 if load_dotenv is not None:
     load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
-from pipeline import analyze, analyze_text_message  # noqa: E402  (after .env)
+from pipeline import analyze, analyze_text_message, warm_up as warm_up_listening  # noqa: E402  (after .env)
 from ml.llm_responder import llm_status, model_diagnostics  # noqa: E402
 from ml.groq_asr import groq_asr_status  # noqa: E402
 from ml import speaking_voice  # noqa: E402
@@ -40,7 +40,10 @@ from ml import speaking_voice  # noqa: E402
 @contextlib.asynccontextmanager
 async def lifespan(_app):
     # In the background, so the server answers straight away.
-    threading.Thread(target=speaking_voice.warm_up, daemon=True).start()
+    def warm_up():
+        warm_up_listening()
+        speaking_voice.warm_up()
+    threading.Thread(target=warm_up, daemon=True).start()
     yield
 
 

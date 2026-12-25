@@ -504,11 +504,13 @@ FALLBACK_REASONS = {
     "rate_limited": "groq_rate_limited", "rate_limited_paused": "groq_rate_limit_pause",
     "invalid_reply": "groq_reply_failed_validation", "malformed_response": "groq_malformed_response",
     "refusal": "groq_refused", "unsupported_language": "unsupported_reply_language",
+    "kept_for_care": "own_words_for_someone_hurting",
 }
 
 
 # Why a reply did not come from Groq, in words for the diagnostics panel.
 LOCAL_REASON_TEXT = {
+    "own_words_for_someone_hurting": "the main model was unavailable, and backup models are not used for someone who is hurting",
     "groq_rate_limited": "every Groq model was rate-limited",
     "groq_rate_limit_pause": "every Groq model is paused after a rate limit",
     "groq_disabled": "Groq replies are turned off or not configured",
@@ -587,6 +589,17 @@ def generate_reply(context: dict, plan: dict, history: list[dict] | None = None,
     return {**result, "generation": generation}
 
 
+def _is_hurting(context: dict) -> bool:
+    """The backup model told a lonely student that hostel loneliness "has its own
+    fun". For someone in pain ECHON's own words are the safer second choice."""
+    if context.get("recent_safety_concern"):
+        return True
+    if context.get("response_strategy") == "answer_question":
+        return False  # a fact is wanted, and only a model can give it
+    return bool(context.get("words_express_distress")) or \
+        bool({context.get("fused_emotion"), context.get("text_emotion")} & NEGATIVE_EMOTIONS)
+
+
 def _generate_reply(context: dict, plan: dict, history: list[dict] | None = None, client=None) -> dict:
     result = {"response": plan["response"], "strategy": plan["strategy"], "source": "planner",
               "llm_error": None, "usage": None}
@@ -616,6 +629,9 @@ def _generate_reply(context: dict, plan: dict, history: list[dict] | None = None
     # ECHON's checks (wrong script, refusal, unreadable) moves on to the next
     # model; a network or server error falls back to the local reply.
     for model in [LLM_MODEL] + fallback_models():
+        if model != LLM_MODEL and _is_hurting(context):
+            logger.info("Local reply chosen: backup models are not used for someone who is hurting")
+            return {**result, "llm_error": "kept_for_care", "_bypass": bypass}
         if _paused_seconds(model):
             logger.info("Groq model %s skipped: rate-limit pause is active", model)
             if model == LLM_MODEL:

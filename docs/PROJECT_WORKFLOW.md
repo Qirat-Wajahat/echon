@@ -48,6 +48,7 @@ The message goes to `/chat`, then follows steps 8 to 14. There is no recording, 
 |---|---|
 | The recording is poor | Uses the words, or asks for a repeat |
 | Groq transcription fails | Uses Whisper small on the server |
+| A Groq reply is in the wrong language or unreadable | Asks the same model once more, then the next model |
 | Groq's main reply model is out of quota | Uses the backup model, or its own words if the person is hurting |
 | All Groq models fail | Uses its own words |
 | ECHON's voice is slow or missing | Uses the device's voice |

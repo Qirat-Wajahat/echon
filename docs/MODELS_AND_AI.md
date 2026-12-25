@@ -77,7 +77,7 @@ Module: `ml/groq_asr.py` and `backend/pipeline.py`. Models: [the Urdu model](htt
 
 ## Wording replies
 
-The planner first decides what kind of reply fits. Groq then writes the words, using the conversation and ECHON's rules, and the answer is checked for language, script, length and content.
+The planner first decides what kind of reply fits. Groq then writes the words, using the conversation and ECHON's rules, and the answer is checked for language, script, length and readability. A reply that fails is asked for once more, then the next model gets the turn.
 
 - **Never sent to Groq:** replies about danger or despair, urgent medical symptoms, unsupported language and unclear recordings.
 - **When the main model is out of quota:** a smaller backup answers ordinary messages. It never answers someone who is sad, angry, afraid or in distress. It once told a lonely student that hostel loneliness "has its own fun". ECHON's own phrases are used instead.

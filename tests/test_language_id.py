@@ -68,6 +68,11 @@ class LanguageIdentificationTests(unittest.TestCase):
                              detect_text_language(text))
         self.assertEqual(detect_text_language("Okay.", whisper_language="hi"), "english")
 
+    def test_a_short_english_sentence_is_never_roman_urdu(self):
+        for hint in ("ur", "en", None):
+            with self.subTest(hint=hint):
+                self.assertEqual(identify_language("Let's talk freely.", hint)["response_language"], "english")
+
 
 class TextPreparationTests(unittest.TestCase):
     def test_code_switched_keeps_ambiguous_english_words(self):

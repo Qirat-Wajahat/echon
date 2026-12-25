@@ -319,6 +319,7 @@ ENGLISH_MARKERS = {
     "told", "help", "much", "many", "more", "most", "some", "any", "all",
     "every", "well", "good", "bad", "great", "amazing", "awful", "terrible",
     "worried", "afraid", "lonely", "miss", "cry", "want", "wanna", "gonna",
+    "let's", "lets",
 }
 
 LATIN_TOKEN_RE = re.compile(r"[A-Za-z']+")

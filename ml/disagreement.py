@@ -10,10 +10,13 @@ signals reliable enough to mention it, has it already been raised, and which
 conversational strategy fits.
 
 Thresholds live in DISAGREEMENT_CONFIG and can be overridden per call:
-  min_audio_confidence  0.40  speaker-independent CV on RAVDESS + UrduSER: at
-                              top probability >= 0.4 the audio model was right
-                              70-74% of the time (vs 30-48% overall) and its
-                              negative calls ~90% (ml/reports, audio analysis)
+  min_audio_confidence  0.55  unseen speakers, December 2026 voice model: at
+                              top probability >= 0.55, "this voice sounds
+                              negative" was right 79% of the time in Urdu and
+                              90% in English when negative and other speech are
+                              equally common (74% and 85% in noise). At 0.40 it
+                              was 72% in Urdu, too low to remark on someone's
+                              tone
   min_audio_reliability 1.00  ml.audio_features quality check: any flag
                               (very short, noisy, few voiced frames) blocks
                               voice remarks
@@ -26,7 +29,7 @@ never proof of how someone feels; instructions below say so explicitly.
 """
 
 DISAGREEMENT_CONFIG = {
-    "min_audio_confidence": 0.40,
+    "min_audio_confidence": 0.55,
     "min_audio_reliability": 1.00,
     "min_text_strength": 1.00,
     "clarification_memory": 2,

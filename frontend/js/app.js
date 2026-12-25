@@ -23,10 +23,13 @@
   const API_URL = `${API_BASE}/analyze`;
   const CHAT_API_URL = `${API_BASE}/chat`;
   const STATUS_URL = `${API_BASE}/status`;
+  const SPEAK_URL = `${API_BASE}/speak`;
   // Storage keys are unchanged so existing conversations keep working.
   const STORAGE_KEY = "echora-chats";
   const THEME_KEY = "echora-theme";
   const SPOKEN_LANGUAGE_KEY = "echora-spoken-language";
+  const SOUND_KEY = "echora-sound";
+  const FACE_CONSENT_KEY = "echora-face-consent";
   const HISTORY_TURNS = 16;
   const EMOTIONS = ["angry", "disgust", "fearful", "happy", "neutral", "sad"];
 
@@ -85,11 +88,224 @@
       applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
   });
 
+  // ---------- Echo, ECHON's voice, and the mood of the page ----------
+  const echos = Object.fromEntries(["home", "chat", "live"].map((name) =>
+    [name, new window.EchoCharacter($(`#${name}Echo`))]));
+  const eachEcho = (fn) => Object.values(echos).forEach(fn);
+  const voice = new window.EchonVoice(SPEAK_URL);
+  let soundOn = storageGet(SOUND_KEY) !== "off";
+
+  function setMood(emotion, feeling) {
+    const mood = EMOTIONS.includes(emotion) ? emotion : "neutral";
+    root.dataset.mood = mood;
+    eachEcho((echo) => echo.setMood(emotion === "caring" ? "caring" : mood, feeling));
+  }
+  /** The mood a reply calls for. In a crisis Echo is calm and never smiles. */
+  function moodOf(analysis) {
+    if (!analysis) return "neutral";
+    return String(analysis.response_strategy).startsWith("crisis") ? "caring" : analysis.reply_emotion;
+  }
+  function setEchoState(state) { eachEcho((echo) => echo.setState(state)); wake(); }
+
+  const LINES = {
+    idle: ["I'm all ears.", "Go on, I'm listening.", "Take your time."],
+    listening: ["Mm-hm…"], thinking: ["Let me think…", "Hmm, one second…"], speaking: [""],
+    poke: ["Hey! That tickles.", "Boop received.", "Oi, I'm working here.", "Hehe. Again?", "Arey, bas karo!"],
+  };
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  const presenceLine = $("#presenceLine");
+  function say(kind) { if (LINES[kind]) presenceLine.textContent = pick(LINES[kind]); }
+
+  $("#presencePoke").addEventListener("click", () => { echos.chat.poke(); say("poke"); });
+
+  function renderSound() {
+    $$("[data-sound-toggle]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(soundOn));
+      button.setAttribute("aria-label", soundOn ? "Turn off ECHON's voice" : "Turn on ECHON's voice");
+    });
+  }
+  $$("[data-sound-toggle]").forEach((button) => button.addEventListener("click", () => {
+    soundOn = !soundOn;
+    storageSet(SOUND_KEY, soundOn ? "on" : "off");
+    if (!soundOn) voice.stop();
+    renderSound();
+    toast(soundOn ? "I'll read my replies aloud" : "I'll keep quiet");
+  }));
+  renderSound();
+  document.addEventListener("pointerdown", () => voice.unlock());
+  document.addEventListener("keydown", () => voice.unlock());
+
+  /** Speak one of ECHON's replies; resolves when it ends or is interrupted. */
+  async function speakReply(message) {
+    const node = () => $(`[data-msg-id="${message.id}"]`);
+    const finished = await voice.speak(message.text, {
+      language: message.language, mood: message.mood,
+      onStart: () => { setEchoState("speaking"); presenceLine.textContent = ""; node()?.classList.add("speaking"); },
+      onLevel: (level) => eachEcho((echo) => echo.setLevel(level)),
+    });
+    node()?.classList.remove("speaking");
+    if (echos.chat.state === "speaking") { setEchoState("idle"); say("idle"); }
+    return finished;
+  }
+
+  // Left alone for a while, Echo dozes off; any movement wakes it.
+  let sleepTimer;
+  function wake() {
+    clearTimeout(sleepTimer);
+    if (echos.home.state === "sleeping") eachEcho((echo) => echo.setState("idle"));
+    sleepTimer = setTimeout(() => { if (echos.home.state === "idle") eachEcho((echo) => echo.setState("sleeping")); }, 80000);
+  }
+  ["pointermove", "keydown", "pointerdown"].forEach((name) => document.addEventListener(name, wake, { passive: true }));
+  wake();
+
+  // Home greeting: changes now and then, one springy word at a time.
+  const GREETINGS = ["How are you, really?", "Tell me about your day.", "Good news or bad news?", "Aur sunao, kya haal hai?", "Say it however it comes out."];
+  let greeting = new Date().getDate() % GREETINGS.length;
+  function showGreeting() {
+    $("#heroTitle").innerHTML = GREETINGS[greeting].split(" ")
+      .map((word, i) => `<span class="word" style="--i:${i}">${escapeHtml(word)}</span>`).join(" ");
+  }
+  showGreeting();
+  setInterval(() => {
+    if (document.hidden || !$("#landing").classList.contains("active") || echos.home.state !== "idle") return;
+    greeting = (greeting + 1) % GREETINGS.length;
+    showGreeting();
+    const bubble = $("#echoSays");
+    if (Math.random() < 0.5) {
+      bubble.textContent = pick(["Psst. Tap me.", "I don't bite.", "Chai first?", "Boring day? Same."]);
+      bubble.hidden = false;
+      echos.home.nod();
+      setTimeout(() => { bubble.hidden = true; }, 3600);
+    }
+  }, 9000);
+
+  // ---------- Facial expression (opt-in; js/face.js) ----------
+  const face = window.EchonFace;
+  const faceView = $("#faceView");
+  const faceMesh = $("#faceMesh");
+  let liveFace = null;
+
+  function placeFace(slot) {
+    slot.appendChild(faceView);
+    faceView.hidden = !face.active;
+    if (face.active) $("#faceVideo").play().catch(() => {});
+  }
+  function restoreFace() { placeFace($("#liveModal").open ? $("#liveFaceSlot") : $("#faceSlot")); }
+  function renderFaceToggle() {
+    $$("[data-face-toggle]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(face.active));
+      button.setAttribute("aria-label", face.active ? "Turn off face reading" : "Turn on face reading");
+    });
+  }
+  function askFaceConsent() {
+    if (storageGet(FACE_CONSENT_KEY) === "yes") return Promise.resolve(true);
+    const modal = $("#faceConsent");
+    return new Promise((resolve) => {
+      let answer = false;
+      $("#faceYes").onclick = () => { answer = true; storageSet(FACE_CONSENT_KEY, "yes"); modal.close(); };
+      $("#faceNo").onclick = () => modal.close();
+      modal.addEventListener("close", () => resolve(answer), { once: true });
+      modal.showModal();
+    });
+  }
+  async function ensureFace() {
+    if (face.active) return true;
+    if (!(await askFaceConsent())) return false;
+    $("#faceReading").textContent = "Warming up…";
+    faceView.hidden = false;
+    try {
+      const started = await face.start($("#faceVideo"));
+      faceView.hidden = !started;
+      renderFaceToggle();
+      return started;
+    } catch (error) {
+      faceView.hidden = true;
+      toast(error.message);
+      return false;
+    }
+  }
+  $$("[data-face-toggle]").forEach((button) => button.addEventListener("click", async () => {
+    if (face.active) { face.stop(); return; }
+    restoreFace();
+    if (await ensureFace()) toast(face.source === "infrared" ? "I can see your expression now, through the infrared camera" : "I can see your expression now");
+  }));
+  face.subscribe((state) => {
+    if (state.stopped) { faceView.hidden = true; liveFace = null; renderFaceToggle(); renderSignals(); return; }
+    const ctx = faceMesh.getContext("2d");
+    faceMesh.width = 320; faceMesh.height = 240;
+    if (!state.face) {
+      liveFace = null;
+      $("#faceReading").textContent = "I can't see your face";
+      renderSignals();
+      return;
+    }
+    const top = topEntry(state.scores);
+    liveFace = { emotion: top[0], value: top[1] };
+    ctx.fillStyle = getComputedStyle(root).getPropertyValue("--mood");
+    state.landmarks.forEach((point, i) => {
+      if (i % 3) return;
+      ctx.beginPath(); ctx.arc(point.x * 320, point.y * 240, 1.15, 0, 7); ctx.fill();
+    });
+    const moves = state.movements.join(", ");
+    const looks = state.surprise >= 0.6 && ["neutral", "happy", "fearful"].includes(top[0]) ? "surprised" : top[0];
+    $("#faceReading").textContent = `Looks ${looks}${moves ? `: ${moves}` : ""}`;
+    renderSignals();
+  });
+
+  // ---------- Presence panel ----------
+  let lastAnalysis = null;
+  function renderSignals() {
+    const list = $("#signals");
+    const data = lastAnalysis || {};
+    const words = topEntry(data.text_emotions);
+    const heard = topEntry(data.audio_emotions);
+    const seen = liveFace ? [liveFace.emotion, liveFace.value] : data.face ? [data.face.top_emotion, data.face.confidence] : null;
+    const rows = [["Words", words, "waiting"], ["Voice", heard, lastAnalysis ? "typed" : "waiting"], ["Face", seen, face.active ? "looking" : "off"]];
+    if (!list.children.length) {
+      list.innerHTML = rows.map(([name]) => `<li class="signal"><b>${name}</b><div class="bar-track"><div class="bar-fill"></div></div><span></span></li>`).join("");
+    }
+    rows.forEach(([, entry, empty], i) => {
+      const row = list.children[i];
+      row.className = `signal${entry ? ` emo-${entry[0]}` : " off"}`;
+      $(".bar-fill", row).style.width = entry ? `${Math.round(entry[1] * 100)}%` : "0";
+      row.lastElementChild.textContent = entry ? entry[0] : empty;
+    });
+  }
+
+  function renderJourney(chat) {
+    const moods = chat.messages.filter((m) => m.role === "user" && m.status === "done" && m.analysis).slice(-14)
+      .map((m) => [m.analysis.reply_emotion || m.analysis.final_emotion || "neutral", m.analysis.final_confidence || 0.4]);
+    $("#journey").hidden = moods.length < 2;
+    const track = $("#journeyTrack");
+    // Only new bars animate in.
+    while (track.children.length > moods.length) track.firstElementChild.remove();
+    moods.forEach(([emotion, score], i) => {
+      const bar = track.children[i] || track.appendChild(document.createElement("i"));
+      bar.className = `emo-${emotion}`;
+      bar.style.setProperty("--h", `${Math.round(30 + Math.min(1, score * 1.3) * 70)}%`);
+      bar.title = titleCase(emotion);
+    });
+  }
+
+  /** Echo's reaction to an analysed message. A crisis is never playful. */
+  function react(data) {
+    lastAnalysis = data;
+    const crisis = String(data.response_strategy).startsWith("crisis");
+    // A finer feeling gives Echo a finer face, when the reply built on it.
+    setMood(moodOf(data), data.feeling && data.reply_emotion === data.final_emotion ? data.feeling.name : null);
+    renderSignals();
+    if (crisis) return;
+    const intent = data.conversation && data.conversation.intent;
+    if (intent === "good_news") { window.EchonPlay.party(); eachEcho((echo) => echo.hop()); }
+    else if (data.reply_emotion === "happy") eachEcho((echo) => echo.hop());
+    else eachEcho((echo) => echo.nod());
+  }
+
   // ---------- Screens ----------
   function showScreen(id) {
     $$(".screen").forEach((screen) => screen.classList.toggle("active", screen.id === id));
     document.body.classList.toggle("in-chat", id === "chat");
-    if (id === "landing") closeDrawer();
+    if (id === "landing") { closeDrawer(); setMood("neutral"); voice.stop(); }
   }
 
   // ---------- Chat storage ----------
@@ -243,6 +459,7 @@
         if (max - elapsed <= 10 && max - elapsed > 0 && inlineStatus) inlineStatus.textContent = "Almost at the limit";
       },
       onLevel(level) {
+        eachEcho((echo) => { if (echo.state === "listening") echo.setLevel(level); });
         container.style.setProperty("--level", level.toFixed(3));
         bars.forEach((bar, i) => {
           const shape = 0.45 + 0.55 * Math.sin(((i + 1) / (bars.length + 1)) * Math.PI);
@@ -254,7 +471,7 @@
     return view;
   }
 
-  const homeView = makeView($("#homeRecorder"), "home", "Tap to speak");
+  const homeView = makeView($("#homeRecorder"), "home", "Tap Echo and talk");
   const composerView = makeView($("#composerRecorder"), "conversation", "");
 
   recorder.onChange((state, view) => {
@@ -266,6 +483,10 @@
         recording ? "Stop recording and send" : v.source === "home" ? "Start recording" : "Record a voice message");
       v.button.setAttribute("aria-pressed", String(recording));
     });
+    setEchoState(state === "recording" ? "listening" : state === "processing" ? "thinking" : "idle");
+    if (state !== "recording") eachEcho((echo) => echo.setLevel(0));
+    say(state === "recording" ? "listening" : state === "processing" ? "thinking" : "idle");
+    if (state === "recording") face.beginWindow();
     if (!view) return;
     if (state === "requesting") view.setStatus("Waiting for microphone permission…");
     if (state === "recording") {
@@ -283,6 +504,7 @@
       return;
     }
     if (recorder.busy) return;
+    voice.stop();
     if (view === composerView && hasPending(getChat(currentChatId))) return;
 
     let result;
@@ -326,8 +548,9 @@
 
   async function sendVoiceMessage(chatId, result, options = {}) {
     const chat = getChat(chatId);
-    if (!chat) return;
+    if (!chat) return null;
     const { existingMsg = null, languageOverride = null, source = "conversation" } = options;
+    const expression = existingMsg ? null : face.summarize();
 
     const msg = existingMsg || { id: newId(), role: "user", text: "", kind: "voice", createdAt: Date.now() };
     msg.status = "pending";
@@ -351,6 +574,7 @@
     formData.append("history", JSON.stringify(conversationHistory(chat, msg)));
     formData.append("spoken_language", language);
     formData.append("client_source", source);
+    if (expression) formData.append("face", JSON.stringify(expression));
 
     const diagnostic = { source, endpoint: API_URL, bytes: audio.blob.size, type: audio.blob.type, language };
     try {
@@ -364,7 +588,7 @@
       msg.analysis = data;
       msg.speechStatus = data.speech_status || (data.transcript ? "ok" : legacySpeechStatus(data));
       removeReplyFor(chat, msg);
-      if (msg.speechStatus === "ok") insertReply(chat, msg, data.response);
+      if (msg.speechStatus === "ok") insertReply(chat, msg, data);
     } catch (error) {
       diagnostic.error = error.code || "network_error";
       msg.status = "error";
@@ -377,6 +601,7 @@
     saveChats();
     renderInbox();
     if (chatId === currentChatId) renderThread();
+    return msg;
   }
 
   function legacySpeechStatus(data) {
@@ -386,12 +611,22 @@
   }
 
   // Replies sit directly after the message they answer, also after a retry.
-  function insertReply(chat, msg, text) {
+  function insertReply(chat, msg, data) {
     const index = chat.messages.indexOf(msg);
-    chat.messages.splice(index + 1, 0, {
-      id: newId(), role: "bot", replyTo: msg.id, text: text || "I'm here and listening.", createdAt: Date.now(),
-    });
+    const reply = {
+      id: newId(), role: "bot", replyTo: msg.id, text: data.response || "I'm here and listening.", createdAt: Date.now(),
+      language: (data.text_analysis && data.text_analysis.response_language) || "english",
+      mood: data.reply_emotion || "neutral", strategy: data.response_strategy,
+    };
+    chat.messages.splice(index + 1, 0, reply);
+    revealId = reply.id;
+    if (chat.id === currentChatId) {
+      react(data);
+      // In a hands-free conversation the loop below speaks, so it can listen again after.
+      if (soundOn && !live.on) setTimeout(() => speakReply(reply), 60);
+    }
     refreshModelStatus();
+    return reply;
   }
 
   function removeReplyFor(chat, msg) {
@@ -459,6 +694,8 @@
       invalid_history: "The conversation history couldn't be read. Try starting a new conversation.",
       empty_message: "Type a message before sending it.",
       chat_failed: "The message could not be analysed.",
+      message_too_long: "That message is very long. Try splitting it up.",
+      invalid_face: "The expression reading couldn't be used. Try again with the camera off.",
       invalid_audio: "The audio could not be decoded.",
       conversion_timeout: "Audio processing took too long. Try a shorter recording.",
       analysis_failed: "The audio could not be analysed.",
@@ -515,6 +752,10 @@
       autoGrow();
     }
     chat.updatedAt = Date.now();
+    voice.stop();
+    const expression = face.summarize();
+    setEchoState("thinking");
+    say("thinking");
     saveChats();
     renderInbox();
     if (chatId === currentChatId) renderThread();
@@ -523,15 +764,19 @@
       const response = await fetch(CHAT_API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: msg.text, history: conversationHistory(chat, msg) }),
+        body: JSON.stringify({ message: msg.text, history: conversationHistory(chat, msg), ...(expression ? { face: expression } : {}) }),
       });
       const data = await parseApiResponse(response);
       if (!response.ok) throw new ApiRequestError(data);
       msg.status = "done";
       msg.analysis = data;
       removeReplyFor(chat, msg);
-      insertReply(chat, msg, data.response);
+      setEchoState("idle");
+      say("idle");
+      insertReply(chat, msg, data);
     } catch (error) {
+      setEchoState("idle");
+      say("idle");
       msg.status = "error";
       msg.error = requestErrorMessage(error);
     }
@@ -646,6 +891,12 @@
     currentChatId = id;
     showScreen("chat");
     closeDrawer();
+    voice.stop();
+    const last = [...getChat(id).messages].reverse().find((m) => m.role === "user" && m.status === "done" && m.analysis);
+    lastAnalysis = last ? last.analysis : null;
+    setMood(moodOf(last && last.analysis));
+    renderSignals();
+    restoreFace();
     renderInbox();
     renderThread(true);
   }
@@ -671,6 +922,7 @@
 
   function goHome() {
     if (recorder.busy) return;
+    face.stop();
     currentChatId = null;
     showScreen("landing");
     renderInbox();
@@ -695,6 +947,8 @@
   const renderedIds = new Set();
   const expanded = new Set();
   let pendingStepInterval;
+  let revealId = null; // the reply whose words appear one by one
+  const STARTERS = ["Tell me a joke", "I had a rough day", "Something good happened!", "Yaar bore ho raha hoon", "Help me decide something"];
 
   function renderThread(jump = false) {
     const chat = getChat(currentChatId);
@@ -706,10 +960,14 @@
     if (!chat.messages.length) {
       thread.innerHTML = `
         <div class="thread-empty">
-          <p class="display">Start wherever you like.</p>
-          <p class="muted">Type a message or tap the microphone. English, Urdu, or a mix of both.</p>
+          <p class="display">Start wherever you like</p>
+          <p class="muted">Type or talk, in English, Urdu, or a mix of both.</p>
+          <div class="starters">${STARTERS.map((text) => `<button type="button">${text}</button>`).join("")}</div>
         </div>`;
+      $$(".starters button", thread).forEach((button) =>
+        button.addEventListener("click", () => sendTextMessage(currentChatId, button.textContent)));
     }
+    renderJourney(chat);
     const column = document.createElement("div");
     column.className = "thread-column";
     chat.messages.forEach((msg) => {
@@ -742,7 +1000,18 @@
     row.dataset.msgId = msg.id;
 
     if (msg.role === "bot") {
-      row.innerHTML = `<div class="bubble bubble-bot" dir="auto">${messageHtml(msg.text)}</div>`;
+      const calm = !String(msg.strategy).startsWith("crisis") && ["fearful", "angry"].includes(msg.mood);
+      row.innerHTML = `
+        <div class="bubble bubble-bot" dir="auto">${messageHtml(msg.text)}</div>
+        ${msg.strategy === "crisis" ? SUPPORT_CARD : msg.strategy === "crisis_comfort" ? SUPPORT_LINE : ""}
+        <div class="bot-tools">
+          <button class="icon-btn" type="button" data-speak aria-label="Hear this reply" title="Hear this reply"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+          ${calm ? '<button class="text-btn" type="button" data-open-breathe><svg aria-hidden="true"><use href="#i-wind"/></svg>Breathe with me</button>' : ""}
+        </div>`;
+      $("[data-speak]", row).addEventListener("click", () => {
+        if (row.classList.contains("speaking")) voice.stop(); else speakReply(msg);
+      });
+      if (msg.id === revealId) { revealId = null; revealWords($(".bubble", row)); }
       return row;
     }
 
@@ -805,6 +1074,36 @@
     bindPlay(row, audio);
     bindAnalysis(row, msg);
     return row;
+  }
+
+  // Shown only when someone says they may harm themselves (or that a friend
+  // might). The directory lists current helplines and hours, which change too
+  // often to hard-code a number that might not answer. 1122 is Pakistan's
+  // emergency service.
+  const HELPLINES = "https://findahelpline.com/countries/pk";
+  const SUPPORT_CARD = `<div class="support-card" role="note"><b>You don't have to carry this alone</b>
+    <span class="support-links"><a href="${HELPLINES}" target="_blank" rel="noopener noreferrer">Talk to a trained listener</a>
+    <a href="tel:1122">1122 <small>if you're in danger</small></a></span></div>`;
+  // After "I can't go on": ECHON comforts and asks. No alarm, only a quiet way out.
+  const SUPPORT_LINE = `<a class="support-line" href="${HELPLINES}" target="_blank" rel="noopener noreferrer">Prefer a person? Find a trained listener</a>`;
+
+  function revealWords(bubble) {
+    const walker = document.createTreeWalker(bubble, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    let index = 0;
+    nodes.forEach((node) => {
+      const parts = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach((word) => {
+        if (!word.trim()) { parts.append(word); return; }
+        const span = document.createElement("span");
+        span.className = "reveal";
+        span.style.setProperty("--i", index++);
+        span.textContent = word;
+        parts.append(span);
+      });
+      node.replaceWith(parts);
+    });
   }
 
   function speechNotice(status, canRetry) {
@@ -870,6 +1169,7 @@
     greeting: "Greeting", advice_request: "Asking for advice", question: "Question", clarification: "Clarification",
     emotional_disclosure: "Sharing feelings", information: "Sharing information",
   };
+  const FEELING_SOURCES = { words: "you said so", model: "from your words", face: "from your face" };
   const STATE_LABELS = { tired: "tired", sleep: "sleepy", hungry: "hungry", unwell: "unwell", busy: "busy" };
 
   function analysisOf(msg) {
@@ -882,7 +1182,15 @@
   function analysisRow(msg) {
     const { data, emotion, textInfo, conversation } = analysisOf(msg);
     const uncertain = textInfo.uncertain === true && !data.audio_top_emotion;
-    const label = emotion ? titleCase(emotion) : "Unclear";
+    // "Sad · lonely"; and when the reading is neutral but the user named a
+    // feeling themselves, their own word: "Embarrassed".
+    const theirs = data.feeling && data.feeling.source === "words" && emotion === "neutral";
+    // "I can't take any more" may score as neutral wording. Never label it so;
+    // the details still show the actual reading.
+    const heavy = !theirs && String(data.response_strategy).startsWith("crisis") && ["neutral", "happy"].includes(emotion);
+    const label = heavy ? "A heavy moment" : theirs ? titleCase(data.feeling.name) : emotion ? titleCase(emotion) : "Unclear";
+    const finer = !theirs && !heavy && data.feeling && data.feeling.name;
+    const colour = heavy ? "sad" : theirs ? data.feeling.family : emotion;
     const voice = data.audio_top_emotion;
     const words = data.text_top_emotion;
     const disagree = data.disagreement && data.disagreement.should_mention && voice && words && voice !== words;
@@ -895,10 +1203,10 @@
         : "";
     return `
       <div class="msg-meta">
-        <button class="emo-chip emo-${emotion || "none"}${uncertain ? " is-uncertain" : ""}" type="button"
+        <button class="emo-chip emo-${colour || "none"}${uncertain && !theirs ? " is-uncertain" : ""}" type="button"
                 aria-expanded="${isOpen}" aria-controls="details-${msg.id}" data-toggle-details>
           <span class="emo-dot" aria-hidden="true"></span>
-          <span>${label}${uncertain ? '<span class="chip-sub"> · low signal</span>' : ""}</span>
+          <span>${label}${finer ? `<span class="chip-finer"> · ${escapeHtml(finer)}</span>` : ""}${uncertain && !finer && !theirs && !heavy ? '<span class="chip-sub"> · low signal</span>' : ""}</span>
           <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
         </button>
         ${hint}
@@ -924,6 +1232,8 @@
     facts.push(["Language", languageName(data.text_language || data.language)]);
     if (data.audio_top_emotion) facts.push(["Voice", titleCase(data.audio_top_emotion)]);
     if (data.text_top_emotion) facts.push(["Words", titleCase(data.text_top_emotion)]);
+    if (data.face) facts.push(["Face", titleCase(data.face.top_emotion)]);
+    if (data.feeling) facts.push(["Feeling", `${titleCase(data.feeling.name)} (${FEELING_SOURCES[data.feeling.source] || "estimated"})`]);
     const generation = data.response_generation;
     if (generation) facts.push(["Reply by", generation.model ? modelLabel(generation.model) : "Local replies"]);
     const notes = [];
@@ -968,7 +1278,7 @@
   $("#modalClose").addEventListener("click", () => detailsModal.close());
   detailsModal.addEventListener("click", (event) => { if (event.target === detailsModal) detailsModal.close(); });
 
-  const topEntry = (obj) => Object.entries(obj || {}).sort((a, b) => b[1] - a[1])[0];
+  function topEntry(obj) { return Object.entries(obj || {}).sort((a, b) => b[1] - a[1])[0]; }
   const pct = (value) => (value == null ? "—" : `${(value * 100).toFixed(1)}%`);
 
   function openDetails(data) {
@@ -988,6 +1298,12 @@
     const text = topEntry(data.text_emotions);
     $("#voiceTop").textContent = voice ? `${titleCase(voice[0])} · ${Math.round(voice[1] * 100)}%` : "—";
     $("#textTop").textContent = text ? `${titleCase(text[0])} · ${Math.round(text[1] * 100)}%` : "—";
+    const seen = data.face;
+    $("#faceTop").textContent = seen ? `${titleCase(seen.top_emotion)} · ${Math.round(seen.confidence * 100)}%` : "—";
+    $("#faceBox").textContent = !seen ? "The camera was off for this message."
+      : `${EMOTIONS.map((e) => [e, seen.emotions[e]]).sort((a, b) => b[1] - a[1]).slice(0, 3)
+        .map(([e, v]) => `${titleCase(e)} ${Math.round(v * 100)}%`).join(", ")} · face visible ${Math.round(seen.coverage * 100)}% of the time · ` +
+        (seen.agrees == null ? "nothing to compare with" : seen.agrees ? "matches your words or voice" : "differs from your words and voice");
     $("#languageValue").textContent = languageName(data.text_language || data.language);
     $("#actValue").textContent = data.conversation ? (ACT_LABELS[data.conversation.act] || data.conversation.act) : "—";
     $("#transcriptBox").textContent = data.transcript || data.message || "No transcript";
@@ -1026,16 +1342,19 @@
     const normalized = diagnostic.normalized_weights || {};
     const audioOn = diagnostic.available && diagnostic.available.audio === true;
     const textOn = diagnostic.available && diagnostic.available.text === true;
+    const seen = diagnostic.face;
     container.innerHTML = `
       <div class="stat-grid stat-grid-2">
         <div class="stat"><span class="stat-label">Audio weight</span><span class="stat-value">${pct(normalized.audio)}${raw.audio != null ? ` <small>(raw ${pct(raw.audio)})</small>` : ""}</span></div>
         <div class="stat"><span class="stat-label">Text weight</span><span class="stat-value">${pct(normalized.text)}${raw.text != null ? ` <small>(raw ${pct(raw.text)})</small>` : ""}</span></div>
+        ${seen ? `<div class="stat"><span class="stat-label">Face weight</span><span class="stat-value">${pct(seen.weight)}</span></div>` : ""}
       </div>
       <div class="table-wrap"><table class="fusion-table">
-        <thead><tr><th>Emotion</th><th>Audio</th><th>Text</th><th>Audio contrib.</th><th>Text contrib.</th><th>Fused</th></tr></thead>
+        <thead><tr><th>Emotion</th><th>Audio</th><th>Text</th><th>Audio contrib.</th><th>Text contrib.</th>${seen ? "<th>Face contrib.</th>" : ""}<th>Fused</th></tr></thead>
         <tbody>${EMOTIONS.map((e) => `<tr><td>${titleCase(e)}</td>
           <td>${pct(audioOn ? diagnostic.audio_scores?.[e] : null)}</td><td>${pct(textOn ? diagnostic.text_scores?.[e] : null)}</td>
           <td>${pct(audioOn ? diagnostic.audio_contributions?.[e] : null)}</td><td>${pct(textOn ? diagnostic.text_contributions?.[e] : null)}</td>
+          ${seen ? `<td>${pct(seen.contributions[e])}</td>` : ""}
           <td>${pct(diagnostic.fused_scores?.[e])}</td></tr>`).join("")}</tbody>
       </table></div>
       ${diagnostic.highest ? `<p class="muted fusion-explain"><b>${titleCase(diagnostic.highest.emotion)}</b> ranked highest at ${pct(diagnostic.highest.score)}${diagnostic.second_highest ? `, ahead of ${titleCase(diagnostic.second_highest.emotion)} at ${pct(diagnostic.second_highest.score)} (margin ${pct(diagnostic.margin)})` : ""}.</p>` : ""}`;
@@ -1196,6 +1515,135 @@
   $("#modelRefresh").addEventListener("click", refreshModelStatus);
   modelModal.addEventListener("click", (event) => { if (event.target === modelModal) modelModal.close(); });
 
+  // ---------- Hands-free conversation ----------
+  // Listen, stop by itself when the user pauses, reply aloud, listen again.
+  const live = { on: false, wakeUp: null };
+  const liveModal = $("#liveModal");
+  const liveStatus = $("#liveStatus");
+  const PAUSE_MS = 1500;          // silence that ends a turn
+  const NOTHING_HEARD_MS = 12000; // give up listening and wait for a tap
+
+  const liveView = makeView(liveModal, "conversation", "");
+  liveView.button = $("#liveEchoBtn");
+  const baseLevel = liveView.onLevel;
+  liveView.onTick = () => {};
+  liveView.setStatus = () => {};
+  liveView.onLevel = (level) => {
+    baseLevel(level);
+    if (recorder.state !== "recording" || recorder.view !== liveView) return;
+    const now = performance.now();
+    live.floor = Math.min(live.floor * 1.004 + 0.0002, Math.max(level, 0.01));
+    if (level > Math.max(0.09, live.floor * 2.4)) {
+      live.loudFrames += 1;
+      live.lastLoud = now;
+      if (live.loudFrames > 6) live.heard = true;
+    }
+    if (live.heard && now - live.lastLoud > PAUSE_MS) recorder.stop();
+    else if (!live.heard && now - live.began > NOTHING_HEARD_MS) recorder.cancel();
+  };
+
+  function resetLiveEar() {
+    Object.assign(live, { heard: false, loudFrames: 0, floor: 0.05, began: performance.now(), lastLoud: performance.now() });
+  }
+  function showCaptions(you, reply) {
+    $("#liveYou").innerHTML = you ? messageHtml(you) : "";
+    $("#liveEchon").innerHTML = reply ? messageHtml(reply) : "";
+    if (reply) revealWords($("#liveEchon"));
+  }
+  const waitForTap = (text) => new Promise((resolve) => { liveStatus.textContent = text; live.wakeUp = resolve; });
+
+  async function startLive() {
+    if (live.on || recorder.busy || hasPending(getChat(currentChatId))) return;
+    if (!currentChatId) openChat(createChat().id);
+    live.on = true;
+    voice.stop();
+    showCaptions("", "");
+    $("#liveChoices").hidden = true;
+    liveModal.showModal();
+    restoreFace();
+    while (live.on) {
+      let result = null;
+      resetLiveEar();
+      liveStatus.textContent = "Listening…";
+      try {
+        result = await recorder.start(liveView);
+      } catch (error) {
+        recorder.done();
+        if (!live.on) break;
+        if (error.code === "too_short") continue;
+        await waitForTap(error.code === "cancelled" ? "I'm here. Tap me when you want to talk." : error.message);
+        continue;
+      }
+      recorder.done();
+      if (!live.on) break;
+      liveStatus.textContent = "Thinking…";
+      let msg = await sendVoiceMessage(currentChatId, result, { source: "conversation" });
+      if (live.on && msg && msg.status === "done" && ["language_not_confirmed", "unsupported_language"].includes(msg.speechStatus)) {
+        const language = await askLiveLanguage();
+        if (language && live.on) msg = await sendVoiceMessage(currentChatId, null, { existingMsg: msg, languageOverride: language });
+      }
+      if (!live.on) break;
+      if (!msg || msg.status === "error") { await waitForTap(`${(msg && msg.error) || "Something went wrong."} Tap me to try again.`); continue; }
+      if (msg.speechStatus !== "ok") { showCaptions("", "I didn't catch that. Once more?"); continue; }
+      const messages = getChat(currentChatId).messages;
+      const reply = messages[messages.indexOf(msg) + 1];
+      showCaptions(msg.text, reply.text);
+      if (reply.strategy === "crisis" || reply.strategy === "crisis_comfort") {
+        $("#liveChoices").innerHTML = reply.strategy === "crisis" ? SUPPORT_CARD : SUPPORT_LINE;
+        $("#liveChoices").hidden = false;
+      }
+      liveStatus.textContent = soundOn ? "Tap me to jump in" : "";
+      if (soundOn) await speakReply(reply);
+      else await new Promise((resolve) => { live.wakeUp = resolve; setTimeout(resolve, 1400 + reply.text.length * 45); });
+      live.wakeUp = null;
+    }
+  }
+  function askLiveLanguage() {
+    const box = $("#liveChoices");
+    liveStatus.textContent = "Which language was that?";
+    box.hidden = false;
+    box.innerHTML = ["ur", "en", "mixed"].map((code) => `<button class="text-btn" type="button" data-code="${code}">${SPOKEN_LANGUAGE_NAMES[code]}</button>`).join("");
+    return new Promise((resolve) => {
+      const done = (code) => { box.hidden = true; live.wakeUp = null; resolve(code); };
+      live.wakeUp = () => done(null);
+      $$("[data-code]", box).forEach((button) => button.addEventListener("click", () => { setSpokenLanguage(button.dataset.code); done(button.dataset.code); }));
+    });
+  }
+  function stopLive() {
+    live.on = false;
+    voice.stop();
+    if (recorder.busy && recorder.view === liveView) recorder.cancel();
+    if (live.wakeUp) live.wakeUp();
+    live.wakeUp = null;
+    restoreFace();
+  }
+  liveView.button.addEventListener("click", () => {
+    if (recorder.state === "recording") { if (live.heard) recorder.stop(); else echos.live.poke(); return; }
+    if (echos.live.state === "speaking") { voice.stop(); return; }
+    if (live.wakeUp) { const resume = live.wakeUp; live.wakeUp = null; resume(); }
+  });
+  $("#liveEnd").addEventListener("click", () => liveModal.close());
+  liveModal.addEventListener("close", stopLive);
+  $("#startLiveBtn").addEventListener("click", () => { currentChatId = null; startLive(); });
+  $("#chatLiveBtn").addEventListener("click", startLive);
+
+  // ---------- Mirror game, breathing, dialogs ----------
+  $$("dialog [data-close]").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
+  let gameStartedCamera = false;
+  window.EchonPlay.initMirror({
+    ensureFace: async () => { const was = face.active; const ok = await ensureFace(); gameStartedCamera = gameStartedCamera || (ok && !was); return ok; },
+    placeFace,
+    restoreFace: () => {
+      // The camera goes off again unless it was already on before the game.
+      if (gameStartedCamera) face.stop();
+      gameStartedCamera = false;
+      restoreFace();
+      setMood(moodOf(currentChatId && lastAnalysis));
+    },
+    onWin: () => window.EchonPlay.party(),
+  });
+  window.EchonPlay.initBreathe({ onEnd: () => say("idle") });
+
   // ---------- Startup ----------
   refreshModelStatus();
   fetch(STATUS_URL)
@@ -1212,6 +1660,7 @@
     .catch(() => {});
 
   renderInbox();
+  renderSignals();
   updateComposer();
   homeView.setStatus(homeView.idleText);
 })();

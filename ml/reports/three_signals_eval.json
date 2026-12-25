@@ -1,0 +1,157 @@
+{
+ "clips": 360,
+ "by_emotion": {
+  "angry": 90,
+  "happy": 90,
+  "neutral": 90,
+  "sad": 90
+ },
+ "settings": {
+  "weights": [
+   0.6,
+   0.4,
+   0.3
+  ],
+  "temperatures": [
+   1.0,
+   2.0,
+   1.0
+  ]
+ },
+ "text": {
+  "choose": {
+   "clips": 180,
+   "accuracy": 0.294,
+   "macro_f1": 0.253
+  },
+  "report": {
+   "clips": 180,
+   "accuracy": 0.294,
+   "macro_f1": 0.287
+  }
+ },
+ "voice": {
+  "choose": {
+   "clips": 180,
+   "accuracy": 0.628,
+   "macro_f1": 0.616
+  },
+  "report": {
+   "clips": 180,
+   "accuracy": 0.572,
+   "macro_f1": 0.565
+  }
+ },
+ "face": {
+  "choose": {
+   "clips": 162,
+   "accuracy": 0.383,
+   "macro_f1": 0.379
+  },
+  "report": {
+   "clips": 163,
+   "accuracy": 0.442,
+   "macro_f1": 0.422
+  }
+ },
+ "voice+text": {
+  "choose": {
+   "clips": 180,
+   "accuracy": 0.578,
+   "macro_f1": 0.569
+  },
+  "report": {
+   "clips": 180,
+   "accuracy": 0.583,
+   "macro_f1": 0.585
+  }
+ },
+ "face+text": {
+  "choose": {
+   "clips": 180,
+   "accuracy": 0.328,
+   "macro_f1": 0.29
+  },
+  "report": {
+   "clips": 180,
+   "accuracy": 0.361,
+   "macro_f1": 0.316
+  }
+ },
+ "voice+text+face": {
+  "choose": {
+   "clips": 180,
+   "accuracy": 0.606,
+   "macro_f1": 0.61
+  },
+  "report": {
+   "clips": 180,
+   "accuracy": 0.594,
+   "macro_f1": 0.599
+  }
+ },
+ "face_averaging_floor": {
+  "0.0": {
+   "clips": 162,
+   "accuracy": 0.389,
+   "macro_f1": 0.386
+  },
+  "0.1": {
+   "clips": 162,
+   "accuracy": 0.389,
+   "macro_f1": 0.386
+  },
+  "0.35": {
+   "clips": 162,
+   "accuracy": 0.383,
+   "macro_f1": 0.379
+  },
+  "1.0": {
+   "clips": 162,
+   "accuracy": 0.352,
+   "macro_f1": 0.344
+  },
+  "100.0": {
+   "clips": 162,
+   "accuracy": 0.346,
+   "macro_f1": 0.337
+  }
+ },
+ "face_weight_choice": {
+  "0.0": {
+   "clips": 180,
+   "accuracy": 0.578,
+   "macro_f1": 0.569
+  },
+  "0.1": {
+   "clips": 180,
+   "accuracy": 0.578,
+   "macro_f1": 0.574
+  },
+  "0.2": {
+   "clips": 180,
+   "accuracy": 0.594,
+   "macro_f1": 0.596
+  },
+  "0.3": {
+   "clips": 180,
+   "accuracy": 0.606,
+   "macro_f1": 0.61
+  },
+  "0.4": {
+   "clips": 180,
+   "accuracy": 0.611,
+   "macro_f1": 0.619
+  },
+  "0.6": {
+   "clips": 180,
+   "accuracy": 0.617,
+   "macro_f1": 0.631
+  },
+  "0.8": {
+   "clips": 180,
+   "accuracy": 0.6,
+   "macro_f1": 0.615
+  }
+ }
+}

@@ -50,6 +50,7 @@ def run(spoken_language, client_factory, env=GROQ_ON, local_text="مقامی م�
 
     with patch.dict(os.environ, env, clear=False), \
             patch.object(groq_asr, "_http_client", side_effect=client_factory), \
+            patch.object(pipeline, "urdu_whisper_model", None), \
             patch.object(pipeline.whisper_model, "transcribe", side_effect=local_transcribe), \
             patch.object(pipeline, "decode_audio", return_value=[0.0] * 16000), \
             patch("builtins.open", unittest.mock.mock_open(read_data=b"RIFF")):

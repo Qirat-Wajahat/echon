@@ -245,10 +245,10 @@ ADVICE = [
         "english": ["Happy to help you pick. It depends on what you want from it: something to relax with (a novel or "
                     "short stories), something to learn from (a subject or skill), or something motivating (a "
                     "biography). Which of those, and do you prefer English or Urdu?"],
-        "urdu_script": ["چننے میں ضرور مدد کرتا ہوں۔ یہ اس پر منحصر ہے کہ آپ کیا چاہتے ہیں: آرام کے لیے کچھ (ناول یا افسانے)، کچھ "
+        "urdu_script": ["چننے میں ضرور مدد کرتی ہوں۔ یہ اس پر منحصر ہے کہ آپ کیا چاہتے ہیں: آرام کے لیے کچھ (ناول یا افسانے)، کچھ "
                         "سیکھنے کے لیے (کوئی مضمون یا ہنر)، یا حوصلہ دینے والی (کوئی سوانح عمری)۔ ان میں سے کیا، اور آپ اردو "
                         "پسند کرتے ہیں یا انگریزی؟"],
-        "roman": ["Chunne mein zaroor madad karta hoon. Yeh is par munhasir hai ke aap kya chahte hain: aaraam ke liye "
+        "roman": ["Chunne mein zaroor madad karti hoon. Yeh is par munhasir hai ke aap kya chahte hain: aaraam ke liye "
                   "kuch (novel ya afsane), kuch seekhne ke liye (koi mazmoon ya hunar), ya hausla dene wali (koi "
                   "sawaneh umri). In mein se kya, aur aap Urdu pasand karte hain ya English?"],
     },

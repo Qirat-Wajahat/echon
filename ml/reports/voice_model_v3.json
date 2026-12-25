@@ -1,0 +1,55 @@
+{
+  "trained": "2026-12-25",
+  "C": 0.001,
+  "urdu_share": 0.5,
+  "clips": {
+    "cremad": 7442,
+    "ravdess": 1248,
+    "urduser": 3000
+  },
+  "speakers": 125,
+  "evaluation": "5-fold, unseen speakers",
+  "results": {
+    "urduser_clean": {
+      "clips": 3000,
+      "accuracy": 0.447,
+      "balanced_accuracy": 0.447,
+      "macro_f1": 0.4454
+    },
+    "urduser_noisy": {
+      "clips": 3000,
+      "accuracy": 0.4277,
+      "balanced_accuracy": 0.4277,
+      "macro_f1": 0.4243
+    },
+    "ravdess_clean": {
+      "clips": 1248,
+      "accuracy": 0.6394,
+      "balanced_accuracy": 0.627,
+      "macro_f1": 0.6295
+    },
+    "ravdess_noisy": {
+      "clips": 1248,
+      "accuracy": 0.5665,
+      "balanced_accuracy": 0.5613,
+      "macro_f1": 0.5619
+    },
+    "cremad_clean": {
+      "clips": 7442,
+      "accuracy": 0.6517,
+      "balanced_accuracy": 0.6562,
+      "macro_f1": 0.6495
+    },
+    "cremad_noisy": {
+      "clips": 7442,
+      "accuracy": 0.5867,
+      "balanced_accuracy": 0.5908,
+      "macro_f1": 0.5871
+    }
+  },
+  "temperature": 0.9500000000000004,
+  "calibration_error": {
+    "before": 0.0471,
+    "after": 0.0325
+  }
+}

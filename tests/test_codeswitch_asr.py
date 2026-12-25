@@ -29,7 +29,8 @@ def run(detected, text, spoken_language=None, avg_logprob=-0.2):
                                     avg_logprob=avg_logprob, compression_ratio=1.2)]
         return iter(segments), info
 
-    with patch.object(pipeline.whisper_model, "transcribe", side_effect=transcribe), \
+    with patch.object(pipeline, "urdu_whisper_model", None), \
+            patch.object(pipeline.whisper_model, "transcribe", side_effect=transcribe), \
             patch.object(pipeline, "decode_audio", return_value=[0.0] * 16000):
         result = pipeline.transcribe_branch("clip.wav", True, spoken_language=spoken_language)
     return result, calls

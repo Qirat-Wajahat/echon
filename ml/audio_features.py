@@ -3,6 +3,7 @@
 import librosa
 import numpy as np
 import os
+from functools import lru_cache
 
 
 FEATURE_NAMES = (
@@ -28,6 +29,20 @@ def iter_ravdess_files(data_dir: str):
         for filename in sorted(os.listdir(actor_path)):
             if filename.endswith(".wav"):
                 yield actor_folder, filename, os.path.join(actor_path, filename)
+
+
+@lru_cache(maxsize=4)
+def _pitch_track(file_path: str, _modified: int, _size: int) -> np.ndarray:
+    y, _ = librosa.load(file_path, sr=TRAINING_SAMPLE_RATE, mono=True)
+    f0, _, _ = librosa.pyin(y, fmin=librosa.note_to_hz("C2"), fmax=librosa.note_to_hz("C7"))
+    return f0
+
+
+def pitch_track(file_path: str) -> np.ndarray:
+    """Pitch over time in Hz (NaN where unvoiced). This is the slowest step of
+    reading a recording, so the quality check and the vocal profile share it."""
+    info = os.stat(file_path)
+    return _pitch_track(file_path, info.st_mtime_ns, info.st_size)
 
 
 def assess_audio_quality(file_path: str) -> dict:
@@ -64,9 +79,7 @@ def assess_audio_quality(file_path: str) -> dict:
     if rms_peak < 0.01 or rms_mean < 0.001:
         flags.append("silent")
 
-    f0, _, _ = librosa.pyin(
-        y, fmin=librosa.note_to_hz("C2"), fmax=librosa.note_to_hz("C7")
-    )
+    f0 = pitch_track(file_path)
     valid_f0 = f0[~np.isnan(f0)]
     voiced_ratio = len(valid_f0) / len(f0) if len(f0) else 0.0
     pitch_available = len(valid_f0) >= 3 and voiced_ratio >= 0.05

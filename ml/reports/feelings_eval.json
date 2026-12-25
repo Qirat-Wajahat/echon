@@ -1,0 +1,422 @@
+{
+ "data": "GoEmotions simplified, thresholds from validation, results on test",
+ "target_precision": 0.55,
+ "labels": {
+  "admiration": {
+   "examples": 504,
+   "model_threshold": 0.4,
+   "at_model_threshold": {
+    "precision": 0.666,
+    "recall": 0.732,
+    "said": 554
+   },
+   "threshold": 0.4,
+   "test": {
+    "precision": 0.666,
+    "recall": 0.732,
+    "said": 554
+   }
+  },
+  "amusement": {
+   "examples": 264,
+   "model_threshold": 0.2,
+   "at_model_threshold": {
+    "precision": 0.744,
+    "recall": 0.913,
+    "said": 324
+   },
+   "threshold": 0.2,
+   "test": {
+    "precision": 0.744,
+    "recall": 0.913,
+    "said": 324
+   }
+  },
+  "anger": {
+   "examples": 198,
+   "model_threshold": 0.28,
+   "at_model_threshold": {
+    "precision": 0.457,
+    "recall": 0.455,
+    "said": 197
+   },
+   "threshold": 0.54,
+   "test": {
+    "precision": 0.518,
+    "recall": 0.222,
+    "said": 85
+   }
+  },
+  "annoyance": {
+   "examples": 320,
+   "model_threshold": 0.16,
+   "at_model_threshold": {
+    "precision": 0.29,
+    "recall": 0.472,
+    "said": 521
+   },
+   "threshold": 0.64,
+   "test": {
+    "precision": 0.424,
+    "recall": 0.044,
+    "said": 33
+   }
+  },
+  "approval": {
+   "examples": 351,
+   "model_threshold": 0.16,
+   "at_model_threshold": {
+    "precision": 0.324,
+    "recall": 0.536,
+    "said": 581
+   },
+   "threshold": 0.48,
+   "test": {
+    "precision": 0.583,
+    "recall": 0.239,
+    "said": 144
+   }
+  },
+  "caring": {
+   "examples": 135,
+   "model_threshold": 0.28,
+   "at_model_threshold": {
+    "precision": 0.363,
+    "recall": 0.422,
+    "said": 157
+   },
+   "threshold": 0.46,
+   "test": {
+    "precision": 0.447,
+    "recall": 0.311,
+    "said": 94
+   }
+  },
+  "confusion": {
+   "examples": 153,
+   "model_threshold": 0.16,
+   "at_model_threshold": {
+    "precision": 0.314,
+    "recall": 0.595,
+    "said": 290
+   },
+   "threshold": 0.42,
+   "test": {
+    "precision": 0.476,
+    "recall": 0.327,
+    "said": 105
+   }
+  },
+  "curiosity": {
+   "examples": 284,
+   "model_threshold": 0.26,
+   "at_model_threshold": {
+    "precision": 0.457,
+    "recall": 0.669,
+    "said": 416
+   },
+   "threshold": 0.58,
+   "test": {
+    "precision": 0.551,
+    "recall": 0.246,
+    "said": 127
+   }
+  },
+  "desire": {
+   "examples": 83,
+   "model_threshold": 0.3,
+   "at_model_threshold": {
+    "precision": 0.538,
+    "recall": 0.422,
+    "said": 65
+   },
+   "threshold": 0.36,
+   "test": {
+    "precision": 0.541,
+    "recall": 0.398,
+    "said": 61
+   }
+  },
+  "disappointment": {
+   "examples": 151,
+   "model_threshold": 0.16,
+   "at_model_threshold": {
+    "precision": 0.259,
+    "recall": 0.338,
+    "said": 197
+   },
+   "threshold": 0.48,
+   "test": {
+    "precision": 0.556,
+    "recall": 0.132,
+    "said": 36
+   }
+  },
+  "disapproval": {
+   "examples": 267,
+   "model_threshold": 0.2,
+   "at_model_threshold": {
+    "precision": 0.352,
+    "recall": 0.577,
+    "said": 438
+   },
+   "threshold": 0.54,
+   "test": {
+    "precision": 0.524,
+    "recall": 0.243,
+    "said": 124
+   }
+  },
+  "disgust": {
+   "examples": 123,
+   "model_threshold": 0.32,
+   "at_model_threshold": {
+    "precision": 0.517,
+    "recall": 0.374,
+    "said": 89
+   },
+   "threshold": 0.5,
+   "test": {
+    "precision": 0.6,
+    "recall": 0.293,
+    "said": 60
+   }
+  },
+  "embarrassment": {
+   "examples": 37,
+   "model_threshold": 0.2,
+   "at_model_threshold": {
+    "precision": 0.52,
+    "recall": 0.351,
+    "said": 25
+   },
+   "threshold": 0.2,
+   "test": {
+    "precision": 0.52,
+    "recall": 0.351,
+    "said": 25
+   }
+  },
+  "excitement": {
+   "examples": 103,
+   "model_threshold": 0.18,
+   "at_model_threshold": {
+    "precision": 0.331,
+    "recall": 0.417,
+    "said": 130
+   },
+   "threshold": 0.68,
+   "test": {
+    "precision": 0.778,
+    "recall": 0.204,
+    "said": 27
+   }
+  },
+  "fear": {
+   "examples": 78,
+   "model_threshold": 0.2,
+   "at_model_threshold": {
+    "precision": 0.582,
+    "recall": 0.731,
+    "said": 98
+   },
+   "threshold": 0.2,
+   "test": {
+    "precision": 0.582,
+    "recall": 0.731,
+    "said": 98
+   }
+  },
+  "gratitude": {
+   "examples": 352,
+   "model_threshold": 0.6,
+   "at_model_threshold": {
+    "precision": 0.965,
+    "recall": 0.864,
+    "said": 315
+   },
+   "threshold": 0.6,
+   "test": {
+    "precision": 0.965,
+    "recall": 0.864,
+    "said": 315
+   }
+  },
+  "grief": {
+   "examples": 6,
+   "model_threshold": 0.1,
+   "at_model_threshold": {
+    "precision": 0.143,
+    "recall": 0.333,
+    "said": 14
+   },
+   "threshold": null,
+   "test": null
+  },
+  "joy": {
+   "examples": 161,
+   "model_threshold": 0.26,
+   "at_model_threshold": {
+    "precision": 0.533,
+    "recall": 0.602,
+    "said": 182
+   },
+   "threshold": 0.38,
+   "test": {
+    "precision": 0.606,
+    "recall": 0.516,
+    "said": 137
+   }
+  },
+  "love": {
+   "examples": 238,
+   "model_threshold": 0.5,
+   "at_model_threshold": {
+    "precision": 0.78,
+    "recall": 0.761,
+    "said": 232
+   },
+   "threshold": 0.5,
+   "test": {
+    "precision": 0.78,
+    "recall": 0.761,
+    "said": 232
+   }
+  },
+  "nervousness": {
+   "examples": 23,
+   "model_threshold": 0.62,
+   "at_model_threshold": {
+    "precision": 0.467,
+    "recall": 0.304,
+    "said": 15
+   },
+   "threshold": 0.62,
+   "test": {
+    "precision": 0.467,
+    "recall": 0.304,
+    "said": 15
+   }
+  },
+  "optimism": {
+   "examples": 186,
+   "model_threshold": 0.4,
+   "at_model_threshold": {
+    "precision": 0.599,
+    "recall": 0.505,
+    "said": 157
+   },
+   "threshold": 0.4,
+   "test": {
+    "precision": 0.599,
+    "recall": 0.505,
+    "said": 157
+   }
+  },
+  "pride": {
+   "examples": 16,
+   "model_threshold": 0.28,
+   "at_model_threshold": {
+    "precision": 0.545,
+    "recall": 0.375,
+    "said": 11
+   },
+   "threshold": 0.28,
+   "test": {
+    "precision": 0.545,
+    "recall": 0.375,
+    "said": 11
+   }
+  },
+  "realization": {
+   "examples": 145,
+   "model_threshold": 0.18,
+   "at_model_threshold": {
+    "precision": 0.321,
+    "recall": 0.297,
+    "said": 134
+   },
+   "threshold": 0.66,
+   "test": {
+    "precision": 0.667,
+    "recall": 0.097,
+    "said": 21
+   }
+  },
+  "relief": {
+   "examples": 11,
+   "model_threshold": 0.32,
+   "at_model_threshold": {
+    "precision": 0.286,
+    "recall": 0.182,
+    "said": 7
+   },
+   "threshold": 0.32,
+   "test": {
+    "precision": 0.286,
+    "recall": 0.182,
+    "said": 7
+   }
+  },
+  "remorse": {
+   "examples": 56,
+   "model_threshold": 0.14,
+   "at_model_threshold": {
+    "precision": 0.526,
+    "recall": 0.911,
+    "said": 97
+   },
+   "threshold": 0.14,
+   "test": {
+    "precision": 0.526,
+    "recall": 0.911,
+    "said": 97
+   }
+  },
+  "sadness": {
+   "examples": 156,
+   "model_threshold": 0.34,
+   "at_model_threshold": {
+    "precision": 0.571,
+    "recall": 0.487,
+    "said": 133
+   },
+   "threshold": 0.44,
+   "test": {
+    "precision": 0.663,
+    "recall": 0.442,
+    "said": 104
+   }
+  },
+  "surprise": {
+   "examples": 141,
+   "model_threshold": 0.2,
+   "at_model_threshold": {
+    "precision": 0.447,
+    "recall": 0.567,
+    "said": 179
+   },
+   "threshold": 0.5,
+   "test": {
+    "precision": 0.604,
+    "recall": 0.39,
+    "said": 91
+   }
+  },
+  "neutral": {
+   "examples": 1787,
+   "model_threshold": 0.36,
+   "at_model_threshold": {
+    "precision": 0.613,
+    "recall": 0.756,
+    "said": 2205
+   },
+   "threshold": 0.36,
+   "test": {
+    "precision": 0.613,
+    "recall": 0.756,
+    "said": 2205
+   }
+  }
+ }
+}

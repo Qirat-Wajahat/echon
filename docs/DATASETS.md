@@ -2,7 +2,25 @@
 
 Counts below distinguish the original files/metadata in the working tree from rows used to build the model. Counts were checked against the local WAV files, CSV row counts, dataset-combination scripts, and evaluation CSVs. A file being present does not establish its upstream provenance.
 
+## Datasets behind the current voice, face and Roman Urdu models (December 2026)
+
+Everything here is downloaded to `ml/data/external/`, which is git-ignored. Only trained weights are in the repository. **Check the licence column before any commercial use.**
+
+| Dataset | Used for | Size used | Licence or terms |
+|---|---|---:|---|
+| RAVDESS (local copy below) | Voice emotion, training | 1,248 clips, 24 speakers (calm counts as neutral) | CC BY-NC-SA 4.0: non-commercial |
+| CREMA-D | Voice emotion, training | 7,442 clips, 91 speakers | Open Database License |
+| UrduSER (local copy below) | Voice emotion, training | 3,000 clips, 10 speakers | See the entry below; upstream source not verified |
+| RAF-DB | Facial expression, training and test | 12,271 + 3,068 photos | Research use only |
+| FER2013 | Facial expression, training and test | half of the training photos + 3,589 | Research competition data; no clear licence |
+| English-Hinglish and Urdu-Roman Urdu parallel text | Roman Urdu add-on (an experiment that did not help and is not used) | 9,280 sentence pairs | Mixed; collected from public dataset pages |
+| EDiReF / MaSaC (Hinglish TV dialogue) | The same experiment: training split only; validation split for testing | 3,595 training lines | No licence stated |
+| GoEmotions (validation and test splits) | **Evaluation only**: which finer feelings the text model names reliably | 10,853 comments | Apache-2.0 |
+| UMED (Urdu/Hindi video clips) | **Evaluation only**: face, voice and words together | 360 clips | No licence stated, so never used for training |
+
 ## Audio datasets used for training and paired evaluation
+
+The two entries below describe the local copies. The "33 acoustic features" and Random Forest they mention are the earlier model, kept for the historical scripts. The current voice model uses embeddings of the full clips (`ml/scripts/extract_voice_embeddings.py`).
 
 | Dataset | Origin | Original data available here | Samples used for audio training | Labels and language | Processing and split |
 |---|---|---:|---:|---|---|
@@ -31,7 +49,7 @@ The evaluation reports in `ml/reports/` are output artifacts, not additional sou
 
 ## Processing and split summary
 
-- The audio Random Forest is trained on the combined RAVDESS and UrduSER feature table. RAVDESS `calm` and `surprised`, and UrduSER `boredom`, are excluded to align six shared labels.
+- (Earlier model) The audio Random Forest is trained on the combined RAVDESS and UrduSER feature table. RAVDESS `calm` and `surprised`, and UrduSER `boredom`, are excluded to align six shared labels.
 - Evaluation scripts use six actor-grouped folds to avoid putting the same speaker in both train and validation fold. The final serialized combined model is then trained on all 4,056 rows; there is no separate untouched final test split in the repository.
-- Text evaluation scripts use manually labeled CSVs or UrduSER transcripts. The multilingual text model itself is loaded pretrained; these sets are not used to fine-tune it.
-- Whisper is pretrained and is only evaluated on samples from the audio corpora; no Whisper training or fine-tuning occurs in this project.
+- Text evaluation scripts use manually labeled CSVs or UrduSER transcripts. The base text model is loaded pretrained. The optional Roman Urdu adapter (`ml/scripts/train_roman_adapter.py`) is trained on other data and never on these sets.
+- Whisper is pretrained and is only evaluated on samples from the audio corpora; no Whisper training or fine-tuning occurs in this project. The Urdu speech-to-text model was fine-tuned by its publisher (UrduSpeech and earlier Urdu data; UrduSER is not mentioned).

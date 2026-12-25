@@ -2,8 +2,8 @@
 
 UrduSER provides audio, a reference transcript, and one emotion label per
 clip, so it is the project's only paired multimodal data. For every clip:
-  audio  - probabilities from a speaker-independent fold model (the clip's
-           speaker was held out; trained on RAVDESS + the other UrduSER speakers)
+  audio  - probabilities of the voice model from the fold in which the clip's
+           speaker was held out (written by train_voice_model.py)
   text   - text_emotion.classify_text on the reference transcript (an upper
            bound for text: real use adds Whisper transcription errors)
   fused  - ml.fusion.fuse_predictions at several audio weights
@@ -21,10 +21,7 @@ import sys
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, f1_score
-from sklearn.model_selection import GroupKFold
-from sklearn.preprocessing import StandardScaler
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, PROJECT_ROOT)
@@ -39,41 +36,30 @@ URDUSER_LABELS = {
 
 
 def main():
-    combined = pd.read_csv(os.path.join(PROJECT_ROOT, "ml", "data", "features_combined.csv"))
-    feature_cols = [c for c in combined.columns if c not in ("emotion", "actor", "language", "dataset")]
-
     meta = pd.read_csv(os.path.join(PROJECT_ROOT, "ml", "data", "urduser", "metadata_clean.csv"))
     meta = meta[meta["emotion"].isin(URDUSER_LABELS)].reset_index(drop=True)
-    urdu = combined[combined["language"] == "urdu"].reset_index(drop=True)
-    # features_urdu.csv rows were written in metadata order with boredom skipped.
-    assert len(meta) == len(urdu)
-    assert (meta["emotion"].map(URDUSER_LABELS) == urdu["emotion"]).all()
-    expected_actor = "urdu_actor_" + meta["actor_id"].astype(int).map("{:02d}".format)
-    assert (expected_actor == urdu["actor"]).all()
+    from ml.voice_emotion import LABELS as classes
+    with np.load(os.path.join(PROJECT_ROOT, "ml", "data", "external", "voice_emb", "out_of_fold.npz")) as data:
+        voice = {(str(n), str(l)): p for n, l, p, c in
+                 zip(data["name"], data["label"], data["clean"], data["corpus"]) if c == "urduser"}
+    audio_probs = np.array([voice[(f"{row['file_name']}.wav", URDUSER_LABELS[row["emotion"]])]
+                            for _, row in meta.iterrows()])
 
-    # Speaker-independent audio probabilities for every UrduSER clip.
-    X, y, groups = combined[feature_cols].values, combined["emotion"].values, combined["actor"].values
-    is_urdu = (combined["language"] == "urdu").values
-    audio_probs = np.zeros((len(combined), 6))
-    classes = None
-    for train_idx, test_idx in GroupKFold(n_splits=6).split(X, y, groups):
-        scaler = StandardScaler().fit(X[train_idx])
-        model = RandomForestClassifier(n_estimators=300, max_depth=15, random_state=42, n_jobs=-1)
-        model.fit(scaler.transform(X[train_idx]), y[train_idx])
-        classes = list(model.classes_)
-        audio_probs[test_idx] = model.predict_proba(scaler.transform(X[test_idx]))
-    audio_probs = audio_probs[is_urdu]
-
-    rows = []
-    for index, row in meta.iterrows():
-        transcript = str(row["transcript"])
-        language = detect_text_language(transcript, "ur")
-        text_scores, text_top, _ = classify_text(transcript, language)
-        rows.append({
-            "label": URDUSER_LABELS[row["emotion"]],
-            "audio": dict(zip(classes, audio_probs[index].tolist())),
-            "text": text_scores,
-        })
+    # Reading 3,000 transcripts takes minutes, so the scores are kept. Delete the
+    # file (or pass --fresh) after changing the text model.
+    cache = os.path.join(PROJECT_ROOT, "ml", "data", "external", "urduser_text_scores.json")
+    if os.path.exists(cache) and "--fresh" not in sys.argv:
+        with open(cache, encoding="utf-8") as handle:
+            text_scores = json.load(handle)
+    else:
+        text_scores = []
+        for transcript in meta["transcript"].astype(str):
+            text_scores.append(classify_text(transcript, detect_text_language(transcript, "ur"))[0])
+        with open(cache, "w", encoding="utf-8") as handle:
+            json.dump(text_scores, handle)
+    rows = [{"label": URDUSER_LABELS[emotion], "speaker": speaker, "text": text,
+             "audio": dict(zip(classes, audio.tolist()))}
+            for emotion, speaker, text, audio in zip(meta["emotion"], meta["actor_id"], text_scores, audio_probs)]
 
     labels = [r["label"] for r in rows]
     results = {"n": len(rows), "by_audio_weight": {}}
@@ -132,6 +118,22 @@ def main():
         "temperatures": {"audio": fusion.AUDIO_TEMPERATURE, "text": fusion.TEXT_TEMPERATURE},
         **follows((fusion.AUDIO_TEMPERATURE, fusion.TEXT_TEMPERATURE)),
     }
+
+    # Settings are compared on half of the speakers and reported on the others.
+    half = {"choose": [r for r in rows if r["speaker"] % 2], "report": [r for r in rows if not r["speaker"] % 2]}
+
+    def score(part, audio_t, text_t, audio_weight):
+        saved = (fusion.AUDIO_TEMPERATURE, fusion.TEXT_TEMPERATURE, fusion.BASE_AUDIO_WEIGHT, fusion.BASE_TEXT_WEIGHT)
+        fusion.AUDIO_TEMPERATURE, fusion.TEXT_TEMPERATURE = audio_t, text_t
+        fusion.BASE_AUDIO_WEIGHT, fusion.BASE_TEXT_WEIGHT = audio_weight, 1 - audio_weight
+        guesses = [fusion.fuse_predictions(r["audio"], r["text"])["final_emotion"] for r in half[part]]
+        fusion.AUDIO_TEMPERATURE, fusion.TEXT_TEMPERATURE, fusion.BASE_AUDIO_WEIGHT, fusion.BASE_TEXT_WEIGHT = saved
+        truth = [r["label"] for r in half[part]]
+        return [round(float(accuracy_score(truth, guesses)), 3), round(float(f1_score(truth, guesses, average="macro")), 3)]
+
+    results["temperature_choice"] = {
+        f"audio_t={a} text_t={t}": {part: score(part, a, t, deployed[0]) for part in half}
+        for a in (0.6, 0.8, 1.0) for t in (1.0, 1.5, 2.0, 3.0)}
 
     out = os.path.join(PROJECT_ROOT, "ml", "reports", "fusion_paired_eval.json")
     with open(out, "w", encoding="utf-8") as handle:

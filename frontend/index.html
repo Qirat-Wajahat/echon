@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-mood="neutral">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ECHON — Understand the voice behind the words</title>
-<meta name="description" content="Talk in English, Urdu, or both. ECHON listens to what you say and how you say it.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23B4532A'/%3E%3Cpath d='M16 8v9M12 13a4 4 0 0 0 8 0M16 19v5M13 24h6' fill='none' stroke='%23FBF5EC' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>ECHON: a friend who hears how you say it</title>
+<meta name="description" content="Talk in English, Urdu, or both. ECHON listens to your words, your voice and, if you like, your expression.">
+<meta name="theme-color" content="#EAF4EF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2326C29A'/%3E%3Cellipse cx='11' cy='14' rx='2.2' ry='3.6' fill='%23142420'/%3E%3Cellipse cx='21' cy='14' rx='2.2' ry='3.6' fill='%23142420'/%3E%3Cpath d='M11 21q5 4.5 10 0' fill='none' stroke='%23142420' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=7">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 
@@ -33,23 +34,32 @@
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.3h.01"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7M6.5 9.5V19.5h11V9.5"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="3"/><path d="m15.5 11 5-3v8l-5-3"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 10v4h3.5L12 18V6L7.5 10zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 10v4h3.500L12 18V6L7.5 10zM16 10l4.5 4.500M20.5 10 16 14.5"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><path d="M4 10.500v3M8 7.500v9M12 4.500v15M16 7.500v9M20 10.500v3"/></symbol>
+  <symbol id="i-mask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.500a4.3 4.3 0 0 0 7 0M9 9.500h.01M15 9.500h.01"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a2.7 2.7 0 1 0-2.7-2.700M3 13h15.500a2.5 2.5 0 1 1-2.5 2.500M3 17h7a2 2 0 1 1-2 2"/></symbol>
 </svg>
+
+<div class="rings" aria-hidden="true"></div>
+<canvas class="party" id="party" aria-hidden="true"></canvas>
 
 <div class="app" id="app">
 
   <!-- ===================== HOME ===================== -->
   <section id="landing" class="screen active" aria-labelledby="heroTitle">
     <header class="topbar">
-      <a class="brand" href="#" id="brandHome" aria-label="ECHON home">
-        <span class="brand-mark" aria-hidden="true"><svg><use href="#i-mic"/></svg></span>
-        <span class="brand-name">ECHON</span>
-      </a>
+      <a class="brand" href="#" id="brandHome" aria-label="ECHON home"><span class="mini-echo" aria-hidden="true"><i></i></span><span class="brand-name">ECHON</span></a>
       <div class="topbar-actions">
         <button class="pill-btn" id="openInboxBtn" type="button" hidden>
           <svg aria-hidden="true"><use href="#i-chat"/></svg><span id="openInboxLabel">Conversations</span>
         </button>
         <button class="model-badge" type="button" data-model-badge hidden aria-haspopup="dialog">
           <span class="model-dot" aria-hidden="true"></span><span class="model-badge-text"></span>
+        </button>
+        <button class="icon-btn" type="button" data-sound-toggle aria-pressed="true" aria-label="Turn off ECHON's voice" title="ECHON's voice">
+          <svg class="ico-on" aria-hidden="true"><use href="#i-sound"/></svg><svg class="ico-off" aria-hidden="true"><use href="#i-mute"/></svg>
         </button>
         <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme">
           <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -59,41 +69,35 @@
     </header>
 
     <div class="hero">
-      <h1 class="hero-title display" id="heroTitle">
-        <span class="hero-line">Understand the <em class="hero-accent">voice</em></span>
-        <span class="hero-line">behind the words.</span>
-      </h1>
-      <p class="hero-sub" id="heroSub">Talk in English, Urdu, or both. ECHON listens to what you say and how you say it.</p>
+      <h1 class="hero-title display" id="heroTitle"></h1>
 
       <div class="recorder recorder-hero" id="homeRecorder" data-state="idle">
-        <div class="mic-stage">
-          <span class="mic-halo" aria-hidden="true"></span>
-          <span class="mic-halo mic-halo-2" aria-hidden="true"></span>
-          <button class="mic-btn mic-btn-lg" type="button" data-recorder-btn aria-label="Start recording">
-            <svg class="ico-mic" aria-hidden="true"><use href="#i-mic"/></svg>
-            <svg class="ico-stop" aria-hidden="true"><use href="#i-stop"/></svg>
-            <span class="mic-spinner" aria-hidden="true"></span>
-          </button>
-        </div>
-        <div class="level-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <p class="recorder-status" data-recorder-status role="status" aria-live="polite">Tap to speak</p>
+        <button class="echo-stage" type="button" data-recorder-btn aria-label="Start recording">
+          <canvas class="echo-canvas" id="homeEcho" aria-hidden="true"></canvas>
+          <span class="echo-says" id="echoSays" aria-hidden="true" hidden></span>
+        </button>
+        <p class="recorder-status" data-recorder-status role="status" aria-live="polite">Tap Echo and talk</p>
       </div>
 
-      <!-- Spoken-language choice: a vertical rail on the right (a row on small screens). -->
       <div class="lang-picker" role="radiogroup" aria-labelledby="langLabel">
-        <span class="lang-picker-label" id="langLabel">I'll speak</span>
+        <span class="sr-only" id="langLabel">I'll speak</span>
         <div class="segmented" data-lang-group aria-labelledby="langLabel">
           <span class="seg-thumb" aria-hidden="true"></span>
-          <button type="button" role="radio" data-lang="auto"><span class="seg-dot" aria-hidden="true"></span>Detect</button>
-          <button type="button" role="radio" data-lang="en"><span class="seg-dot" aria-hidden="true"></span>English</button>
-          <button type="button" role="radio" data-lang="ur"><span class="seg-dot" aria-hidden="true"></span>Urdu</button>
-          <button type="button" role="radio" data-lang="mixed" title="Urdu and English mixed"><span class="seg-dot" aria-hidden="true"></span>Urdu + English</button>
+          <button type="button" role="radio" data-lang="auto">Detect</button>
+          <button type="button" role="radio" data-lang="en">English</button>
+          <button type="button" role="radio" data-lang="ur">Urdu</button>
+          <button type="button" role="radio" data-lang="mixed" title="Urdu and English mixed">Urdu + English</button>
         </div>
       </div>
+
       <div class="hero-links">
-        <button class="ghost-btn" id="startTextChatBtn" type="button">
-          <svg aria-hidden="true"><use href="#i-type"/></svg>Type instead
-        </button>
+        <button class="big-btn" id="startLiveBtn" type="button"><svg aria-hidden="true"><use href="#i-live"/></svg>Talk hands-free</button>
+        <button class="big-btn quiet" id="startTextChatBtn" type="button"><svg aria-hidden="true"><use href="#i-type"/></svg>Type instead</button>
+      </div>
+
+      <div class="play-row">
+        <button class="play-card" type="button" data-open-mirror><svg aria-hidden="true"><use href="#i-mask"/></svg><span><b>Copy Echo's face</b>A quick expression game</span></button>
+        <button class="play-card" type="button" data-open-breathe><svg aria-hidden="true"><use href="#i-wind"/></svg><span><b>Breathe with Echo</b>One slow minute</span></button>
       </div>
     </div>
     <p class="footnote" id="llmNotice" hidden>Replies are written with an external language model (Groq). Your message and recent conversation are sent to it.</p>
@@ -104,26 +108,25 @@
     <div class="scrim" id="scrim" hidden></div>
     <aside class="sidebar" id="inbox" aria-label="Your conversations">
       <div class="sidebar-head">
-        <button class="brand brand-sm" id="sidebarHome" type="button" aria-label="Back to home">
-          <span class="brand-mark" aria-hidden="true"><svg><use href="#i-mic"/></svg></span>
-          <span class="brand-name">ECHON</span>
-        </button>
-        <button class="icon-btn" id="newChatBtn" type="button" aria-label="New conversation" title="New conversation">
-          <svg aria-hidden="true"><use href="#i-plus"/></svg>
-        </button>
+        <button class="brand" id="sidebarHome" type="button" aria-label="Back to home"><span class="mini-echo" aria-hidden="true"><i></i></span><span class="brand-name">ECHON</span></button>
+        <button class="icon-btn" id="newChatBtn" type="button" aria-label="New conversation" title="New conversation"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
       </div>
-      <p class="sidebar-label">Conversations</p>
       <ul class="inbox-list" id="inboxList"></ul>
     </aside>
 
     <div class="thread-pane">
       <header class="thread-head">
-        <button class="icon-btn only-mobile" id="inboxToggle" type="button" aria-label="Show conversations" aria-controls="inbox" aria-expanded="false">
-          <svg aria-hidden="true"><use href="#i-menu"/></svg>
-        </button>
+        <button class="icon-btn only-mobile" id="inboxToggle" type="button" aria-label="Show conversations" aria-controls="inbox" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
         <h2 class="thread-title" id="threadTitle" dir="auto">New conversation</h2>
         <button class="model-badge" type="button" data-model-badge hidden aria-haspopup="dialog">
           <span class="model-dot" aria-hidden="true"></span><span class="model-badge-text"></span>
+        </button>
+        <button class="icon-btn" id="chatLiveBtn" type="button" aria-label="Talk hands-free" title="Talk hands-free"><svg aria-hidden="true"><use href="#i-live"/></svg></button>
+        <button class="icon-btn" type="button" data-face-toggle aria-pressed="false" aria-label="Turn on face reading" title="Face reading">
+          <svg aria-hidden="true"><use href="#i-cam"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-sound-toggle aria-pressed="true" aria-label="Turn off ECHON's voice" title="ECHON's voice">
+          <svg class="ico-on" aria-hidden="true"><use href="#i-sound"/></svg><svg class="ico-off" aria-hidden="true"><use href="#i-mute"/></svg>
         </button>
         <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme">
           <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -141,7 +144,7 @@
             <div class="recording-strip" aria-hidden="true">
               <span class="rec-dot"></span>
               <span class="recorder-status-inline" data-recorder-status-inline>Listening</span>
-              <div class="level-bars level-bars-inline"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="level-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
               <span class="rec-timer" data-recorder-timer>0:00</span>
             </div>
           </div>
@@ -152,24 +155,85 @@
               <option value="ur">Urdu</option>
               <option value="mixed">Urdu + English</option>
             </select>
-            <button class="icon-btn cancel-rec" type="button" data-recorder-cancel aria-label="Discard recording" title="Discard recording">
-              <svg aria-hidden="true"><use href="#i-x"/></svg>
+            <button class="icon-btn cancel-rec" type="button" data-recorder-cancel aria-label="Discard recording" title="Discard recording"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+            <button class="mic-btn" type="button" data-recorder-btn aria-label="Record a voice message">
+              <svg class="ico-mic" aria-hidden="true"><use href="#i-mic"/></svg><svg class="ico-stop" aria-hidden="true"><use href="#i-stop"/></svg><span class="mic-spinner" aria-hidden="true"></span>
             </button>
-            <button class="mic-btn mic-btn-sm" type="button" data-recorder-btn aria-label="Record a voice message">
-              <svg class="ico-mic" aria-hidden="true"><use href="#i-mic"/></svg>
-              <svg class="ico-stop" aria-hidden="true"><use href="#i-stop"/></svg>
-              <span class="mic-spinner" aria-hidden="true"></span>
-            </button>
-            <button class="send-btn" id="sendMessageBtn" type="button" aria-label="Send message" disabled>
-              <svg aria-hidden="true"><use href="#i-send"/></svg>
-            </button>
+            <button class="send-btn" id="sendMessageBtn" type="button" aria-label="Send message" disabled><svg aria-hidden="true"><use href="#i-send"/></svg></button>
           </div>
         </div>
         <p class="composer-note" data-recorder-status role="status" aria-live="polite"></p>
       </footer>
     </div>
+
+    <aside class="presence" id="presence" aria-label="Echo and what it is picking up">
+      <button class="presence-echo" type="button" id="presencePoke" aria-label="Poke Echo"><canvas class="echo-canvas" id="chatEcho" aria-hidden="true"></canvas></button>
+      <p class="presence-line" id="presenceLine" aria-live="polite">I'm all ears.</p>
+      <ul class="signals" id="signals"></ul>
+      <div class="face-slot" id="faceSlot"></div>
+      <div class="journey" id="journey" hidden><p class="label">This conversation so far</p><div class="journey-track" id="journeyTrack"></div></div>
+    </aside>
   </section>
 </div>
+
+<!-- One camera preview, moved to wherever it is needed. Pictures stay on this device. -->
+<div class="face-view" id="faceView" hidden>
+  <video id="faceVideo" playsinline muted></video>
+  <canvas id="faceMesh" aria-hidden="true"></canvas>
+  <p class="face-reading" id="faceReading">Looking for your face…</p>
+</div>
+
+<!-- HANDS-FREE CONVERSATION -->
+<dialog class="live" id="liveModal" aria-label="Hands-free conversation">
+  <div class="live-top">
+    <select class="lang-select" data-lang-select aria-label="Spoken language">
+      <option value="auto">Detect</option><option value="en">English</option><option value="ur">Urdu</option><option value="mixed">Urdu + English</option>
+    </select>
+    <div class="topbar-actions"><button class="icon-btn" type="button" data-face-toggle aria-pressed="false" aria-label="Turn on face reading" title="Face reading">
+          <svg aria-hidden="true"><use href="#i-cam"/></svg>
+        </button><button class="icon-btn" type="button" data-sound-toggle aria-pressed="true" aria-label="Turn off ECHON's voice" title="ECHON's voice">
+          <svg class="ico-on" aria-hidden="true"><use href="#i-sound"/></svg><svg class="ico-off" aria-hidden="true"><use href="#i-mute"/></svg>
+        </button></div>
+  </div>
+  <div class="live-stage">
+    <button class="live-echo" id="liveEchoBtn" type="button" aria-label="Interrupt Echo, or finish speaking"><canvas class="echo-canvas" id="liveEcho" aria-hidden="true"></canvas></button>
+    <p class="live-status display" id="liveStatus" role="status" aria-live="polite">Listening…</p>
+    <div class="live-captions"><p id="liveYou" class="live-you" dir="auto"></p><p id="liveEchon" class="live-reply" dir="auto"></p><div id="liveChoices" class="notice-actions" hidden></div></div>
+  </div>
+  <div class="live-face" id="liveFaceSlot"></div>
+  <button class="big-btn end" id="liveEnd" type="button"><svg aria-hidden="true"><use href="#i-x"/></svg>End conversation</button>
+</dialog>
+
+<!-- CAMERA CONSENT -->
+<dialog class="details-modal small" id="faceConsent" aria-labelledby="faceConsentTitle">
+  <h3 class="display modal-title" id="faceConsentTitle">Let Echo see your expression?</h3>
+  <p>With the camera on, ECHON can notice a smile or a frown as well as your words and voice.</p>
+  <ul class="plain-list">
+    <li><b>Your picture never leaves this device.</b> It is read here in the browser and not saved.</li>
+    <li>Only a few numbers, such as "happy 0.7", go with your message.</li>
+    <li>It guesses from your expression in the moment. It can't recognise who you are, and it can be wrong about how you feel.</li>
+  </ul>
+  <div class="modal-actions"><button class="big-btn quiet" type="button" id="faceNo">Not now</button><button class="big-btn" type="button" id="faceYes"><svg aria-hidden="true"><use href="#i-cam"/></svg>Turn on camera</button></div>
+</dialog>
+
+<!-- MIRROR GAME -->
+<dialog class="details-modal" id="mirrorModal" aria-labelledby="mirrorTitle">
+  <div class="modal-head"><h3 class="display modal-title" id="mirrorTitle">Copy Echo's face</h3><button class="icon-btn" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="mirror-stage"><canvas class="echo-canvas" id="mirrorEcho" aria-hidden="true"></canvas><div id="mirrorFaceSlot" class="mirror-face"></div></div>
+  <p class="mirror-prompt display" id="mirrorPrompt" role="status" aria-live="polite"></p>
+  <div class="mirror-meter" aria-hidden="true"><span id="mirrorMeter"></span></div>
+  <p class="mirror-tip" id="mirrorTip"></p>
+  <div class="modal-actions"><button class="big-btn quiet" type="button" id="mirrorSkip">Skip</button><button class="big-btn" type="button" id="mirrorStart">Start</button></div>
+</dialog>
+
+<!-- BREATHING -->
+<dialog class="details-modal breathe" id="breatheModal" aria-labelledby="breatheTitle">
+  <div class="modal-head"><h3 class="display modal-title" id="breatheTitle">Breathe with Echo</h3><button class="icon-btn" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="breathe-stage"><span class="breathe-ring" id="breatheRing" aria-hidden="true"></span><canvas class="echo-canvas" id="breatheEcho" aria-hidden="true"></canvas></div>
+  <p class="breathe-word display" id="breatheWord" role="status" aria-live="polite">Ready when you are</p>
+  <p class="mirror-tip" id="breatheTip">In for four, out for six. The longer breath out is what settles you.</p>
+  <div class="modal-actions"><button class="big-btn" type="button" id="breatheStart">Start</button></div>
+</dialog>
 
 <!-- REPLY MODEL -->
 <dialog class="details-modal" id="modelModal" aria-labelledby="modelModalTitle">
@@ -211,6 +275,7 @@
   <div class="stat-grid">
     <div class="stat"><span class="stat-label">Voice</span><span class="stat-value" id="voiceTop">—</span></div>
     <div class="stat"><span class="stat-label">Words</span><span class="stat-value" id="textTop">—</span></div>
+    <div class="stat"><span class="stat-label">Face</span><span class="stat-value" id="faceTop">—</span></div>
     <div class="stat"><span class="stat-label">Language</span><span class="stat-value" id="languageValue">—</span></div>
     <div class="stat"><span class="stat-label">Message type</span><span class="stat-value" id="actValue">—</span></div>
   </div>
@@ -227,19 +292,26 @@
   <h4 class="section-title">Fusion breakdown</h4>
   <div id="fusionBreakdownContainer"></div>
 
+  <h4 class="section-title">Facial expression</h4>
+  <div class="text-box" id="faceBox">—</div>
+
   <h4 class="section-title">Vocal profile</h4>
   <div id="vocalProfileContainer"></div>
 
   <h4 class="section-title">Audio quality</h4>
   <div class="text-box" id="audioQualityBox">—</div>
-  <p class="modal-foot">Scores are uncalibrated model estimates of what words express and how speech sounds — not facts about how someone feels.</p>
+  <p class="modal-foot">Scores are uncalibrated model estimates of what words express, how speech sounds and how a face moves. They are not facts about how someone feels.</p>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="js/config.js?v=4"></script>
-<script src="js/recorder.js?v=4"></script>
+<script src="js/recorder.js?v=5"></script>
 <script src="js/bidi.js?v=5"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/echo.js?v=2"></script>
+<script src="js/voice.js?v=1"></script>
+<script src="js/face.js?v=2"></script>
+<script src="js/play.js?v=1"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>

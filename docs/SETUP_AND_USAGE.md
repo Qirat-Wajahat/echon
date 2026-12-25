@@ -7,7 +7,7 @@
 - Internet access on first startup to download pretrained model assets; internet access for Groq replies if that optional feature is enabled.
 - The backend uses CPU inference for faster-whisper `small` with `int8` compute. Model loading may take time at server startup.
 
-There is no checked-in `requirements.txt`, `pyproject.toml`, or lockfile. Package versions are therefore not locked. The commands below install the direct runtime and development packages observed in the code; for reproducible deployments, pin and test versions in a separately maintained dependency manifest.
+The pinned runtime versions are in `deploy/huggingface/requirements.txt`. `requirements-train.txt` adds what is only needed to retrain the models.
 
 ## Install dependencies (Windows PowerShell)
 
@@ -17,18 +17,22 @@ Run from the repository root:
 py -3.10 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install fastapi "uvicorn[standard]" python-multipart python-dotenv imageio-ffmpeg librosa joblib numpy scikit-learn faster-whisper transformers torch httpx pandas pytest
+python -m pip install -r deploy/huggingface/requirements.txt pandas pytest
+python ml/scripts/download_voice_model.py
+python ml/scripts/download_urdu_speech_model.py
 ```
+
+The last two commands run once. The first downloads ECHON's speaking voice (about 200 MB); without it replies are read by the browser's own voice. The second prepares the Urdu speech-to-text model (about 970 MB to download, 250 MB kept); without it Urdu speech is transcribed by plain Whisper small, which gets about twice as many words wrong.
 
 `python-dotenv` is optional at runtime if settings are supplied directly in the environment. `pandas` and `pytest` are needed for dataset scripts/tests rather than normal web requests. `imageio-ffmpeg` provides the FFmpeg executable used for upload conversion. Transformers and faster-whisper download model assets when first loaded. PyTorch is needed by the Hugging Face text-classification model.
 
 If PowerShell blocks activation, use the Python executable directly instead of changing machine-wide policy:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install fastapi "uvicorn[standard]" python-multipart python-dotenv imageio-ffmpeg librosa joblib numpy scikit-learn faster-whisper transformers torch httpx pandas pytest
+.\.venv\Scripts\python.exe -m pip install -r deploy/huggingface/requirements.txt pandas pytest
 ```
 
-The `.pkl` files are scikit-learn serialized artifacts. If loading them fails after installing newer package versions, use compatible scikit-learn/numpy versions from the environment in which the artifacts were created; the repository does not record those versions.
+The deployed voice-emotion model is a plain NumPy file (`ml/models/voice_emotion_head.npz`) and does not depend on a scikit-learn version. The older `.pkl` files are kept for the historical scripts only.
 
 ## Optional Groq configuration
 
@@ -83,6 +87,28 @@ The backend accepts 10 MiB maximum uploads and a defined list of audio formats/M
 
 Choose **Start a text conversation**, type a message, and select **Send**. Supported input includes English, Urdu script, Roman Urdu, and English–Urdu code-switching. Devanagari input is not supported. Each `/chat` request includes recent conversation history from browser storage.
 
+## Let ECHON see your expression (optional)
+
+Choose the camera button in a conversation and accept the explanation. The picture is read on your own device by MediaPipe and a small model (`frontend/js/face-model.json`); it is never uploaded or stored. Only a few numbers go with a message: six expression scores, how surprised the face looks, and how long it was visible. Turn the camera off with the same button at any time. "Copy Echo's face" on the home screen uses the same reading as a game.
+
+### Use the infrared camera (Windows laptops with Windows Hello face sign-in)
+
+Browsers cannot reach the infrared camera, so a small helper passes it to ECHON's page on the same computer. Install it once, then keep it running while you chat:
+
+```powershell
+python -m pip install -r requirements-infrared.txt
+python tools/infrared_camera.py
+```
+
+Turn on face reading in ECHON as usual; a message says when the infrared camera is being used. It stays off until then, and goes off again when face reading is turned off. If the helper is not running, ECHON uses the normal camera.
+
+- To use it with ECHON on another address, start the helper with `--site https://your-address` and open `https://your-address/?infrared=on` once. The browser may ask for permission to reach this computer. `?infrared=off` undoes it.
+- iPhones do not let websites use the Face ID sensor. ECHON uses the normal front camera there.
+
+## Hear ECHON
+
+The sound button turns spoken replies on or off. "Talk hands-free" keeps a spoken conversation going: ECHON listens, stops when you pause, answers aloud, and listens again.
+
 ## Configuration reference
 
 Values are read from the process environment; `backend/main.py` optionally loads a project-root `.env` file without overriding environment variables that are already set.
@@ -97,6 +123,10 @@ Values are read from the process environment; `backend/main.py` optionally loads
 | `ECHON_LLM_CONNECT_TIMEOUT` | `6` seconds for establishing the Groq connection. |
 | `ECHON_ALLOWED_ORIGINS` | Comma-separated CORS origins; defaults to `http://127.0.0.1:5500,http://localhost:5500`. |
 | `ECHON_LOG_LEVEL` | `INFO`. |
+| `ECHON_TTS_ENABLED` | `1`; set to `0` to turn ECHON's own speaking voice off (the browser's voice is used instead). |
+| `ECHON_TTS_DIR` | Folder with the speaking-voice files; default `ml/models/speaking_voice`. |
+| `ECHON_URDU_ASR_DIR` | Folder with the Urdu speech-to-text model; default `ml/models/urdu_speech`. |
+| `ECHON_ROMAN_ADAPTER` | `1`; loads a Roman Urdu add-on for the text model if one has been trained. None is installed by default. |
 
 ## Common issues
 
@@ -108,7 +138,10 @@ Values are read from the process environment; `backend/main.py` optionally loads
 | Audio upload is rejected | Check format, MIME type, non-empty recording, 10 MiB limit, 60-second limit, and FFmpeg conversion output. |
 | Urdu speech is marked uncertain in Detect mode | Select Urdu as the spoken language and retry. Automatic Whisper language detection can fail to confirm Urdu; selecting Urdu is an explicit user choice, not a guarantee of correct transcription. |
 | Groq replies do not appear | Check `ECHON_LLM_ENABLED`, `GROQ_API_KEY`, network access, configured model, and Groq rate limits. The local planner remains the expected fallback. |
-| Scikit-learn warns or fails to load a `.pkl` artifact | The repository has no pinned dependency versions; restore compatible scikit-learn/numpy versions rather than retraining or replacing model files. |
+| ECHON speaks with a robotic voice, or not in Urdu | The speaking-voice files are missing. Run `python ml/scripts/download_voice_model.py` and restart the backend; `GET /status` shows `speaking_voice: true` when it is ready. |
+| Urdu speech is written down badly | The Urdu speech model is missing. Run `python ml/scripts/download_urdu_speech_model.py` and restart the backend. |
+| The infrared camera is not used | Start `python tools/infrared_camera.py` before turning on face reading, and allow desktop apps to use the camera in Windows Settings, Privacy & security, Camera. |
+| The camera does not start | It needs `https://` or `localhost`, and permission from the icon next to the address bar. |
 
 ## Data and privacy notes
 
@@ -120,9 +153,9 @@ From the repository root, using the project virtual environment:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests
-node --test tests/frontend/bidi.test.js
+node --test "tests/frontend/*.test.js"
 ```
 
-The current checkout's automated run produced **319 passed** and **71 subtests passed**; the standalone Node renderer suite produced **10/10 passed**. Pytest also invokes the Node suite when Node.js is installed. The earlier 285-test result is a baseline from the previous code snapshot, not the current expected total.
+On 26 December 2026 the run produced **445 passed** and **265 subtests passed**; the Node suites produced **17/17 passed**. Pytest also runs some browser scripts when Node.js is installed.
 
 Automated tests do not exercise visual layout on every browser/device or verify the deployed service. The browser checks described in the [conversation-quality and bidi report](ECHON_conversation_quality_and_bidi_report.md) are manual observations; live `/status` and `/chat` checks are reported separately from local automated tests.

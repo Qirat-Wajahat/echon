@@ -1,0 +1,53 @@
+{
+ "adapter": false,
+ "text_eval/code_switched": {
+  "n": 30,
+  "accuracy": 0.8,
+  "macro_f1": 0.804
+ },
+ "text_eval/english": {
+  "n": 32,
+  "accuracy": 0.75,
+  "macro_f1": 0.742
+ },
+ "text_eval/hindi": {
+  "n": 6,
+  "accuracy": 0.167,
+  "macro_f1": 0.048
+ },
+ "text_eval/roman_urdu": {
+  "n": 35,
+  "accuracy": 0.686,
+  "macro_f1": 0.658
+ },
+ "text_eval/urdu": {
+  "n": 30,
+  "accuracy": 0.767,
+  "macro_f1": 0.744
+ },
+ "text_eval_heldout/code_switched": {
+  "n": 30,
+  "accuracy": 0.633,
+  "macro_f1": 0.623
+ },
+ "text_eval_heldout/english": {
+  "n": 1,
+  "accuracy": 0.0,
+  "macro_f1": 0.0
+ },
+ "text_eval_heldout/hindi": {
+  "n": 3,
+  "accuracy": 0.333,
+  "macro_f1": 0.167
+ },
+ "text_eval_heldout/roman_urdu": {
+  "n": 31,
+  "accuracy": 0.484,
+  "macro_f1": 0.444
+ },
+ "ediref_val_balanced": {
+  "n": 319,
+  "accuracy": 0.273,
+  "macro_f1": 0.214
+ }
+}

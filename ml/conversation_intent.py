@@ -68,9 +68,18 @@ COMPANIONSHIP_EN = re.compile(
     r"\b(?:talk|chat|speak)\s+(?:with|to)\s+me\b|\bkeep me company\b|\bjust (?:talk|chat)\b"
     r"|\b(?:can|could|will|would) (?:you|u) (?:just )?(?:talk|chat)\b|\bbe my friend\b"
     r"|\bi (?:want|need) (?:someone|somebody) to talk to\b|\blet'?s (?:just )?(?:talk|chat)\b"
-    r"|\b(?:baat|bat|baatein|batein|gup ?shup) (?:karo|karein|kro|kren|karen|kar lo|karte hain|kar sakte)\b"
+    r"|\b(?:baat|bat|baatein|batein|gup ?shup) (?:karo|karein|kro|kren|karen|kar lo|karte hain|kar sakt[aei])\b"
     r"|\b(?:mujh|mujhse|mujh se|mere saath|mere sath)\s+(?:baat|bat|baatein)\b",
     re.IGNORECASE)
+# "He won't talk to me" and "dost mujh se baat nahi kar raha" are hurt, not a
+# request to chat.
+NOT_TALKING = re.compile(
+    r"\b(?:won'?t|wouldn'?t|doesn'?t|didn'?t|don'?t|isn'?t|aren'?t|never|not|refus\w+ to|stopped)\s+(?!you\b)(?:\w+\s+){0,2}?"
+    r"(?:talk|chat|speak)\w*\s+(?:with|to)\s+me\b"
+    r"|\b(?:he|she|they|nobody|no ?one|everyone|people)\s+(?:\w+\s+){0,3}?(?:talk|chat|speak)\w*\s+(?:with|to)\s+me\b"
+    r"|\b(?:mujh|mujhse|mujh se|mere saath|mere sath)\s+(?:se\s+)?(?:baat|bat|baatein)\s+(?:(?:hi|bhi|tak)\s+)?"
+    r"(?:nahi+n?|nhi|nai|na|band|kar rah\w*|kart[aei]|karn[ae] chh?or)\b"
+    r"|مجھ سے (?:بات|باتیں)\s*(?:ہی |بھی |تک )?(?:نہیں|نہ|بند|کر رہ|کرتا|کرتی|کرنا چھوڑ)", re.IGNORECASE)
 COMPANIONSHIP_UR = re.compile(r"(?:بات|باتیں|گپ شپ)\s*(?:کرو|کریں|کر لو|کرتے ہیں|کر سکت)|مجھ سے (?:بات|باتیں)|میرے ساتھ (?:بات|باتیں)")
 
 BOREDOM_EN = re.compile(
@@ -104,15 +113,16 @@ DISTRESS_WORDS = {
     "sad", "upset", "scared", "afraid", "frightened", "terrified", "worried", "anxious", "nervous", "stressed",
     "depressed", "lonely", "cry", "crying", "cried", "tears", "hurt", "hurts", "miserable", "heartbroken",
     "hopeless", "panic", "panicking", "overwhelmed", "awful", "terrible", "horrible", "low", "down", "angry",
-    "furious", "frustrated", "ashamed", "embarrassed", "worthless", "unfair", "hate", "scary",
-    "udaas", "dukhi", "pareshan", "ghussa", "naraz", "tension", "dar", "rona",
-    "اداس", "اداسی", "دکھ", "دکھی", "غم", "غصہ", "ناراض", "پریشان", "پریشانی", "ڈر", "خوف", "گھبراہٹ",
-    "فکر", "مایوس", "رونا", "آنسو", "تنہا", "تنہائی", "شرمندہ", "ٹینشن",
+    "furious", "frustrated", "ashamed", "embarrassed", "embarrassing", "humiliated", "humiliating", "worthless", "jealous", "guilty", "unfair", "hate", "scary",
+    "udaas", "udas", "udasi", "udasiyon", "dukhi", "pareshan", "ghussa", "naraz", "tension", "dar", "rona", "sharminda", "sharmindagi", "tanha", "tanhai", "akelapan", "pachtawa", "ghabrahat",
+    "اداس", "اداسی", "اداسیوں", "اداسیاں", "دکھ", "دکھی", "غم", "غصہ", "ناراض", "پریشان", "پریشانی", "ڈر", "خوف", "گھبراہٹ",
+    "فکر", "مایوس", "رونا", "آنسو", "تنہا", "تنہائی", "شرمندہ", "شرمندگی", "ٹینشن",
 }
 BAD_EVENTS = re.compile(
     r"\b(?:fail(?:ed|ing)?|lost|rejected|fired|died|passed away|broke up|break ?up|fight|fought|argument"
+    r"|ignor(?:e|ed|es|ing) me|mujhe ignore|ghosted|left me out"
     r"|scolded|accident|robbed|cheated|bullied|hospital|surgery|daant\w*|lar(?:ai|aai|ayi)|jhagr\w*|fail ho)\b"
-    r"|فیل|لڑائی|جھگڑ|ڈانٹ|ہار گی|ہار گیا|انتقال|حادثہ|ہسپتال|اسپتال", re.IGNORECASE)
+    r"|مجھے ignore|مجھے نظر ?انداز|فیل|لڑائی|جھگڑ|ڈانٹ|ہار گی|ہار گیا|انتقال|حادثہ|ہسپتال|اسپتال", re.IGNORECASE)
 GOOD_WORDS = {
     "happy", "glad", "excited", "amazing", "great", "wonderful", "awesome", "fantastic", "thrilled", "delighted",
     "yay", "proud", "relieved", "grateful", "thankful", "lovely",
@@ -120,11 +130,17 @@ GOOD_WORDS = {
     "خوش", "خوشی", "زبردست", "مزہ", "شکر", "مبارک",
 }
 GOOD_EVENTS = re.compile(
-    r"\b(?:passed|won|win|got (?:the|a|an|my|into) (?:\w+ ){0,2}?(?:job|offer|internship|scholarship|admission|university|grade|award)"
+    r"\b(?:passed|won|win|finally (?:finished|completed|submitted)"
+    r"|(?:finished|completed|submitted) (?:my|our) (?:\w+ )?(?:project|thesis|degree|assignment|exams?|course|report)"
+    r"|got (?:the|a|an|my|into) (?:\w+ ){0,2}?(?:job|offer|internship|scholarship|admission|university|grade|award)"
     r"|promoted|promotion|got married|getting married|got engaged|admitted|selected|graduated|new job|(?:are|is) back"
     r"|(?<!\bi )(?<!\bwe )came back|(?<!\bi )(?<!\bwe )got back|(?:going|went) (?:really |so )?well|shaadi (?:tay|tey|fix)\w*|jeet\w*|pass ho\w*|mil gay\w*)\b"
     r"|شادی طے|جیت|پاس ہو|منتخب|کامیاب|واپس آ گئے|واپس آگئے|مل گئی|مل گیا",
     re.IGNORECASE)
+# "I haven't passed yet", "job nahi mili", "پاس نہیں ہوا" are not good news.
+NOT_YET = re.compile(r"\b(?:not|never|nobody|haven'?t|hasn'?t|hadn'?t|didn'?t|wasn'?t|weren'?t|isn'?t|won'?t|can'?t|nahi+n?)"
+                     r"(?:\s+[\w']+){0,2}\s+$")
+NOT_AFTER = re.compile(r"\s*(?:nahi+n?|na)\b|\s*(?:نہیں|نہ)(?:\s|$)")
 # Symptoms that need urgent medical help, not conversation: chest pain,
 # trouble breathing, fainting, heavy bleeding, stroke or seizure signs.
 MEDICAL_URGENT_EN = re.compile(
@@ -196,10 +212,15 @@ def has_distress(text: str) -> bool:
     return bool(feeling) or bool(BAD_EVENTS.search(lowered)) or bool(BAD_EVENTS.search(urdu))
 
 
+def _good_event(text: str) -> bool:
+    return any(not NOT_YET.search(text[: m.start()]) and not NOT_AFTER.match(text[m.end():])
+               for m in GOOD_EVENTS.finditer(text))
+
+
 def has_good_news(text: str) -> bool:
     lowered, urdu, words = _forms(text)
     good = [word for word in words & GOOD_WORDS if not _negated(word, lowered)]
-    return bool(good) or bool(GOOD_EVENTS.search(lowered)) or bool(GOOD_EVENTS.search(urdu))
+    return bool(good) or _good_event(lowered) or _good_event(urdu)
 
 
 def is_correction_text(text: str) -> bool:
@@ -239,7 +260,8 @@ def detect_intent(text: str, dialogue: dict | None = None, history: list[dict] |
     medical_urgent = is_medical_urgent(text)
     if medical_urgent:
         base = "medical_urgent"
-    elif COMPANIONSHIP_EN.search(lowered) or COMPANIONSHIP_UR.search(urdu):
+    elif (COMPANIONSHIP_EN.search(lowered) or COMPANIONSHIP_UR.search(urdu)) and not (
+            NOT_TALKING.search(lowered) or NOT_TALKING.search(urdu)):
         base = "companionship"
     elif JOKE_EN.search(lowered) or JOKE_UR.search(urdu):
         base = "joke"

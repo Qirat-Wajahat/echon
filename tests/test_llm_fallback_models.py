@@ -109,6 +109,28 @@ class FallbackModelTests(unittest.TestCase):
         result = generate_reply(CONTEXT, PLAN, client=client)
         self.assertEqual(result["generation"]["fallback_reason"], "groq_http_401")
 
+    def test_someone_who_is_hurting_never_gets_the_backup_model(self):
+        plan = {"response": "Tanhai bohat chubhti hai.", "strategy": "reflect_explore"}
+        for changes in ({"fused_emotion": "sad"}, {"words_express_distress": True}, {"recent_safety_concern": True},
+                        {"recent_safety_concern": True, "response_strategy": "answer_question"}):
+            with self.subTest(changes=changes):
+                llm_responder._paused_until = 0.0
+                client = groq(limited={MAIN})
+                result = generate_reply({**CONTEXT, **changes}, plan, client=client)
+                self.assertEqual(client.models, [MAIN])
+                self.assertEqual((result["source"], result["response"]), ("planner", plan["response"]))
+                self.assertEqual(result["generation"]["fallback_reason"], "own_words_for_someone_hurting")
+
+    def test_someone_who_is_hurting_still_gets_the_main_model(self):
+        client = groq()
+        result = generate_reply({**CONTEXT, "fused_emotion": "sad"}, PLAN, client=client)
+        self.assertEqual((client.models, result["source"]), ([MAIN], "llm"))
+
+    def test_a_factual_question_may_still_use_the_backup(self):
+        client = groq(limited={MAIN})
+        result = generate_reply({**CONTEXT, "fused_emotion": "angry", "response_strategy": "answer_question"}, PLAN, client=client)
+        self.assertEqual((client.models, result["source"]), ([MAIN, BACKUP], "llm"))
+
     def test_a_rejected_reply_moves_on_to_the_backup(self):
         # A reply in the wrong script used to drop straight to the local
         # template; the backup now gets the turn instead.

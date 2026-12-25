@@ -1,8 +1,9 @@
 import os
 import sys
+import tempfile
 import time
+import wave
 
-import joblib
 import librosa
 import numpy as np
 from faster_whisper import WhisperModel, decode_audio
@@ -11,14 +12,12 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from ml.audio_features import (
-    FEATURE_NAMES,
-    assess_audio_quality,
-    extract_variable_length_features,
-)
+from ml.audio_features import assess_audio_quality, pitch_track
+from ml.voice_emotion import SAMPLE_RATE, VoiceEmotionModel
 from ml.mixed_script import recover_english_words
 from ml.whisper_codeswitch import CODE_SWITCH_PROMPT, CODE_SWITCH_STRATEGY, DECODE_OPTIONS
 from ml.dialogue import detect_dialogue_act
+from ml.feelings import choose_feeling
 from ml.text_emotion import analyze_text, detect_response_intent, generate_response_plan
 from ml.fusion import fuse_predictions
 from ml.disagreement import interpret_disagreement
@@ -30,18 +29,10 @@ print("Loading models... (this happens once, when the server starts)")
 # Build paths relative to THIS file's location, so it works no matter which folder you run uvicorn from
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))       # .../backend
 PROJECT_ROOT = os.path.dirname(BASE_DIR)                     # .../Text Mining Project
-MODELS_DIR = os.path.join(PROJECT_ROOT, "ml", "models")
 
-# Audio model — Model B: bilingual (RAVDESS + UrduSER), 6 shared emotions
-audio_model = joblib.load(os.path.join(MODELS_DIR, "audio_emotion_model_v2_combined.pkl"))
-audio_scaler = joblib.load(os.path.join(MODELS_DIR, "audio_scaler_v2_combined.pkl"))
-EXPECTED_AUDIO_LABELS = {"angry", "disgust", "fearful", "happy", "neutral", "sad"}
-if audio_model.n_features_in_ != len(FEATURE_NAMES):
-    raise ValueError("Audio model feature count does not match the shared feature definition.")
-if audio_scaler.n_features_in_ != len(FEATURE_NAMES):
-    raise ValueError("Audio scaler feature count does not match the shared feature definition.")
-if set(audio_model.classes_) != EXPECTED_AUDIO_LABELS:
-    raise ValueError("Audio model labels do not match the bilingual shared emotion categories.")
+# Voice emotion: a classifier on top of the Whisper encoder loaded below, so
+# it needs no second speech model (ml/voice_emotion.py).
+voice_model = VoiceEmotionModel()
 
 # The multilingual small model is substantially faster on CPU than medium and
 # still supports Urdu, English, and mixed-language speech.
@@ -51,6 +42,20 @@ whisper_model = WhisperModel(
     compute_type="int8",
     cpu_threads=max(1, min(8, os.cpu_count() or 1)),
 )
+
+# Whisper small trained further on Urdu (ml/scripts/download_urdu_speech_model.py).
+# On UrduSER recordings it gets far fewer words wrong than plain Whisper small
+# (ml/reports/urdu_asr_eval.json). It only turns Urdu into text: the
+# language is still detected, and the voice still read, by the model above.
+URDU_ASR_DIR = os.getenv("ECHON_URDU_ASR_DIR") or os.path.join(PROJECT_ROOT, "ml", "models", "urdu_speech")
+urdu_whisper_model = None
+if os.path.exists(os.path.join(URDU_ASR_DIR, "model.bin")):
+    urdu_whisper_model = WhisperModel(
+        URDU_ASR_DIR,
+        device="cpu",
+        compute_type="int8",
+        cpu_threads=max(1, min(8, os.cpu_count() or 1)),
+    )
 
 print("All models loaded. Ready.")
 
@@ -71,6 +76,7 @@ CODE_SWITCH_ENABLED = os.getenv("ECHON_CODESWITCH_PROMPT", "1") != "0"
 # The on-device model (loaded above): always used for automatic detection,
 # and for a chosen language whenever Groq speech-to-text is off or unavailable.
 LOCAL_ASR_ENGINE = "local_whisper_small"
+URDU_ASR_ENGINE = "local_whisper_small_urdu"
 # Whisper's own average log-probability below which a segment is flagged as
 # uncertain (Whisper's internal fallback threshold is -1.0).
 LOW_LOGPROB = -1.0
@@ -141,7 +147,10 @@ def transcribe_audio(file_path, return_stages=False, spoken_language=None):
             # alone is a plain Urdu decode.
             options["initial_prompt"] = CODE_SWITCH_PROMPT
         segments = None
-        if groq_asr.groq_asr_status()["enabled"]:
+        if spoken_language == "ur" and urdu_whisper_model is not None:
+            segments, info = transcribe_urdu(decode_audio(file_path, sampling_rate=16000))
+            asr["engine"] = URDU_ASR_ENGINE
+        elif groq_asr.groq_asr_status()["enabled"]:
             # Groq's larger Whisper is used only for a language the user chose;
             # any failure or rate limit falls back to the local decode below.
             try:
@@ -169,6 +178,11 @@ def transcribe_audio(file_path, return_stages=False, spoken_language=None):
         decode_strategy = "automatic"
         application_language, language_reason = assess_speech_language(
             info.language, getattr(info, "all_language_probs", None))
+        if application_language == "ur" and urdu_whisper_model is not None:
+            # Whisper itself heard Urdu. Its own words have not been decoded yet
+            # (`segments` is lazy), so only the better model does that work.
+            segments, _ = transcribe_urdu(audio)
+            asr["engine"] = URDU_ASR_ENGINE
     final_segments = list(segments)
     language_probability = info.language_probability
     raw_transcript = " ".join(segment.text.strip() for segment in final_segments).strip()
@@ -228,6 +242,13 @@ def transcribe_audio(file_path, return_stages=False, spoken_language=None):
         )
     return transcript, application_language, language_probability
 
+
+def transcribe_urdu(audio):
+    """Urdu speech to text with the Urdu-trained model. Weighing several wordings
+    (beam search) made no difference on 120 recordings, so it takes one pass."""
+    return urdu_whisper_model.transcribe(audio, language="ur", **DECODE_OPTIONS)
+
+
 def compute_vocal_profile(file_path, transcript, audio_quality):
     y, sr = librosa.load(file_path)  # full recording, NOT the trimmed 3s window
     duration = len(y) / sr
@@ -245,9 +266,7 @@ def compute_vocal_profile(file_path, transcript, audio_quality):
     energy_raw = float(np.mean(rms))
 
     if audio_quality["pitch_available"]:
-        f0, _, _ = librosa.pyin(
-            y, fmin=librosa.note_to_hz('C2'), fmax=librosa.note_to_hz('C7')
-        )
+        f0 = pitch_track(file_path)
         valid_f0 = f0[~np.isnan(f0)]
     else:
         valid_f0 = np.array([])
@@ -286,28 +305,16 @@ def compute_vocal_profile(file_path, transcript, audio_quality):
 
 
 def analyze_audio_branch(file_path, audio_quality):
-    """Run the unchanged audio-quality, feature, and model-prediction branch."""
+    """How the voice sounds: emotion scores from the voice model, or {} when the
+    recording is too poor to read."""
     t0 = time.perf_counter()
     audio_quality["window_count"] = 0
     audio_quality["window_strategy"] = "not_used"
     if audio_quality["reliability"] > 0 and audio_quality["pitch_available"]:
-        window_features = extract_variable_length_features(file_path)
-        valid_windows = [
-            features for features in window_features
-            if not any(value is None for value in features)
-        ]
-        if not valid_windows:
-            audio_results = {}
-            audio_quality["quality_flags"].append("feature_pitch_unavailable")
-            audio_quality["pitch_available"] = False
-            audio_quality["reliability"] = 0.0
-        else:
-            features_scaled = audio_scaler.transform(valid_windows)
-            window_probs = audio_model.predict_proba(features_scaled)
-            audio_probs = np.mean(window_probs, axis=0)
-            audio_results = dict(zip(audio_model.classes_, [float(p) for p in audio_probs]))
-            audio_quality["window_count"] = len(valid_windows)
-            audio_quality["window_strategy"] = "overlap_3s_windows_1_5s_hop"
+        speech = librosa.effects.trim(decode_audio(file_path, sampling_rate=SAMPLE_RATE), top_db=35)[0]
+        audio_results, count = voice_model.predict(whisper_model, speech)
+        audio_quality["window_count"] = count
+        audio_quality["window_strategy"] = "loudness_weighted_6s_windows"
     else:
         audio_results = {}
         audio_quality["quality_flags"].append("audio_model_unreliable")
@@ -471,13 +478,41 @@ def print_fusion_diagnostic(diagnostic):
     print(f"Score margin: {percent(margin)}")
 
 
+def warm_up() -> None:
+    """Do the slow first-time work of a voice message (mostly compiling the
+    pitch tracker) when the server starts, not when someone talks.
+    A made-up tone is used; nothing is kept and nothing is sent anywhere."""
+    path = None
+    try:
+        t = np.arange(int(1.6 * 16000)) / 16000
+        tone = sum(np.sin(2 * np.pi * 140 * k * t) / k for k in range(1, 8)) * (0.6 + 0.4 * np.sin(2 * np.pi * 4 * t))
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as handle:
+            path = handle.name
+        with wave.open(path, "wb") as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(16000)
+            out.writeframes((tone / np.abs(tone).max() * 12000).astype(np.int16).tobytes())
+        t0 = time.perf_counter()
+        quality = assess_audio_quality(path)
+        analyze_audio_branch(path, quality)
+        compute_vocal_profile(path, "", quality)
+        print(f"  [timing] voice warm-up: {time.perf_counter() - t0:.2f}s")
+    except Exception as error:  # a slow first message is better than no server
+        print(f"  [warm-up] skipped: {type(error).__name__}: {error}")
+    finally:
+        if path and os.path.exists(path):
+            os.remove(path)
+
+
 def analyze(file_path: str, history: list[dict] | None = None,
-            spoken_language: str | None = None) -> dict:
+            spoken_language: str | None = None, face: dict | None = None) -> dict:
     """Runs the full pipeline on one audio file and returns a JSON-ready dict.
 
     `history` holds earlier chat turns, oldest first, as {"emotion", "response"}
     so the reply can react to how the conversation has been going.
     `spoken_language` is the user's explicit choice ("en", "ur" or "mixed"), or None.
+    `face` is the browser's expression summary (see face_signal), or None.
     """
     t_start = time.perf_counter()
 
@@ -532,6 +567,7 @@ def analyze(file_path: str, history: list[dict] | None = None,
         audio_results,
         text_mapped,
         audio_reliability=audio_quality["reliability"],
+        **face_signal(face),
     )
     print(
         "  [emotion probabilities] "
@@ -545,9 +581,10 @@ def analyze(file_path: str, history: list[dict] | None = None,
     audio_top = max(audio_results, key=audio_results.get) if audio_results else None
 
     t0 = time.perf_counter()
+    feeling = finer_feeling(text_analysis, fusion, face)
     reply, interpretation = build_reply(
         transcript, text_analysis, audio_results, audio_quality, fusion, history,
-        transcription_stages=transcription_stages, dialogue=dialogue)
+        transcription_stages=transcription_stages, dialogue=dialogue, feeling=feeling)
     print(f"  [timing] reply ({reply['source']}): {time.perf_counter() - t0:.2f}s")
 
     print(f"  [timing] TOTAL: {time.perf_counter() - t_start:.2f}s")
@@ -593,7 +630,9 @@ def analyze(file_path: str, history: list[dict] | None = None,
         "conflict_strength": fusion["conflict_strength"],
         "conflict_strength_method": fusion["conflict_strength_method"],
         "fused_emotions": fusion["fused_emotions"],
+        "face": face_summary(face, fusion),
         "final_emotion": top_emotion,
+        "feeling": feeling,
         "final_confidence": fusion["final_score"],
         "final_score": fusion["final_score"],
         "response": reply["response"],
@@ -674,7 +713,7 @@ def transcript_is_uncertain(text, transcription_stages):
 
 
 def build_reply(text, text_analysis, audio_results, audio_quality, fusion, history=None,
-                transcription_stages=None, dialogue=None):
+                transcription_stages=None, dialogue=None, feeling=None):
     """Interpret voice/text disagreement, plan a reply, and let the LLM phrase it
     when configured. Returns (reply, interpretation)."""
     interpretation = interpret_disagreement(
@@ -709,13 +748,14 @@ def build_reply(text, text_analysis, audio_results, audio_quality, fusion, histo
             text_uncertain=bool(text_analysis.get("uncertain")),
             emotion_support=text_analysis.get("emotion_support") if text_led else None,
             transcript_uncertain=ask_to_repeat,
+            feeling=feeling,
         )
 
     plan = plan_reply(uncertain and not let_model_try)
     context = build_llm_context(
         text, text_analysis, audio_results, audio_quality, fusion, interpretation,
         detect_response_intent(text), plan, transcription=transcription_stages, dialogue=dialogue,
-        history=history)
+        history=history, feeling=feeling)
     reply = generate_reply(context, plan, history)
     if let_model_try and reply["source"] != "llm":
         clarify = plan_reply(True)
@@ -725,20 +765,55 @@ def build_reply(text, text_analysis, audio_results, audio_quality, fusion, histo
     return reply, interpretation
 
 
-def analyze_text_message(message: str, history: list[dict] | None = None) -> dict:
+# Expression readings with fewer frames than this are proportionally less trusted.
+FULL_TRUST_FACE_FRAMES = 15
+
+
+def face_signal(face: dict | None) -> dict:
+    """fuse_predictions() arguments for the browser's expression summary:
+    {"emotions": six scores, "frames": count, "coverage": share of the time a
+    face was visible}. Empty when the camera was off."""
+    if not face:
+        return {}
+    return {"face_scores": face["emotions"],
+            "face_reliability": face["coverage"] * min(1.0, face["frames"] / FULL_TRUST_FACE_FRAMES)}
+
+
+def face_summary(face: dict | None, fusion: dict) -> dict | None:
+    if not face or "face_top_emotion" not in fusion:
+        return None
+    return {"emotions": face["emotions"], "top_emotion": fusion["face_top_emotion"],
+            "confidence": fusion["face_confidence"], "agrees": fusion["face_agrees"],
+            "coverage": face["coverage"], "frames": face["frames"]}
+
+
+def finer_feeling(text_analysis: dict, fusion: dict, face: dict | None) -> dict | None:
+    """The finer feeling behind the combined emotion (ml/feelings.py), or None."""
+    feelings = text_analysis.get("feelings") or {}
+    return choose_feeling(fusion["final_emotion"], feelings.get("words", []), feelings.get("model", []),
+                          (face or {}).get("surprise", 0.0))
+
+
+def analyze_text_message(message: str, history: list[dict] | None = None, face: dict | None = None) -> dict:
     """Analyze typed English, Urdu script, Roman Urdu, or English–Urdu mixed
     text. Devanagari (Hindi) is labelled unsupported and gets a fixed reply."""
     dialogue = detect_dialogue_act(message, history)
     text_analysis = analyze_text(message, dialogue=dialogue)
     if text_analysis["language"] not in {"english", "urdu", "roman_urdu", "code_switched"}:
         dialogue = None
-    fusion = fuse_predictions({}, text_analysis["emotions"], audio_reliability=0.0)
+    fusion = fuse_predictions({}, text_analysis["emotions"], audio_reliability=0.0, **face_signal(face))
+    feeling = finer_feeling(text_analysis, fusion, face)
     reply, interpretation = build_reply(message, text_analysis, {}, None, fusion, history,
-                                        dialogue=dialogue)
+                                        dialogue=dialogue, feeling=feeling)
     return {
         "message": message,
         "conversation": dialogue_summary(dialogue),
         "language": text_analysis["language"],
+        "face": face_summary(face, fusion),
+        "fused_emotions": fusion["fused_emotions"],
+        "final_emotion": fusion["final_emotion"],
+        "feeling": feeling,
+        "final_confidence": fusion["final_score"],
         "text_emotions": text_analysis["emotions"],
         "text_top_emotion": text_analysis["top_emotion"],
         "text_confidence": text_analysis["confidence"],

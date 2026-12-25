@@ -23,6 +23,16 @@ RUN pip install --no-cache-dir --user \
 RUN python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')" \
  && python -c "from transformers import pipeline; pipeline('text-classification', model='Horizon-Labs/multilingual-emotions-small', top_k=None)"
 
+# ECHON's speaking voice, fetched in its own layer so code changes reuse it.
+COPY --chown=user ml/scripts/download_voice_model.py /tmp/voice/scripts/download_voice_model.py
+RUN ECHON_TTS_DIR=/home/user/voice python /tmp/voice/scripts/download_voice_model.py
+ENV ECHON_TTS_DIR=/home/user/voice
+
+# The Urdu speech-to-text model, downloaded and converted in one layer.
+COPY --chown=user ml/scripts/download_urdu_speech_model.py /tmp/urdu/scripts/download_urdu_speech_model.py
+RUN ECHON_URDU_ASR_DIR=/home/user/urdu_speech python /tmp/urdu/scripts/download_urdu_speech_model.py
+ENV ECHON_URDU_ASR_DIR=/home/user/urdu_speech
+
 COPY --chown=user backend ./backend
 COPY --chown=user ml ./ml
 

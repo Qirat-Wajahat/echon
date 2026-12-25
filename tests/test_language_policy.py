@@ -53,7 +53,8 @@ def fake_whisper(detected, text, probabilities=None):
 
 def transcribe_with(detected, text, spoken_language=None, probabilities=None):
     transcribe, calls = fake_whisper(detected, text, probabilities)
-    with patch.object(pipeline.whisper_model, "transcribe", side_effect=transcribe), \
+    with patch.object(pipeline, "urdu_whisper_model", None), \
+            patch.object(pipeline.whisper_model, "transcribe", side_effect=transcribe), \
             patch.object(pipeline, "decode_audio", return_value=[0.0] * 16000):
         result = pipeline.transcribe_audio("clip.wav", return_stages=True,
                                            spoken_language=spoken_language)
@@ -132,7 +133,8 @@ class WhisperHindiDetectionTests(unittest.TestCase):
 
     def test_7b_withheld_transcripts_never_reach_api_fields(self):
         transcribe, _ = fake_whisper("hi", "मैं बहुत परेशान हूँ")
-        with patch.object(pipeline.whisper_model, "transcribe", side_effect=transcribe), \
+        with patch.object(pipeline, "urdu_whisper_model", None), \
+            patch.object(pipeline.whisper_model, "transcribe", side_effect=transcribe), \
                 patch.object(pipeline, "decode_audio", return_value=[0.0] * 16000):
             transcript, language, _, stages, _ = pipeline.transcribe_branch("clip.wav", True)
         self.assertEqual(language, "unsupported")
@@ -203,7 +205,8 @@ class UnsupportedSpeechPipelineTests(unittest.TestCase):
                 patch.object(pipeline, "analyze_audio_branch", return_value=({}, 0.0)), \
                 patch.object(pipeline, "compute_vocal_profile", return_value={}), \
                 patch.object(pipeline, "print_fusion_diagnostic"), \
-                patch.object(pipeline.whisper_model, "transcribe", side_effect=transcribe), \
+                patch.object(pipeline, "urdu_whisper_model", None), \
+            patch.object(pipeline.whisper_model, "transcribe", side_effect=transcribe), \
                 patch.object(pipeline, "decode_audio", return_value=[0.0] * 16000), \
                 patch.object(llm_responder, "_http_client", return_value=client), \
                 patch("ml.text_emotion.text_classifier", side_effect=fake_classifier) as classifier:

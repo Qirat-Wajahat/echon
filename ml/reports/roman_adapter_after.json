@@ -1,0 +1,54 @@
+{
+ "adapter": true,
+ "text_eval/code_switched": {
+  "n": 30,
+  "accuracy": 0.7,
+  "macro_f1": 0.7
+ },
+ "text_eval/english": {
+  "n": 32,
+  "accuracy": 0.75,
+  "macro_f1": 0.742
+ },
+ "text_eval/hindi": {
+  "n": 6,
+  "accuracy": 0.167,
+  "macro_f1": 0.048
+ },
+ "text_eval/roman_urdu": {
+  "n": 35,
+  "accuracy": 0.457,
+  "macro_f1": 0.378
+ },
+ "text_eval/urdu": {
+  "n": 30,
+  "accuracy": 0.767,
+  "macro_f1": 0.744
+ },
+ "text_eval_heldout/code_switched": {
+  "n": 30,
+  "accuracy": 0.633,
+  "macro_f1": 0.618
+ },
+ "text_eval_heldout/english": {
+  "n": 1,
+  "accuracy": 0.0,
+  "macro_f1": 0.0
+ },
+ "text_eval_heldout/hindi": {
+  "n": 3,
+  "accuracy": 0.333,
+  "macro_f1": 0.167
+ },
+ "text_eval_heldout/roman_urdu": {
+  "n": 31,
+  "accuracy": 0.323,
+  "macro_f1": 0.244
+ },
+ "ediref_val_balanced": {
+  "n": 319,
+  "accuracy": 0.361,
+  "macro_f1": 0.315
+ },
+ "decision": "Not used: held-out Roman Urdu accuracy fell from 0.484 to 0.323; EDiReF TV dialogue rose from 0.273 to 0.361. Averaging both readers was no better on ECHON's own messages at any mix."
+}

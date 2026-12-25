@@ -1,0 +1,9 @@
+# Extra packages for ml/scripts/extract_*.py and train_*.py only; the app does
+# not need them. Install on top of deploy/huggingface/requirements.txt.
+scikit-learn==1.9.0
+joblib==1.5.3
+pandas
+pyarrow==27.0.0
+mediapipe==1.5.0
+opencv-python-headless==5.1.0.95
+pillow==13.0.0

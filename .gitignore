@@ -13,3 +13,12 @@ ml/data/urduser.zip
 .env
 .env.*
 !.env.example
+
+# Downloaded training datasets and pretrained weights (see docs/DATASETS.md)
+ml/data/external/
+
+# ECHON speaking voice (downloaded by ml/scripts/download_voice_model.py)
+ml/models/speaking_voice/
+
+# Urdu speech-to-text model (prepared by ml/scripts/download_urdu_speech_model.py)
+ml/models/urdu_speech/

@@ -1,7 +1,7 @@
 """Regression tests for the conversational-quality work: joining casual chat,
 remembering what the user is waiting for, jokes, proportionate medical replies,
 asking to repeat unclear speech, the Groq prompt and context, and the
-mixed-script message renderer (tests/frontend/bidi.test.js, run through Node).
+mixed-script message renderer and voice player (tests/frontend/*.test.js, run through Node).
 
 Everything runs locally: Groq is off for the /chat tests and mocked elsewhere.
 """
@@ -269,7 +269,7 @@ class GroqReplyTidyTests(unittest.TestCase):
 @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
 class FrontendBidiTests(unittest.TestCase):
     def test_bidi_renderer(self):
-        result = subprocess.run(["node", "--test", str(ROOT / "tests" / "frontend" / "bidi.test.js")],
+        result = subprocess.run(["node", "--test", *map(str, sorted((ROOT / "tests" / "frontend").glob("*.test.js")))],
                                 capture_output=True, text=True, encoding="utf-8", timeout=120)
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-2000:])
 
